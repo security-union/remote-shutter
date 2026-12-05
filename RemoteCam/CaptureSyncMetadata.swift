@@ -26,7 +26,7 @@ struct CaptureSyncMetadata: Codable, Equatable {
     let sessionID: String
     /// One per shutter press / record start, shared by every camera in the rig.
     let captureID: String
-    /// This camera's slot in the rig: given when it joins, kept while the rig is open.
+    /// This camera's 1-based place among the cameras in the shot.
     let cameraIndex: Int
     /// Scheduled fire time in ms on the director's clock — the alignment key.
     let anchorMillis: UInt64
@@ -139,10 +139,14 @@ struct CaptureSyncMetadata: Codable, Equatable {
 
 /// The name of a file shot by a multicam rig, and the only place one is built.
 ///
-/// `RS_<Name>-<Slot>_<YYYYMMDD>-<HHMMSS>_<Id>`, e.g.
-/// `RS_Guitar-02_20261125-214103_b4cf`. The director composes it and sends it
-/// with the shot; cameras write what they are told, so a rig cannot produce
+/// `RS_<Name>-<Tag>_<YYYYMMDD>-<HHMMSS>_<Id>`, e.g.
+/// `RS_Guitar-7f3a_20261125-214103_b4cf`. The director composes it and sends
+/// it with the shot; cameras write what they are told, so a rig cannot produce
 /// two formats, clocks or time zones for one shot.
+///
+/// Everything here is a function of its arguments: the camera (its name and
+/// its key) and the shot (its instant and its id). Nobody has to remember a
+/// name or hand out numbers, and the same camera gets the same tag every day.
 ///
 /// Sorting a folder by name groups each angle (the camera leads) and puts its
 /// shots in shooting order. The date and time is what one shot's files share
@@ -155,12 +159,12 @@ enum CaptureFileName {
 
     /// - Parameters:
     ///   - cameraName: the camera's advertised name, as the owner typed it.
-    ///   - slot: the camera's slot in the rig; tells two same-named cameras apart.
+    ///   - cameraTag: `cameraTag(keyHash:)`; tells two same-named cameras apart.
     ///   - firedAt: the shot's instant on the director's wall clock.
     ///   - timeZone: the director's zone, so the name matches the clock on the wall.
     ///   - captureID: the shot's id; its first characters tell apart two shots
     ///     that land in the same second.
-    static func make(cameraName: String, slot: Int, firedAt: Date,
+    static func make(cameraName: String, cameraTag: String, firedAt: Date,
                      timeZone: TimeZone = .current, captureID: String) -> String {
         let name = component(cameraName)
         let formatter = DateFormatter()
@@ -170,7 +174,7 @@ enum CaptureFileName {
         formatter.dateFormat = "yyyyMMdd-HHmmss"
         let shotID = component(String(captureID.prefix(4))).lowercased()
         return prefix
-            + "\(name.isEmpty ? unnamedCamera : name)-\(String(format: "%02d", slot))"
+            + "\(name.isEmpty ? unnamedCamera : name)-\(cameraTag)"
             + "_\(formatter.string(from: firedAt))_\(shotID)"
     }
 
@@ -182,6 +186,13 @@ enum CaptureFileName {
         return name.unicodeScalars.allSatisfy {
             CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_"
         }
+    }
+
+    /// Four characters that stand for one camera: the end of its key hash, in
+    /// hex. A camera's key does not change from one rig to the next, so
+    /// neither does its tag.
+    static func cameraTag(keyHash: Data) -> String {
+        keyHash.suffix(2).map { String(format: "%02x", $0) }.joined()
     }
 
     /// The photo's file name: `name` plus the extension for its format.
@@ -210,18 +221,4 @@ enum CaptureFileName {
 
     /// Longer than any name `make` produces; shorter than any file system's limit.
     private static let maxLength = 96
-}
-
-/// The slot each camera holds in a rig. A camera gets the next free number
-/// when it joins and keeps it while the rig is open: another camera leaving
-/// never renumbers it, and a camera that comes back gets its own slot again.
-struct RigSlots<Camera: Hashable> {
-    private var slots: [Camera: Int] = [:]
-
-    mutating func slot(for camera: Camera) -> Int {
-        if let slot = slots[camera] { return slot }
-        let slot = slots.count + 1
-        slots[camera] = slot
-        return slot
-    }
 }

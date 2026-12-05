@@ -549,12 +549,14 @@ extension RemoteCmd.TakePicResp {
         var fbb = FlatBufferBuilder()
         let errorOffset = (error as NSError?).map { fbb.create(string: RemoteCmd.wireErrorMessage($0)) } ?? Offset()
         let mediaOffset = pic.map { fbb.createVector(bytes: $0) } ?? Offset()
+        let fileNameOffset = fileName.map { fbb.create(string: $0) } ?? Offset()
         let resp = RemoteShutter_CameraStateResponse.createCameraStateResponse(
             &fbb,
             action: .takepicture,
             success: error == nil && pic != nil,
             errorOffset: errorOffset,
-            mediaDataVectorOffset: mediaOffset
+            mediaDataVectorOffset: mediaOffset,
+            mediaFileNameOffset: fileNameOffset
         )
         return buildResponse(&fbb, action: .takepicture, response: resp)
     }
@@ -1313,7 +1315,8 @@ extension RemoteCmd {
                 return TakePicAck(sender: nil)
             } else {
                 let picData: Data? = resp.mediaDataCount > 0 ? Data(resp.mediaData) : nil
-                return TakePicResp(sender: nil, pic: picData, error: nsError)
+                return TakePicResp(sender: nil, pic: picData, error: nsError,
+                                   fileName: resp.mediaFileName)
             }
 
         case .requestcapabilities, .setzoom, .switchlens, .toggleflash, .toggletorch,

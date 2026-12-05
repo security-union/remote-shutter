@@ -215,8 +215,6 @@ public actor MulticamController {
     /// The most recent photo/video capture id: what a failed collection is
     /// re-requested by.
     private var lastCaptureID: String?
-    /// Each camera's slot in this rig, for its file names.
-    private var slots = RigSlots<MCPeerID>()
 
     /// Lead time before a synced shutter fires — long enough to cover the
     /// worst-case one-way latency plus a retransmit and scheduling slop, so
@@ -336,7 +334,6 @@ public actor MulticamController {
 
         for peer in initialPeers where links[peer] == nil {
             order.append(peer)
-            _ = slots.slot(for: peer)
             links[peer] = CameraLink(peerID: peer)
         }
         focusedPeer = focusedPeer ?? order.first
@@ -721,8 +718,8 @@ public actor MulticamController {
                 resolvePhotoAck(from: peer, captureId: nil, success: false)
             } else if let pic = resp.pic {
                 // Auto-collect: the camera returned its (EXIF-stamped) still.
-                // Save it to the director's library under the shot's name.
-                collectPhoto(pic, from: peer)
+                // Save it to the director's library under the name it came with.
+                collectPhoto(pic, named: resp.fileName, from: peer)
             }
 
         case let ack as RemoteCmd.ScheduledRecordingAck:
@@ -797,7 +794,6 @@ public actor MulticamController {
             existing.clockEstimator.reset()
         } else {
             order.append(peer)
-            _ = slots.slot(for: peer)
             links[peer] = CameraLink(peerID: peer)
         }
         // It's in the rig now, so it's no longer an "available" candidate.
@@ -1104,14 +1100,28 @@ public actor MulticamController {
         order.compactMap { links[$0] }.filter { $0.status == .linked && $0.supportsMulticam }
     }
 
-    /// What one camera is told about a shot, beyond when to fire: the shot's
-    /// id, the camera's slot, and the file name and wall-clock instant the
-    /// director stamped the shot with.
+    /// What one camera is told about a shot, beyond when to fire. A value
+    /// worked out from the shot (its id and instant) and the camera (its name,
+    /// its key, its place among the shot's cameras); nothing here is kept.
     private struct LaneShot {
         let captureID: String
-        let slot: Int
+        let cameraIndex: Int
         let fileName: String
         let firedAtUnixMillis: UInt64
+
+        init(captureID: String, firedAt: Date, camera: MCPeerID, cameraIndex: Int) {
+            self.captureID = captureID
+            self.cameraIndex = cameraIndex
+            fileName = MulticamController.fileName(for: camera, firedAt: firedAt, captureID: captureID)
+            firedAtUnixMillis = UInt64(firedAt.timeIntervalSince1970 * 1000)
+        }
+    }
+
+    /// The name of `camera`'s file for the shot fired at `firedAt`.
+    private static func fileName(for camera: MCPeerID, firedAt: Date, captureID: String) -> String {
+        CaptureFileName.make(cameraName: camera.displayName,
+                             cameraTag: CaptureFileName.cameraTag(keyHash: camera.keyHash),
+                             firedAt: firedAt, captureID: captureID)
     }
 
     /// Send a scheduled command to each target camera at a shared instant, each
@@ -1125,25 +1135,16 @@ public actor MulticamController {
         let captureID = UUID().uuidString
         capturingLanes = Set(lanes.map(\.peerID))
         lastCaptureID = captureID
+        for link in lanes { link.collection = .idle }
         // One wall-clock instant names the shot on every camera.
         let firedAt = Date()
-        let shots = lanes.map { link in
-            let slot = slots.slot(for: link.peerID)
-            return LaneShot(
-                captureID: captureID, slot: slot,
-                fileName: CaptureFileName.make(cameraName: link.peerID.displayName, slot: slot,
-                                               firedAt: firedAt, captureID: captureID),
-                firedAtUnixMillis: UInt64(firedAt.timeIntervalSince1970 * 1000))
-        }
-        for (link, shot) in zip(lanes, shots) {
-            link.collection = .idle
-            link.shotFileName = shot.fileName
-        }
 
         if lanes.allSatisfy({ $0.latestOffset != nil }) {
             let fireAt = SyncClock.nowMillis() + captureLeadMillis
-            for (link, shot) in zip(lanes, shots) {
+            for (index, link) in lanes.enumerated() {
                 let offset = link.latestOffset?.offsetMillis ?? 0
+                let shot = LaneShot(captureID: captureID, firedAt: firedAt,
+                                    camera: link.peerID, cameraIndex: index + 1)
                 sendTo(link.peerID, build(UInt64(Int64(fireAt) + offset), fireAt, shot))
             }
             return (captureID, true, fireAt)
@@ -1198,7 +1199,7 @@ public actor MulticamController {
             { fire, anchor, shot in
                 RemoteCmd.ScheduledCapture(fireAtCameraClockMillis: fire, anchorMillis: anchor,
                                            captureId: shot.captureID, sessionId: self.sessionID,
-                                           cameraIndex: shot.slot, fileName: shot.fileName,
+                                           cameraIndex: shot.cameraIndex, fileName: shot.fileName,
                                            firedAtUnixMillis: shot.firedAtUnixMillis,
                                            sendMediaToPeer: sendMedia)
             },
@@ -1233,7 +1234,7 @@ public actor MulticamController {
             { fire, anchor, shot in
                 RemoteCmd.ScheduledStartRecording(fireAtCameraClockMillis: fire, anchorMillis: anchor,
                                                   captureId: shot.captureID, sessionId: self.sessionID,
-                                                  cameraIndex: shot.slot, fileName: shot.fileName,
+                                                  cameraIndex: shot.cameraIndex, fileName: shot.fileName,
                                                   firedAtUnixMillis: shot.firedAtUnixMillis)
             },
             fallback: { _ in RemoteCmd.StartRecordingVideo(sender: nil) },
@@ -1279,7 +1280,7 @@ public actor MulticamController {
             { fire, anchor, shot in
                 RemoteCmd.ScheduledStopRecording(fireAtCameraClockMillis: fire, anchorMillis: anchor,
                                                  captureId: shot.captureID, sessionId: self.sessionID,
-                                                 cameraIndex: shot.slot,
+                                                 cameraIndex: shot.cameraIndex,
                                                  sendMediaToPeer: sendMedia)
             },
             fallback: { _ in RemoteCmd.StopRecordingVideo(sender: nil, sendMediaToPeer: sendMedia) },
@@ -1636,7 +1637,7 @@ public actor MulticamController {
                 // An aborted take is void: nothing to collect, whatever the setting.
                 sendTo(peer, RemoteCmd.ScheduledStopRecording(
                     fireAtCameraClockMillis: UInt64(Int64(fireAt) + offset), anchorMillis: fireAt,
-                    captureId: id, sessionId: sessionID, cameraIndex: slots.slot(for: peer),
+                    captureId: id, sessionId: sessionID, cameraIndex: cameraIndex(of: peer),
                     sendMediaToPeer: false))
             } else {
                 sendTo(peer, RemoteCmd.StopRecordingVideo(sender: nil, sendMediaToPeer: false))
@@ -1723,15 +1724,19 @@ public actor MulticamController {
     /// Test seams.
     func collectionStateForTesting(_ peer: MCPeerID) -> CameraLink.LaneCollectionState? { links[peer]?.collection }
 
+    /// The lane's 1-based place in the strip.
+    private func cameraIndex(of peer: MCPeerID) -> Int {
+        (order.firstIndex(of: peer) ?? 0) + 1
+    }
+
     /// Save a camera's returned still (already EXIF-stamped on the camera) to
-    /// the director's library under the name the shot gave that camera, and
-    /// mark the lane collected.
-    private func collectPhoto(_ data: Data, from peer: MCPeerID) {
+    /// the director's library and mark the lane collected. `sentName` is the
+    /// name the camera saved it under and sent back with it; a still that
+    /// comes back without a usable one is named here, as a shot of its own.
+    private func collectPhoto(_ data: Data, named sentName: String?, from peer: MCPeerID) {
         guard let link = links[peer] else { return }
-        // A still nobody here asked for (shot on the camera itself) is named now.
-        let fileName = link.shotFileName ?? CaptureFileName.make(
-            cameraName: peer.displayName, slot: slots.slot(for: peer),
-            firedAt: Date(), captureID: lastCaptureID ?? UUID().uuidString)
+        let fileName = sentName.flatMap { CaptureFileName.isValid($0) ? $0 : nil }
+            ?? Self.fileName(for: peer, firedAt: Date(), captureID: UUID().uuidString)
         let name = CaptureFileName.photo(fileName, isHEIC: Self.isHEIC(data))
         link.collection = .collected
         photoSaver(data, name) { saved in

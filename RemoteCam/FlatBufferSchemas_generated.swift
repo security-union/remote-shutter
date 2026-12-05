@@ -1427,6 +1427,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     case clockSyncCameraClockMs = 26
     case captureIdEcho = 28
     case refusalReason = 30
+    case mediaFileName = 32
     var v: Int32 { Int32(self.rawValue) }
     var p: VOffset { self.rawValue }
   }
@@ -1446,7 +1447,9 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
   public var captureIdEcho: String? { let o = _accessor.offset(VTOFFSET.captureIdEcho.v); return o == 0 ? nil : _accessor.string(at: o) }
   public var captureIdEchoSegmentArray: [UInt8]? { return _accessor.getVector(at: VTOFFSET.captureIdEcho.v) }
   public var refusalReason: RemoteShutter_RefusalReason { let o = _accessor.offset(VTOFFSET.refusalReason.v); return o == 0 ? .unknown : RemoteShutter_RefusalReason(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
-  public static func startCameraStateResponse(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  public var mediaFileName: String? { let o = _accessor.offset(VTOFFSET.mediaFileName.v); return o == 0 ? nil : _accessor.string(at: o) }
+  public var mediaFileNameSegmentArray: [UInt8]? { return _accessor.getVector(at: VTOFFSET.mediaFileName.v) }
+  public static func startCameraStateResponse(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(action: RemoteShutter_CommandAction, _ fbb: inout FlatBufferBuilder) { fbb.add(element: action.rawValue, def: 0, at: VTOFFSET.action.p) }
   public static func add(success: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: success, def: false,
    at: VTOFFSET.success.p) }
@@ -1458,6 +1461,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
   public static func add(clockSyncCameraClockMs: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: clockSyncCameraClockMs, def: 0, at: VTOFFSET.clockSyncCameraClockMs.p) }
   public static func add(captureIdEcho: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: captureIdEcho, at: VTOFFSET.captureIdEcho.p) }
   public static func add(refusalReason: RemoteShutter_RefusalReason, _ fbb: inout FlatBufferBuilder) { fbb.add(element: refusalReason.rawValue, def: 0, at: VTOFFSET.refusalReason.p) }
+  public static func add(mediaFileName: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: mediaFileName, at: VTOFFSET.mediaFileName.p) }
   public static func endCameraStateResponse(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCameraStateResponse(
     _ fbb: inout FlatBufferBuilder,
@@ -1470,7 +1474,8 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     clockSyncEchoT0Ms: UInt64 = 0,
     clockSyncCameraClockMs: UInt64 = 0,
     captureIdEchoOffset captureIdEcho: Offset = Offset(),
-    refusalReason: RemoteShutter_RefusalReason = .unknown
+    refusalReason: RemoteShutter_RefusalReason = .unknown,
+    mediaFileNameOffset mediaFileName: Offset = Offset()
   ) -> Offset {
     let __start = RemoteShutter_CameraStateResponse.startCameraStateResponse(&fbb)
     RemoteShutter_CameraStateResponse.add(action: action, &fbb)
@@ -1483,6 +1488,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     RemoteShutter_CameraStateResponse.add(clockSyncCameraClockMs: clockSyncCameraClockMs, &fbb)
     RemoteShutter_CameraStateResponse.add(captureIdEcho: captureIdEcho, &fbb)
     RemoteShutter_CameraStateResponse.add(refusalReason: refusalReason, &fbb)
+    RemoteShutter_CameraStateResponse.add(mediaFileName: mediaFileName, &fbb)
     return RemoteShutter_CameraStateResponse.endCameraStateResponse(&fbb, start: __start)
   }
 
@@ -1498,6 +1504,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     try _v.visit(field: VTOFFSET.clockSyncCameraClockMs.p, fieldName: "clockSyncCameraClockMs", required: false, type: UInt64.self)
     try _v.visit(field: VTOFFSET.captureIdEcho.p, fieldName: "captureIdEcho", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VTOFFSET.refusalReason.p, fieldName: "refusalReason", required: false, type: RemoteShutter_RefusalReason.self)
+    try _v.visit(field: VTOFFSET.mediaFileName.p, fieldName: "mediaFileName", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -209,6 +209,15 @@ final class RemoteCmdSerializationTests: XCTestCase {
         let decoded: RemoteCmd.TakePicResp = roundTrip(original)
         XCTAssertEqual(decoded.pic, picData)
         XCTAssertNil(decoded.error)
+        XCTAssertNil(decoded.fileName, "a still nobody named comes back without a name")
+    }
+
+    /// The camera sends back the name it saved the still under.
+    func testTakePicResp_carriesTheFileName() {
+        let original = RemoteCmd.TakePicResp(sender: nil, pic: Data([0xFF, 0xD8]),
+                                             fileName: "RS_Stage-01_20261125-214103_cap1")
+        let decoded: RemoteCmd.TakePicResp = roundTrip(original)
+        XCTAssertEqual(decoded.fileName, "RS_Stage-01_20261125-214103_cap1")
     }
 
     func testTakePicResp_nilPicNilError() {

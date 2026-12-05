@@ -119,22 +119,29 @@ public class RemoteCmd: Message, @unchecked Sendable {
     public class TakePicResp: Message, @unchecked Sendable {
         let pic: Data?
         let error: Error?
+        /// The name (no extension) the camera saved this still under, when the
+        /// director named the shot. It comes back with the still so the
+        /// director saves its copy under the same name without remembering it.
+        let fileName: String?
 
-        public init(sender: AnyObject?, pic: Data) {
+        public init(sender: AnyObject?, pic: Data, fileName: String? = nil) {
             self.pic = pic
             self.error = nil
+            self.fileName = fileName
             super.init(sender: sender)
         }
 
-        public init(sender: AnyObject?, pic: Data?, error: Error?) {
+        public init(sender: AnyObject?, pic: Data?, error: Error?, fileName: String? = nil) {
             self.pic = pic
             self.error = error
+            self.fileName = fileName
             super.init(sender: sender)
         }
 
         public init(sender: AnyObject?, error: Error) {
             self.pic = nil
             self.error = error
+            self.fileName = nil
             super.init(sender: sender)
         }
     }

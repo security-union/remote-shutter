@@ -161,33 +161,35 @@ start and stop anchor and the lengths match. Photos come back inline in
 
 Every file from a rig shot is named by the director:
 
-`RS_<Name>-<Slot>_<YYYYMMDD>-<HHMMSS>_<Id>`, for example
-`RS_Guitar-02_20261125-214103_b4cf.mov`.
+`RS_<Name>-<Tag>_<YYYYMMDD>-<HHMMSS>_<Id>`, for example
+`RS_Guitar-7f3a_20261125-214103_b4cf.mov`.
 
 | Part | What it is |
 |---|---|
 | `RS_` | Marks the file as shot with Remote Shutter. |
-| `Guitar-02` | The camera: its name, then its slot in the rig. |
+| `Guitar-7f3a` | The camera: its name, then four characters from its key. |
 | `20261125-214103` | When the shot fired, on the director's clock. |
 | `b4cf` | The start of the shot's id. Tells apart two shots in one second. |
 
 Sorting a folder by name groups each angle and puts its shots in shooting
 order. The date and time is what the files of one shot share across cameras.
 
-`CaptureFileName.make` is the only place a name is built. The director
-composes one name per camera per shot and sends it with the command; the
-camera checks it is a plain file name and writes it. The director saves a
-returned still under that same string, so the copy on the camera and the copy
-on the director always match.
+`CaptureFileName.make` is the only place a name is built, and it is a
+function of its arguments: the camera (name and key) and the shot (instant
+and id). The director keeps nothing about names. It works one out per camera
+when the shot fires and sends it with the command; the camera checks it is a
+plain file name and writes it. A still comes back with its name
+(`media_file_name`) and a clip comes back as a resource of that name, so the
+director's copy is saved under what the camera sent.
+
+The tag is the end of the camera's key hash. It tells two cameras with the
+same name apart, and since the key does not change from one rig to the next,
+neither does the tag.
 
 The same instant also travels as a number (`capture_fired_at_unix_ms`) and is
 stamped inside each file: the `com.remoteshutter.firedAtUnixMs` QuickTime key
 for a clip, the EXIF `UserComment` JSON for a photo. It is identical on every
 camera in a shot, so the angles can be matched after a file is renamed.
-
-A slot is given when a camera joins and kept while the rig is open
-(`RigSlots`). A camera leaving does not renumber the others, and a camera that
-comes back gets its slot again. A slot is not kept after the rig closes.
 
 ### Broadcast is locked-target; recording is all-or-nothing
 

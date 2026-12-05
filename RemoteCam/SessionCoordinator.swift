@@ -1532,7 +1532,8 @@ public actor SessionCoordinator {
             let resp = RemoteCmd.TakePicResp(
                 sender: nil,
                 pic: sendMediaToPeer ? stampedPic : nil,
-                error: picture.error)
+                error: picture.error,
+                fileName: metadata?.fileName)
             guard await sendOrGoToScanning(resp) else { break }
             await transition(to: .camera)
 
