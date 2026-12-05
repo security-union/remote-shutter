@@ -212,9 +212,11 @@ public actor MulticamController {
     private var takeTargets: [MCPeerID] = []
     private var takeScheduled = false
     private var takeAnchorMillis: UInt64?
-    /// The most recent photo/video capture id, used to name auto-collected
-    /// footage on the director under the shared `cam<k>_<name>_RS_<sess>_<cap>` name.
+    /// The most recent photo/video capture id: what a failed collection is
+    /// re-requested by.
     private var lastCaptureID: String?
+    /// Each camera's slot in this rig, for its file names.
+    private var slots = RigSlots<MCPeerID>()
 
     /// Lead time before a synced shutter fires — long enough to cover the
     /// worst-case one-way latency plus a retransmit and scheduling slop, so
@@ -334,6 +336,7 @@ public actor MulticamController {
 
         for peer in initialPeers where links[peer] == nil {
             order.append(peer)
+            _ = slots.slot(for: peer)
             links[peer] = CameraLink(peerID: peer)
         }
         focusedPeer = focusedPeer ?? order.first
@@ -718,7 +721,7 @@ public actor MulticamController {
                 resolvePhotoAck(from: peer, captureId: nil, success: false)
             } else if let pic = resp.pic {
                 // Auto-collect: the camera returned its (EXIF-stamped) still.
-                // Save it to the director's library under the shared RS_ name.
+                // Save it to the director's library under the shot's name.
                 collectPhoto(pic, from: peer)
             }
 
@@ -794,6 +797,7 @@ public actor MulticamController {
             existing.clockEstimator.reset()
         } else {
             order.append(peer)
+            _ = slots.slot(for: peer)
             links[peer] = CameraLink(peerID: peer)
         }
         // It's in the rig now, so it's no longer an "available" candidate.
@@ -1106,20 +1110,28 @@ public actor MulticamController {
     /// `build` makes the per-lane message.
     private func fanOutScheduled(
         _ build: (_ fireAtCameraClock: UInt64, _ anchor: UInt64, _ captureID: String,
-                  _ index: Int) -> Message,
+                  _ slot: Int, _ fileName: String) -> Message,
         fallback: (CameraLink) -> Message,
         lanes: [CameraLink]) -> (captureID: String, scheduled: Bool, anchorMillis: UInt64?) {
         let captureID = UUID().uuidString
         capturingLanes = Set(lanes.map(\.peerID))
         lastCaptureID = captureID
-        for link in lanes { link.collection = .idle }
+        // One wall-clock instant names the shot on every camera.
+        let firedAt = Date()
+        for link in lanes {
+            link.collection = .idle
+            link.shotFileName = CaptureFileName.make(
+                cameraName: link.peerID.displayName, slot: slots.slot(for: link.peerID),
+                firedAt: firedAt, captureID: captureID)
+        }
 
         if lanes.allSatisfy({ $0.latestOffset != nil }) {
             let fireAt = SyncClock.nowMillis() + captureLeadMillis
-            for (index, link) in lanes.enumerated() {
+            for link in lanes {
                 let offset = link.latestOffset?.offsetMillis ?? 0
                 let fireAtCameraClock = UInt64(Int64(fireAt) + offset)
-                sendTo(link.peerID, build(fireAtCameraClock, fireAt, captureID, index + 1))
+                sendTo(link.peerID, build(fireAtCameraClock, fireAt, captureID,
+                                          slots.slot(for: link.peerID), link.shotFileName ?? ""))
             }
             return (captureID, true, fireAt)
         } else {
@@ -1170,10 +1182,10 @@ public actor MulticamController {
         // is read per shot: it decides whether each camera returns its still.
         let sendMedia = SendMediaPreference.isEnabled
         let fan = fanOutScheduled(
-            { fire, anchor, id, index in
+            { fire, anchor, id, slot, fileName in
                 RemoteCmd.ScheduledCapture(fireAtCameraClockMillis: fire, anchorMillis: anchor,
-                                           captureId: id, sessionId: self.sessionID, cameraIndex: index,
-                                           sendMediaToPeer: sendMedia)
+                                           captureId: id, sessionId: self.sessionID, cameraIndex: slot,
+                                           fileName: fileName, sendMediaToPeer: sendMedia)
             },
             fallback: { _ in RemoteCmd.TakePic(sender: nil, sendMediaToPeer: sendMedia) },
             lanes: targets)
@@ -1203,9 +1215,10 @@ public actor MulticamController {
         for link in targets { link.captureOutcome = nil }
 
         let fan = fanOutScheduled(
-            { fire, anchor, id, index in
+            { fire, anchor, id, slot, fileName in
                 RemoteCmd.ScheduledStartRecording(fireAtCameraClockMillis: fire, anchorMillis: anchor,
-                                                  captureId: id, sessionId: self.sessionID, cameraIndex: index)
+                                                  captureId: id, sessionId: self.sessionID, cameraIndex: slot,
+                                                  fileName: fileName)
             },
             fallback: { _ in RemoteCmd.StartRecordingVideo(sender: nil) },
             lanes: targets)
@@ -1247,9 +1260,9 @@ public actor MulticamController {
         // Same per-shot read as the photo: whether each camera pushes its clip.
         let sendMedia = SendMediaPreference.isEnabled
         let fan = fanOutScheduled(
-            { fire, anchor, id, index in
+            { fire, anchor, id, slot, _ in
                 RemoteCmd.ScheduledStopRecording(fireAtCameraClockMillis: fire, anchorMillis: anchor,
-                                                 captureId: id, sessionId: self.sessionID, cameraIndex: index,
+                                                 captureId: id, sessionId: self.sessionID, cameraIndex: slot,
                                                  sendMediaToPeer: sendMedia)
             },
             fallback: { _ in RemoteCmd.StopRecordingVideo(sender: nil, sendMediaToPeer: sendMedia) },
@@ -1606,7 +1619,7 @@ public actor MulticamController {
                 // An aborted take is void: nothing to collect, whatever the setting.
                 sendTo(peer, RemoteCmd.ScheduledStopRecording(
                     fireAtCameraClockMillis: UInt64(Int64(fireAt) + offset), anchorMillis: fireAt,
-                    captureId: id, sessionId: sessionID, cameraIndex: cameraIndex(of: peer),
+                    captureId: id, sessionId: sessionID, cameraIndex: slots.slot(for: peer),
                     sendMediaToPeer: false))
             } else {
                 sendTo(peer, RemoteCmd.StopRecordingVideo(sender: nil, sendMediaToPeer: false))
@@ -1693,24 +1706,16 @@ public actor MulticamController {
     /// Test seams.
     func collectionStateForTesting(_ peer: MCPeerID) -> CameraLink.LaneCollectionState? { links[peer]?.collection }
 
-    /// The lane's 1-based index, for the shared capture filename group.
-    private func cameraIndex(of peer: MCPeerID) -> Int {
-        (order.firstIndex(of: peer) ?? 0) + 1
-    }
-
-    private func rigMetadata(for peer: MCPeerID) -> CaptureSyncMetadata {
-        CaptureSyncMetadata(
-            sessionID: sessionID, captureID: lastCaptureID ?? UUID().uuidString,
-            cameraIndex: cameraIndex(of: peer), anchorMillis: 0,
-            clockOffsetMillis: 0, roundTripMillis: 0, cameraName: peer.displayName)
-    }
-
     /// Save a camera's returned still (already EXIF-stamped on the camera) to
-    /// the director's library under the shared RS_ name, and mark the lane
-    /// collected.
+    /// the director's library under the name the shot gave that camera, and
+    /// mark the lane collected.
     private func collectPhoto(_ data: Data, from peer: MCPeerID) {
         guard let link = links[peer] else { return }
-        let name = rigMetadata(for: peer).photoFilename(isHEIC: Self.isHEIC(data))
+        // A still nobody here asked for (shot on the camera itself) is named now.
+        let fileName = link.shotFileName ?? CaptureFileName.make(
+            cameraName: peer.displayName, slot: slots.slot(for: peer),
+            firedAt: Date(), captureID: lastCaptureID ?? UUID().uuidString)
+        let name = CaptureFileName.photo(fileName, isHEIC: Self.isHEIC(data))
         link.collection = .collected
         photoSaver(data, name) { saved in
             if saved { CaptureTally.recordAndMaybeRequestReview() }
@@ -1760,7 +1765,7 @@ public actor MulticamController {
             return
         }
         link.collection = .collected
-        // The resource is named with the RS_ filename by the camera, so save it
+        // The camera names the resource with the shot's file name, so save it
         // under that; QuickTime sync metadata rides inside the .mov itself. The
         // controller owns `localURL` until `saveVideoToLibrary` either moves it
         // into the library or deletes it.

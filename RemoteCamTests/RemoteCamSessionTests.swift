@@ -287,7 +287,7 @@ class SessionCoordinatorTests: XCTestCase {
 
         await harness.deliver(RemoteCmd.ScheduledCapture(
             fireAtCameraClockMillis: 1, // long past
-            anchorMillis: 1, captureId: "CAP-1", sessionId: "S", cameraIndex: 1))
+            anchorMillis: 1, captureId: "CAP-1", sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1"))
 
         let acks = sent(RemoteCmd.ScheduledCaptureAck.self)
             .compactMap { $0.msg as? RemoteCmd.ScheduledCaptureAck }
@@ -305,7 +305,7 @@ class SessionCoordinatorTests: XCTestCase {
         await harness.deliver(RemoteCmd.ScheduledCapture(
             fireAtCameraClockMillis: SyncClock.nowMillis(),
             anchorMillis: SyncClock.nowMillis(), captureId: "CAP-2",
-            sessionId: "S", cameraIndex: 2))
+            sessionId: "S", cameraIndex: 2, fileName: "RS_Stage-01_20261125-214103_cap1"))
 
         let acks = sent(RemoteCmd.ScheduledCaptureAck.self)
             .compactMap { $0.msg as? RemoteCmd.ScheduledCaptureAck }
@@ -331,7 +331,7 @@ class SessionCoordinatorTests: XCTestCase {
         await harness.deliver(RemoteCmd.ScheduledCapture(
             fireAtCameraClockMillis: SyncClock.nowMillis() + 800,
             anchorMillis: SyncClock.nowMillis(), captureId: "CAP-ARM",
-            sessionId: "S", cameraIndex: 1))
+            sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1"))
 
         XCTAssertEqual(camera.currentCameraMode, .Photo,
                        "photo configuration is armed at arrival, during the countdown")
@@ -364,7 +364,7 @@ class SessionCoordinatorTests: XCTestCase {
         await harness.deliver(RemoteCmd.ScheduledCapture(
             fireAtCameraClockMillis: SyncClock.nowMillis() + 800,
             anchorMillis: SyncClock.nowMillis(), captureId: "CAP-PORTRAIT",
-            sessionId: "S", cameraIndex: 1))
+            sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1"))
 
         XCTAssertEqual(camera.currentCameraMode, .Portrait)
     }
@@ -452,6 +452,41 @@ class SessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(name, .camera)
     }
 
+    /// The name arrives over the wire and ends up as a file name, so a
+    /// director that sends anything but a plain name is refused.
+    func testScheduledStartWithABadFileNameIsRefused() async {
+        await enterCamera()
+        harness.fakeMP.sendResult = true
+
+        await harness.deliver(RemoteCmd.ScheduledStartRecording(
+            fireAtCameraClockMillis: SyncClock.nowMillis(),
+            anchorMillis: 42, captureId: "R9", sessionId: "S3", cameraIndex: 1,
+            fileName: "../../RS_escape"))
+
+        let acks = sent(RemoteCmd.ScheduledRecordingAck.self)
+            .compactMap { $0.msg as? RemoteCmd.ScheduledRecordingAck }
+        XCTAssertEqual(acks.map(\.isAccepted), [false])
+        XCTAssertEqual(camera.startRecordingCalls, 0)
+        let name = await harness.stateName()
+        XCTAssertEqual(name, .camera)
+    }
+
+    func testScheduledCaptureWithABadFileNameIsRefused() async {
+        await enterCamera()
+        harness.fakeMP.sendResult = true
+
+        await harness.deliver(RemoteCmd.ScheduledCapture(
+            fireAtCameraClockMillis: SyncClock.nowMillis(),
+            anchorMillis: SyncClock.nowMillis(), captureId: "CAP-9",
+            sessionId: "S", cameraIndex: 1, fileName: ""))
+
+        let acks = sent(RemoteCmd.ScheduledCaptureAck.self)
+            .compactMap { $0.msg as? RemoteCmd.ScheduledCaptureAck }
+        XCTAssertEqual(acks.map(\.captureId), ["CAP-9"])
+        XCTAssertNotNil(acks.first?.error)
+        XCTAssertTrue(camera.takePictureCalls.isEmpty)
+    }
+
     func testScheduledStartWithMicrophoneOffIsRefusedNotAcked() async {
         await enterCamera()
         harness.fakeMP.sendResult = true
@@ -459,7 +494,7 @@ class SessionCoordinatorTests: XCTestCase {
 
         await harness.deliver(RemoteCmd.ScheduledStartRecording(
             fireAtCameraClockMillis: SyncClock.nowMillis(),
-            anchorMillis: 42, captureId: "R7", sessionId: "S3", cameraIndex: 1))
+            anchorMillis: 42, captureId: "R7", sessionId: "S3", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1"))
 
         let acks = sent(RemoteCmd.ScheduledRecordingAck.self)
             .compactMap { $0.msg as? RemoteCmd.ScheduledRecordingAck }
@@ -765,7 +800,7 @@ class SessionCoordinatorTests: XCTestCase {
 
         await harness.deliver(RemoteCmd.ScheduledStartRecording(
             fireAtCameraClockMillis: SyncClock.nowMillis(),
-            anchorMillis: 42, captureId: "R7", sessionId: "S3", cameraIndex: 4))
+            anchorMillis: 42, captureId: "R7", sessionId: "S3", cameraIndex: 4, fileName: "RS_Stage-01_20261125-214103_cap1"))
 
         let acks = sent(RemoteCmd.ScheduledRecordingAck.self)
             .compactMap { $0.msg as? RemoteCmd.ScheduledRecordingAck }
@@ -776,6 +811,8 @@ class SessionCoordinatorTests: XCTestCase {
         // The recording carries its sync metadata (anchor as opaque key).
         XCTAssertEqual(camera.videoSyncMetadata?.captureID, "R7")
         XCTAssertEqual(camera.videoSyncMetadata?.cameraIndex, 4)
+        XCTAssertEqual(camera.videoSyncMetadata?.videoFilename(), "RS_Stage-01_20261125-214103_cap1.mov",
+                       "the clip is saved under the name the director sent")
         XCTAssertEqual(camera.videoSyncMetadata?.anchorMillis, 42)
 
         // A scheduled stop fires the stop.
@@ -795,7 +832,7 @@ class SessionCoordinatorTests: XCTestCase {
         harness.fakeMP.sendResult = true
         await harness.deliver(RemoteCmd.ScheduledStartRecording(
             fireAtCameraClockMillis: SyncClock.nowMillis(),
-            anchorMillis: 42, captureId: "R8", sessionId: "S3", cameraIndex: 1))
+            anchorMillis: 42, captureId: "R8", sessionId: "S3", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1"))
         await eventually { camera.startRecordingCalls > 0 }
 
         await harness.deliver(RemoteCmd.ScheduledStopRecording(
@@ -815,7 +852,7 @@ class SessionCoordinatorTests: XCTestCase {
         await harness.deliver(RemoteCmd.ScheduledCapture(
             fireAtCameraClockMillis: SyncClock.nowMillis(),
             anchorMillis: SyncClock.nowMillis(), captureId: "CAP-3",
-            sessionId: "S", cameraIndex: 1, sendMediaToPeer: false))
+            sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1", sendMediaToPeer: false))
         await eventually { !camera.takePictureCalls.isEmpty }
         XCTAssertEqual(camera.takePictureCalls, [false],
                        "setting off: the shutter fires without returning the still")

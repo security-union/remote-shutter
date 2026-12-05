@@ -1000,7 +1000,9 @@ final class CaptureIntegrationTests: XCTestCase {
         // A synced take is COPIED into Photos, not moved, so the file stays readable here.
         rig.setVideoSyncMetadata(CaptureSyncMetadata(
             sessionID: "fps-probe", captureID: UUID().uuidString, cameraIndex: 1,
-            anchorMillis: 0, clockOffsetMillis: 0, roundTripMillis: 0))
+            anchorMillis: 0, clockOffsetMillis: 0, roundTripMillis: 0,
+            fileName: CaptureFileName.make(cameraName: "fps probe", slot: 1,
+                                           firedAt: Date(), captureID: "probe")))
         let finished = expectation(description: "recording finalized")
         finished.assertForOverFulfill = false
         let failure = recordingFailure

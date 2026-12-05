@@ -147,7 +147,7 @@ sequenceDiagram
     Note over A,B: each fires at that instant on its OWN clock<br/>→ sub-frame skew at 30 fps
     A-->>MC: TakePicResp(stamped photo)
     B-->>MC: TakePicResp(stamped photo)
-    MC->>MC: save cam<k>_<name>_RS_<sess>_<shot> to Photos · lane .collected
+    MC->>MC: save under the shot's file name to Photos · lane .collected
     MC-->>UI: lane snapshots (badges)
 ```
 
@@ -156,6 +156,33 @@ Video start and stop ride the same mechanism
 start and stop anchor and the lengths match. Photos come back inline in
 `TakePicResp`; video clips transfer as resources afterward (see
 [Known debts](#known-debts)).
+
+### File names
+
+Every file from a rig shot is named by the director:
+
+`RS_<Name>-<Slot>_<YYYYMMDD>-<HHMMSS>_<Id>`, for example
+`RS_Guitar-02_20261125-214103_b4cf.mov`.
+
+| Part | What it is |
+|---|---|
+| `RS_` | Marks the file as shot with Remote Shutter. |
+| `Guitar-02` | The camera: its name, then its slot in the rig. |
+| `20261125-214103` | When the shot fired, on the director's clock. |
+| `b4cf` | The start of the shot's id. Tells apart two shots in one second. |
+
+Sorting a folder by name groups each angle and puts its shots in shooting
+order. The date and time is what the files of one shot share across cameras.
+
+`CaptureFileName.make` is the only place a name is built. The director
+composes one name per camera per shot and sends it with the command; the
+camera checks it is a plain file name and writes it. The director saves a
+returned still under that same string, so the copy on the camera and the copy
+on the director always match.
+
+A slot is given when a camera joins and kept while the rig is open
+(`RigSlots`). A camera leaving does not renumber the others, and a camera that
+comes back gets its slot again. A slot is not kept after the rig closes.
 
 ### Broadcast is locked-target; recording is all-or-nothing
 

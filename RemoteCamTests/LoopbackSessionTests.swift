@@ -1116,6 +1116,14 @@ class LoopbackSessionTests: XCTestCase {
         XCTAssertNotEqual(landed.first?.url, fakeCamera.clipURL)
         XCTAssertEqual(landed.first.flatMap { try? Data(contentsOf: $0.url) }, fakeCamera.clipBytes)
 
+        // One name end to end: the director composed it, the camera saved its
+        // clip under it, and the director's copy landed under the same one.
+        let cameraName = fakeCamera.videoSyncMetadata?.videoFilename()
+        XCTAssertEqual(landed.first?.name, cameraName)
+        XCTAssertEqual(cameraName?.hasPrefix("RS_\(CaptureFileName.component(cameraPeer.displayName))-01_"), true,
+                       "\(cameraName ?? "nil")")
+        XCTAssertEqual(cameraName?.hasSuffix(".mov"), true)
+
         // Camera popped back to .camera after transmitting; the lane is idle.
         let cameraState = await cameraCoordinator.currentStateName()
         XCTAssertEqual(cameraState, .camera)

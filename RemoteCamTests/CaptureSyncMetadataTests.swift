@@ -20,40 +20,96 @@ final class CaptureSyncMetadataTests: XCTestCase {
         cameraIndex: 3,
         anchorMillis: 1_754_800_000_123,
         clockOffsetMillis: -42,
-        roundTripMillis: 11
+        roundTripMillis: 11,
+        fileName: "RS_Drums-03_20261125-214103_d0e1"
     )
 
-    /// The camera leads, so a folder sorted by name groups each angle.
-    func testFilenamePrefixLeadsWithTheCamera() {
-        XCTAssertEqual(sample.filenamePrefix, "cam3_RS_6bb65b12_d0e1f2a3")
+    // MARK: - The file name (CaptureFileName)
+
+    /// 2026-11-25 21:41:03 in Denver, the instant every name test fires at.
+    private let firedAt = Date(timeIntervalSince1970: 1_795_668_063)
+    private let denver = TimeZone(identifier: "America/Denver")!
+
+    private func name(_ cameraName: String, slot: Int = 2,
+                      captureID: String = "B4CF3AC2-1111-2222-3333-000000000002") -> String {
+        CaptureFileName.make(cameraName: cameraName, slot: slot, firedAt: firedAt,
+                             timeZone: denver, captureID: captureID)
     }
 
-    func testFilenamePrefixCarriesTheCameraName() {
-        var named = sample
-        named.cameraName = "Drum Kit (left)"
-        XCTAssertEqual(named.filenamePrefix, "cam3_Drum-Kit-left_RS_6bb65b12_d0e1f2a3")
-        XCTAssertEqual(named.videoFilename(), "cam3_Drum-Kit-left_RS_6bb65b12_d0e1f2a3.mov")
+    func testNameIsMarkCameraSlotDateTimeAndShotID() {
+        XCTAssertEqual(name("Guitar"), "RS_Guitar-02_20261125-214103_b4cf")
     }
 
-    /// A name with nothing filename-safe in it falls back to the number alone.
-    func testFilenamePrefixSkipsAnUnusableName() {
-        var named = sample
-        named.cameraName = " /:* "
-        XCTAssertEqual(named.filenamePrefix, "cam3_RS_6bb65b12_d0e1f2a3")
+    /// The date and time is the director's wall clock, in the director's zone.
+    func testNameUsesTheGivenTimeZone() {
+        let utc = CaptureFileName.make(cameraName: "Guitar", slot: 2, firedAt: firedAt,
+                                       timeZone: TimeZone(identifier: "UTC")!, captureID: "b4cf")
+        XCTAssertEqual(utc, "RS_Guitar-02_20261126-044103_b4cf")
     }
 
-    func testFilenameComponentKeepsLettersAndDigitsOnly() {
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("iPhone"), "iPhone")
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("Dario's iPhone 6s"), "Dario-s-iPhone-6s")
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("--Stage / Left--"), "Stage-Left")
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("Cámara 2"), "Cámara-2")
+    /// Two cameras with one name differ by slot, and slot 10 sorts after slot 2.
+    func testSlotIsTwoDigits() {
+        XCTAssertEqual(name("iPhone", slot: 1), "RS_iPhone-01_20261125-214103_b4cf")
+        XCTAssertEqual(name("iPhone", slot: 10), "RS_iPhone-10_20261125-214103_b4cf")
+        XCTAssertLessThan(name("iPhone", slot: 2), name("iPhone", slot: 10))
     }
 
-    /// Photos and EXIF carry the name inside the JSON blob too.
-    func testJSONRoundTripKeepsTheCameraName() {
-        var named = sample
-        named.cameraName = "Drums"
-        XCTAssertEqual(named.jsonString().flatMap(CaptureSyncMetadata.fromJSONString), named)
+    /// The fields never move: a name with nothing usable in it is still a name.
+    func testAnUnusableCameraNameBecomesCamera() {
+        XCTAssertEqual(name(" /:* "), "RS_Camera-02_20261125-214103_b4cf")
+        XCTAssertEqual(name(""), "RS_Camera-02_20261125-214103_b4cf")
+    }
+
+    func testCameraNameIsMadeFilenameSafe() {
+        XCTAssertEqual(name("Drum Kit (left)"), "RS_Drum-Kit-left-02_20261125-214103_b4cf")
+        XCTAssertEqual(CaptureFileName.component("iPhone"), "iPhone")
+        XCTAssertEqual(CaptureFileName.component("Dario's iPhone 6s"), "Dario-s-iPhone-6s")
+        XCTAssertEqual(CaptureFileName.component("--Stage / Left--"), "Stage-Left")
+        XCTAssertEqual(CaptureFileName.component("Cámara 2"), "Cámara-2")
+        XCTAssertEqual(CaptureFileName.component("under_score"), "under-score",
+                       "the underscore separates fields, so a name never carries one")
+    }
+
+    /// One angle's shots sort in shooting order.
+    func testLaterShotsSortAfterEarlierOnes() {
+        let later = CaptureFileName.make(cameraName: "Guitar", slot: 2,
+                                         firedAt: firedAt.addingTimeInterval(1),
+                                         timeZone: denver, captureID: "0000")
+        XCTAssertLessThan(name("Guitar", captureID: "ffff"), later)
+    }
+
+    func testEveryNameMadeIsValid() {
+        for cameraName in ["Guitar", "Drum Kit (left)", "Cámara 2", "", "../../etc",
+                           String(repeating: "long name ", count: 20)] {
+            XCTAssertTrue(CaptureFileName.isValid(name(cameraName)), name(cameraName))
+        }
+    }
+
+    /// What the camera refuses to write: anything that is not a plain name.
+    func testNamesThatAreNotPlainAreInvalid() {
+        for bad in ["", "Guitar-02_20261125-214103_b4cf", "RS_../escape", "RS_a/b",
+                    "RS_name.mov", "RS_with space", "RS_" + String(repeating: "x", count: 200)] {
+            XCTAssertFalse(CaptureFileName.isValid(bad), bad)
+        }
+    }
+
+    func testExtensionsFollowTheMedia() {
+        XCTAssertEqual(sample.videoFilename(), "RS_Drums-03_20261125-214103_d0e1.mov")
+        XCTAssertEqual(sample.photoFilename(isHEIC: true), "RS_Drums-03_20261125-214103_d0e1.heic")
+        XCTAssertEqual(sample.photoFilename(isHEIC: false), "RS_Drums-03_20261125-214103_d0e1.jpg")
+    }
+
+    // MARK: - Rig slots
+
+    func testASlotIsKeptWhenOthersLeaveAndGivenBackOnReturn() {
+        var slots = RigSlots<String>()
+        XCTAssertEqual(slots.slot(for: "guitar"), 1)
+        XCTAssertEqual(slots.slot(for: "drums"), 2)
+        XCTAssertEqual(slots.slot(for: "keys"), 3)
+        // Guitar leaves the rig: nothing here forgets it, and nobody moves up.
+        XCTAssertEqual(slots.slot(for: "keys"), 3)
+        XCTAssertEqual(slots.slot(for: "guitar"), 1)
+        XCTAssertEqual(slots.slot(for: "bass"), 4)
     }
 
     func testJSONRoundTrip() {

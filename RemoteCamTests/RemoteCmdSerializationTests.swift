@@ -1176,12 +1176,13 @@ extension RemoteCmdSerializationTests {
             anchorMillis: 1_754_800_000_000,
             captureId: "CAP-123",
             sessionId: "SESS-9",
-            cameraIndex: 3))
+            cameraIndex: 3, fileName: "RS_Stage-01_20261125-214103_cap1"))
         XCTAssertEqual(result.fireAtCameraClockMillis, 1_754_800_000_123)
         XCTAssertEqual(result.anchorMillis, 1_754_800_000_000)
         XCTAssertEqual(result.captureId, "CAP-123")
         XCTAssertEqual(result.sessionId, "SESS-9")
         XCTAssertEqual(result.cameraIndex, 3)
+        XCTAssertEqual(result.fileName, "RS_Stage-01_20261125-214103_cap1")
     }
 
     func testScheduledCaptureAck_roundTrip() {
@@ -1199,11 +1200,12 @@ extension RemoteCmdSerializationTests {
     func testScheduledStartRecording_roundTrip() {
         let result = roundTrip(RemoteCmd.ScheduledStartRecording(
             fireAtCameraClockMillis: 111, anchorMillis: 100,
-            captureId: "REC-1", sessionId: "S", cameraIndex: 2))
+            captureId: "REC-1", sessionId: "S", cameraIndex: 2, fileName: "RS_Stage-01_20261125-214103_cap1"))
         XCTAssertEqual(result.fireAtCameraClockMillis, 111)
         XCTAssertEqual(result.anchorMillis, 100)
         XCTAssertEqual(result.captureId, "REC-1")
         XCTAssertEqual(result.cameraIndex, 2)
+        XCTAssertEqual(result.fileName, "RS_Stage-01_20261125-214103_cap1")
     }
 
     func testScheduledStopRecording_roundTrip() {
@@ -1220,10 +1222,10 @@ extension RemoteCmdSerializationTests {
     /// and an explicit off survives the wire.
     func testScheduledCommands_carrySendMediaToPeer() {
         let capOn = roundTrip(RemoteCmd.ScheduledCapture(
-            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1))
+            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1"))
         XCTAssertTrue(capOn.sendMediaToPeer, "default: the director auto-collects")
         let capOff = roundTrip(RemoteCmd.ScheduledCapture(
-            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1,
+            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1",
             sendMediaToPeer: false))
         XCTAssertFalse(capOff.sendMediaToPeer, "off: the still stays on the camera")
 

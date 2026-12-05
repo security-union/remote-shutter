@@ -86,6 +86,9 @@ final class CameraLink {
     var collection: LaneCollectionState = .idle
     /// Follows the running transfer's `Progress`; dropped when it finishes.
     var transferWatch: AnyCancellable?
+    /// The file name (no extension) the director gave this camera for its
+    /// latest shot (`CaptureFileName`). A returned still is saved under it.
+    var shotFileName: String?
 
     /// Control commands sent to this camera and not yet answered, counted per
     /// action. Every control command is answered exactly once (with the

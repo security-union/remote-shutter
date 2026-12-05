@@ -114,7 +114,7 @@ class RecordingPipeline {
 
     /// Set for a synced multicam recording only: embeds the shot's alignment
     /// fields as QuickTime metadata in the .mov and names the saved clip
-    /// `RS_<sess>_<cap>_cam<k>.mov`. Nil for ordinary single-camera recording,
+    /// with the director's file name. Nil for ordinary single-camera recording,
     /// which writes and saves exactly as before. Consumed (cleared) when the
     /// clip is saved.
     var pendingSyncMetadata: CaptureSyncMetadata?
@@ -459,7 +459,7 @@ class RecordingPipeline {
                     // survives the staggered/retried auto-collect transfer to
                     // the director; the next recording cleans it up.
                     options.shouldMoveFile = (syncMetadata == nil)
-                    // Synced clip: name it under the shared RS_ group.
+                    // Synced clip: the name the director gave this shot.
                     if let syncMetadata { options.originalFilename = syncMetadata.videoFilename() }
                     let creationRequest = PHAssetCreationRequest.forAsset()
                     creationRequest.addResource(with: .video, fileURL: outputFileURL, options: options)
