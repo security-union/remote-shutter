@@ -180,6 +180,11 @@ camera checks it is a plain file name and writes it. The director saves a
 returned still under that same string, so the copy on the camera and the copy
 on the director always match.
 
+The same instant also travels as a number (`capture_fired_at_unix_ms`) and is
+stamped inside each file: the `com.remoteshutter.firedAtUnixMs` QuickTime key
+for a clip, the EXIF `UserComment` JSON for a photo. It is identical on every
+camera in a shot, so the angles can be matched after a file is renamed.
+
 A slot is given when a camera joins and kept while the rig is open
 (`RigSlots`). A camera leaving does not renumber the others, and a camera that
 comes back gets its slot again. A slot is not kept after the rig closes.

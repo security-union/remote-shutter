@@ -21,7 +21,8 @@ final class CaptureSyncMetadataTests: XCTestCase {
         anchorMillis: 1_754_800_000_123,
         clockOffsetMillis: -42,
         roundTripMillis: 11,
-        fileName: "RS_Drums-03_20261125-214103_d0e1"
+        fileName: "RS_Drums-03_20261125-214103_d0e1",
+        firedAtUnixMillis: 1_795_668_063_000
     )
 
     // MARK: - The file name (CaptureFileName)
@@ -168,11 +169,16 @@ final class CaptureSyncMetadataTests: XCTestCase {
 
     func testQuickTimeItemsCarryAnchorAndIDs() {
         let items = sample.quickTimeMetadataItems()
-        XCTAssertEqual(items.count, 4)
+        XCTAssertEqual(items.count, 5)
 
         func value(for key: String) -> Any? {
             items.first { ($0.key as? String) == key }?.value
         }
+        // The director's instant rides inside the clip, so the angles of a
+        // shot can be matched after the files are renamed.
+        XCTAssertEqual(
+            (value(for: CaptureSyncMetadata.QuickTimeKey.firedAt) as? NSNumber)?.uint64Value,
+            sample.firedAtUnixMillis)
         XCTAssertEqual(
             (value(for: CaptureSyncMetadata.QuickTimeKey.anchor) as? NSNumber)?.uint64Value,
             sample.anchorMillis)

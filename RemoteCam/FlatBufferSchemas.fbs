@@ -290,6 +290,10 @@ table CommandParameters {
     // extension, composed by the director (`CaptureFileName`). The camera
     // writes it as given, so every device in a shot agrees on the name.
     capture_file_name: string;
+    // The shot's instant on the director's wall clock (ms since 1970): the
+    // date and time in `capture_file_name`, as a number. Identical on every
+    // camera in the shot, and stamped inside each file.
+    capture_fired_at_unix_ms: uint64;
 }
 
 // MARK: - Command Structure

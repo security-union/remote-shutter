@@ -272,6 +272,12 @@ final class MulticamControllerTests: XCTestCase {
         // Everything after the camera field is the shot: identical across cameras.
         let shots = Set(names.map { $0.split(separator: "_").dropFirst(2).joined(separator: "_") })
         XCTAssertEqual(shots.count, 1, "\(names)")
+        // The same instant travels as a number, and it is the one in the name.
+        XCTAssertEqual(Set(captures.map(\.firedAtUnixMillis)).count, 1)
+        let firedAt = Date(timeIntervalSince1970: Double(captures[0].firedAtUnixMillis) / 1000)
+        let dateAndTime = CaptureFileName.make(cameraName: "x", slot: 0, firedAt: firedAt, captureID: "")
+            .split(separator: "_")[2]
+        XCTAssertTrue(captures[0].fileName.contains("_\(dateAndTime)_"), "\(captures[0].fileName)")
     }
 
     /// A camera keeps its slot when another leaves: the next shot must not

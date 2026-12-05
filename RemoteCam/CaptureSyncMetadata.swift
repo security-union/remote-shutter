@@ -37,6 +37,10 @@ struct CaptureSyncMetadata: Codable, Equatable {
     /// The file's name without extension, as the director composed it
     /// (`CaptureFileName`). Every copy of this shot's file carries it.
     let fileName: String
+    /// The shot's instant on the director's wall clock, in ms since 1970: the
+    /// date and time in `fileName` as a number. Identical on every camera in
+    /// the shot, so it ties the angles together even after a file is renamed.
+    let firedAtUnixMillis: UInt64
 
     /// QuickTime metadata keys, reverse-DNS in the `mdta` keyspace.
     enum QuickTimeKey {
@@ -44,6 +48,7 @@ struct CaptureSyncMetadata: Codable, Equatable {
         static let capture = "com.remoteshutter.captureId"
         static let session = "com.remoteshutter.sessionId"
         static let offset = "com.remoteshutter.clockOffsetMs"
+        static let firedAt = "com.remoteshutter.firedAtUnixMs"
     }
 
     /// Items for `AVAssetWriter.metadata` so the values travel inside the
@@ -54,6 +59,7 @@ struct CaptureSyncMetadata: Codable, Equatable {
             Self.item(key: QuickTimeKey.capture, value: captureID as NSString),
             Self.item(key: QuickTimeKey.session, value: sessionID as NSString),
             Self.item(key: QuickTimeKey.offset, value: NSNumber(value: clockOffsetMillis)),
+            Self.item(key: QuickTimeKey.firedAt, value: NSNumber(value: firedAtUnixMillis)),
         ]
     }
 

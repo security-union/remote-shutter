@@ -1411,7 +1411,8 @@ public actor SessionCoordinator {
             // shared `anchorMillis` is the alignment key; these are diagnostics.
             clockOffsetMillis: 0,
             roundTripMillis: 0,
-            fileName: scheduled.fileName)
+            fileName: scheduled.fileName,
+            firedAtUnixMillis: scheduled.firedAtUnixMillis)
 
         let delayMillis = scheduledFireDelayMillis(lateness)
         Task { [weak self] in
@@ -1450,7 +1451,8 @@ public actor SessionCoordinator {
         let metadata = CaptureSyncMetadata(
             sessionID: scheduled.sessionId, captureID: scheduled.captureId,
             cameraIndex: scheduled.cameraIndex, anchorMillis: scheduled.anchorMillis,
-            clockOffsetMillis: 0, roundTripMillis: 0, fileName: scheduled.fileName)
+            clockOffsetMillis: 0, roundTripMillis: 0, fileName: scheduled.fileName,
+            firedAtUnixMillis: scheduled.firedAtUnixMillis)
         // Fire INLINE — no re-enqueue through the inbox (the deferred-fire
         // indirection died with the sleep). Stamp the recording with its
         // sync metadata (QuickTime keys + the director's file name), then roll.

@@ -1104,13 +1104,22 @@ public actor MulticamController {
         order.compactMap { links[$0] }.filter { $0.status == .linked && $0.supportsMulticam }
     }
 
+    /// What one camera is told about a shot, beyond when to fire: the shot's
+    /// id, the camera's slot, and the file name and wall-clock instant the
+    /// director stamped the shot with.
+    private struct LaneShot {
+        let captureID: String
+        let slot: Int
+        let fileName: String
+        let firedAtUnixMillis: UInt64
+    }
+
     /// Send a scheduled command to each target camera at a shared instant, each
     /// translated into that camera's own clock by its offset. Returns the
     /// captureID, whether the scheduled path was used, and the shared instant.
     /// `build` makes the per-lane message.
     private func fanOutScheduled(
-        _ build: (_ fireAtCameraClock: UInt64, _ anchor: UInt64, _ captureID: String,
-                  _ slot: Int, _ fileName: String) -> Message,
+        _ build: (_ fireAtCameraClock: UInt64, _ anchor: UInt64, _ shot: LaneShot) -> Message,
         fallback: (CameraLink) -> Message,
         lanes: [CameraLink]) -> (captureID: String, scheduled: Bool, anchorMillis: UInt64?) {
         let captureID = UUID().uuidString
@@ -1118,20 +1127,24 @@ public actor MulticamController {
         lastCaptureID = captureID
         // One wall-clock instant names the shot on every camera.
         let firedAt = Date()
-        for link in lanes {
+        let shots = lanes.map { link in
+            let slot = slots.slot(for: link.peerID)
+            return LaneShot(
+                captureID: captureID, slot: slot,
+                fileName: CaptureFileName.make(cameraName: link.peerID.displayName, slot: slot,
+                                               firedAt: firedAt, captureID: captureID),
+                firedAtUnixMillis: UInt64(firedAt.timeIntervalSince1970 * 1000))
+        }
+        for (link, shot) in zip(lanes, shots) {
             link.collection = .idle
-            link.shotFileName = CaptureFileName.make(
-                cameraName: link.peerID.displayName, slot: slots.slot(for: link.peerID),
-                firedAt: firedAt, captureID: captureID)
+            link.shotFileName = shot.fileName
         }
 
         if lanes.allSatisfy({ $0.latestOffset != nil }) {
             let fireAt = SyncClock.nowMillis() + captureLeadMillis
-            for link in lanes {
+            for (link, shot) in zip(lanes, shots) {
                 let offset = link.latestOffset?.offsetMillis ?? 0
-                let fireAtCameraClock = UInt64(Int64(fireAt) + offset)
-                sendTo(link.peerID, build(fireAtCameraClock, fireAt, captureID,
-                                          slots.slot(for: link.peerID), link.shotFileName ?? ""))
+                sendTo(link.peerID, build(UInt64(Int64(fireAt) + offset), fireAt, shot))
             }
             return (captureID, true, fireAt)
         } else {
@@ -1182,10 +1195,12 @@ public actor MulticamController {
         // is read per shot: it decides whether each camera returns its still.
         let sendMedia = SendMediaPreference.isEnabled
         let fan = fanOutScheduled(
-            { fire, anchor, id, slot, fileName in
+            { fire, anchor, shot in
                 RemoteCmd.ScheduledCapture(fireAtCameraClockMillis: fire, anchorMillis: anchor,
-                                           captureId: id, sessionId: self.sessionID, cameraIndex: slot,
-                                           fileName: fileName, sendMediaToPeer: sendMedia)
+                                           captureId: shot.captureID, sessionId: self.sessionID,
+                                           cameraIndex: shot.slot, fileName: shot.fileName,
+                                           firedAtUnixMillis: shot.firedAtUnixMillis,
+                                           sendMediaToPeer: sendMedia)
             },
             fallback: { _ in RemoteCmd.TakePic(sender: nil, sendMediaToPeer: sendMedia) },
             lanes: targets)
@@ -1215,10 +1230,11 @@ public actor MulticamController {
         for link in targets { link.captureOutcome = nil }
 
         let fan = fanOutScheduled(
-            { fire, anchor, id, slot, fileName in
+            { fire, anchor, shot in
                 RemoteCmd.ScheduledStartRecording(fireAtCameraClockMillis: fire, anchorMillis: anchor,
-                                                  captureId: id, sessionId: self.sessionID, cameraIndex: slot,
-                                                  fileName: fileName)
+                                                  captureId: shot.captureID, sessionId: self.sessionID,
+                                                  cameraIndex: shot.slot, fileName: shot.fileName,
+                                                  firedAtUnixMillis: shot.firedAtUnixMillis)
             },
             fallback: { _ in RemoteCmd.StartRecordingVideo(sender: nil) },
             lanes: targets)
@@ -1260,9 +1276,10 @@ public actor MulticamController {
         // Same per-shot read as the photo: whether each camera pushes its clip.
         let sendMedia = SendMediaPreference.isEnabled
         let fan = fanOutScheduled(
-            { fire, anchor, id, slot, _ in
+            { fire, anchor, shot in
                 RemoteCmd.ScheduledStopRecording(fireAtCameraClockMillis: fire, anchorMillis: anchor,
-                                                 captureId: id, sessionId: self.sessionID, cameraIndex: slot,
+                                                 captureId: shot.captureID, sessionId: self.sessionID,
+                                                 cameraIndex: shot.slot,
                                                  sendMediaToPeer: sendMedia)
             },
             fallback: { _ in RemoteCmd.StopRecordingVideo(sender: nil, sendMediaToPeer: sendMedia) },

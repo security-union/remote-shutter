@@ -227,7 +227,8 @@ public class RemoteCmd: Message, @unchecked Sendable {
     /// director's clock — identical across every camera in the shot, so it is
     /// the alignment key each clip is stamped with. Only sent to peers that
     /// advertised `supportsMulticam`. `fileName` is the name the camera saves
-    /// the still under, composed by the director (`CaptureFileName`).
+    /// the still under, composed by the director (`CaptureFileName`), and
+    /// `firedAtUnixMillis` is the date and time in that name as a number.
     /// `sendMediaToPeer` is the director's
     /// "Send Media to Remote" setting (the same `send_to_remote` parameter
     /// `TakePic` carries): whether the camera returns the still.
@@ -238,6 +239,7 @@ public class RemoteCmd: Message, @unchecked Sendable {
         public let sessionId: String
         public let cameraIndex: Int
         public let fileName: String
+        public let firedAtUnixMillis: UInt64
         public let sendMediaToPeer: Bool
 
         public init(fireAtCameraClockMillis: UInt64,
@@ -246,6 +248,7 @@ public class RemoteCmd: Message, @unchecked Sendable {
                     sessionId: String,
                     cameraIndex: Int,
                     fileName: String,
+                    firedAtUnixMillis: UInt64,
                     sendMediaToPeer: Bool = true,
                     sender: AnyObject? = nil) {
             self.fireAtCameraClockMillis = fireAtCameraClockMillis
@@ -254,6 +257,7 @@ public class RemoteCmd: Message, @unchecked Sendable {
             self.sessionId = sessionId
             self.cameraIndex = cameraIndex
             self.fileName = fileName
+            self.firedAtUnixMillis = firedAtUnixMillis
             self.sendMediaToPeer = sendMediaToPeer
             super.init(sender: sender)
         }
@@ -284,16 +288,18 @@ public class RemoteCmd: Message, @unchecked Sendable {
         public let sessionId: String
         public let cameraIndex: Int
         public let fileName: String
+        public let firedAtUnixMillis: UInt64
 
         public init(fireAtCameraClockMillis: UInt64, anchorMillis: UInt64,
                     captureId: String, sessionId: String, cameraIndex: Int,
-                    fileName: String, sender: AnyObject? = nil) {
+                    fileName: String, firedAtUnixMillis: UInt64, sender: AnyObject? = nil) {
             self.fireAtCameraClockMillis = fireAtCameraClockMillis
             self.anchorMillis = anchorMillis
             self.captureId = captureId
             self.sessionId = sessionId
             self.cameraIndex = cameraIndex
             self.fileName = fileName
+            self.firedAtUnixMillis = firedAtUnixMillis
             super.init(sender: sender)
         }
     }

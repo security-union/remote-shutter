@@ -705,7 +705,8 @@ extension RemoteCmd.ScheduledCapture {
             captureIdOffset: captureIdOffset,
             captureSessionIdOffset: sessionIdOffset,
             captureCameraIndex: Int32(cameraIndex),
-            captureFileNameOffset: fileNameOffset)
+            captureFileNameOffset: fileNameOffset,
+            captureFiredAtUnixMs: firedAtUnixMillis)
         return buildCommand(&fbb, action: .scheduledcapture, parameters: params)
     }
 }
@@ -738,7 +739,8 @@ extension RemoteCmd.ScheduledStartRecording {
             captureIdOffset: captureIdOffset,
             captureSessionIdOffset: sessionIdOffset,
             captureCameraIndex: Int32(cameraIndex),
-            captureFileNameOffset: fileNameOffset)
+            captureFileNameOffset: fileNameOffset,
+            captureFiredAtUnixMs: firedAtUnixMillis)
         return buildCommand(&fbb, action: .scheduledstartrecording, parameters: params)
     }
 }
@@ -1133,6 +1135,7 @@ extension RemoteCmd {
                 sessionId: params?.captureSessionId ?? "",
                 cameraIndex: Int(params?.captureCameraIndex ?? 0),
                 fileName: params?.captureFileName ?? "",
+                firedAtUnixMillis: params?.captureFiredAtUnixMs ?? 0,
                 sendMediaToPeer: params?.sendToRemote ?? false)
 
         case .scheduledstartrecording:
@@ -1142,7 +1145,8 @@ extension RemoteCmd {
                 captureId: params?.captureId ?? "",
                 sessionId: params?.captureSessionId ?? "",
                 cameraIndex: Int(params?.captureCameraIndex ?? 0),
-                fileName: params?.captureFileName ?? "")
+                fileName: params?.captureFileName ?? "",
+                firedAtUnixMillis: params?.captureFiredAtUnixMs ?? 0)
 
         case .scheduledstoprecording:
             return ScheduledStopRecording(
