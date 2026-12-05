@@ -1135,8 +1135,7 @@ class LoopbackSessionTests: XCTestCase {
         // clip under it, and the director's copy landed under the same one.
         let cameraName = fakeCamera.videoSyncMetadata?.videoFilename()
         XCTAssertEqual(landed.first?.name, cameraName)
-        let tag = CaptureFileName.cameraTag(keyHash: cameraPeer.keyHash)
-        XCTAssertEqual(cameraName?.hasPrefix("RS_\(CaptureFileName.component(cameraPeer.displayName))-\(tag)_"),
+        XCTAssertEqual(cameraName?.hasPrefix("RS_\(CaptureFileName.component(cameraPeer.displayName))_"),
                        true, "\(cameraName ?? "nil")")
         XCTAssertEqual(cameraName?.hasSuffix(".mov"), true)
 

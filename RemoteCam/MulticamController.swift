@@ -1101,8 +1101,8 @@ public actor MulticamController {
     }
 
     /// What one camera is told about a shot, beyond when to fire. A value
-    /// worked out from the shot (its id and instant) and the camera (its name,
-    /// its key, its place among the shot's cameras); nothing here is kept.
+    /// made from the shot (its id and instant) and the camera (its name, its
+    /// place among the shot's cameras), then sent; nothing here is kept.
     private struct LaneShot {
         let captureID: String
         let cameraIndex: Int
@@ -1112,16 +1112,15 @@ public actor MulticamController {
         init(captureID: String, firedAt: Date, camera: MCPeerID, cameraIndex: Int) {
             self.captureID = captureID
             self.cameraIndex = cameraIndex
-            fileName = MulticamController.fileName(for: camera, firedAt: firedAt, captureID: captureID)
+            fileName = MulticamController.fileName(for: camera, firedAt: firedAt)
             firedAtUnixMillis = UInt64(firedAt.timeIntervalSince1970 * 1000)
         }
     }
 
-    /// The name of `camera`'s file for the shot fired at `firedAt`.
-    private static func fileName(for camera: MCPeerID, firedAt: Date, captureID: String) -> String {
-        CaptureFileName.make(cameraName: camera.displayName,
-                             cameraTag: CaptureFileName.cameraTag(keyHash: camera.keyHash),
-                             firedAt: firedAt, captureID: captureID)
+    /// A name for `camera`'s file from the shot fired at `firedAt`.
+    private static func fileName(for camera: MCPeerID, firedAt: Date) -> String {
+        CaptureFileName.make(cameraName: camera.displayName, firedAt: firedAt,
+                             nonce: CaptureFileName.nonce())
     }
 
     /// Send a scheduled command to each target camera at a shared instant, each
@@ -1736,7 +1735,7 @@ public actor MulticamController {
     private func collectPhoto(_ data: Data, named sentName: String?, from peer: MCPeerID) {
         guard let link = links[peer] else { return }
         let fileName = sentName.flatMap { CaptureFileName.isValid($0) ? $0 : nil }
-            ?? Self.fileName(for: peer, firedAt: Date(), captureID: UUID().uuidString)
+            ?? Self.fileName(for: peer, firedAt: Date())
         let name = CaptureFileName.photo(fileName, isHEIC: Self.isHEIC(data))
         link.collection = .collected
         photoSaver(data, name) { saved in

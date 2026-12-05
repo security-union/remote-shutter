@@ -1001,8 +1001,8 @@ final class CaptureIntegrationTests: XCTestCase {
         rig.setVideoSyncMetadata(CaptureSyncMetadata(
             sessionID: "fps-probe", captureID: UUID().uuidString, cameraIndex: 1,
             anchorMillis: 0, clockOffsetMillis: 0, roundTripMillis: 0,
-            fileName: CaptureFileName.make(cameraName: "fps probe", cameraTag: "0000",
-                                           firedAt: Date(), captureID: "probe"),
+            fileName: CaptureFileName.make(cameraName: "fps probe", firedAt: Date(),
+                                           nonce: CaptureFileName.nonce()),
             firedAtUnixMillis: UInt64(Date().timeIntervalSince1970 * 1000)))
         let finished = expectation(description: "recording finalized")
         finished.assertForOverFulfill = false

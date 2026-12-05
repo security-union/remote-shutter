@@ -110,13 +110,13 @@ struct CaptureSyncMetadata: Codable, Equatable {
     }
 
     /// A Photos `originalFilename` for this shot, e.g.
-    /// `RS_Drums-02_20261125-214103_b4cf.heic`.
+    /// `RS_Drums_20261125-214103_b4cf3ac2.heic`.
     func photoFilename(isHEIC: Bool) -> String {
         CaptureFileName.photo(fileName, isHEIC: isHEIC)
     }
 
     /// A Photos `originalFilename` for this clip, e.g.
-    /// `RS_Drums-02_20261125-214103_b4cf.mov`.
+    /// `RS_Drums_20261125-214103_b4cf3ac2.mov`.
     func videoFilename() -> String { "\(fileName).mov" }
 
     /// EXIF wants `yyyy:MM:dd HH:mm:ss` in the local zone.
@@ -139,18 +139,16 @@ struct CaptureSyncMetadata: Codable, Equatable {
 
 /// The name of a file shot by a multicam rig, and the only place one is built.
 ///
-/// `RS_<Name>-<Tag>_<YYYYMMDD>-<HHMMSS>_<Id>`, e.g.
-/// `RS_Guitar-7f3a_20261125-214103_b4cf`. The director composes it and sends
+/// `RS_<Name>_<YYYYMMDD>-<HHMMSS>_<Nonce>`, e.g.
+/// `RS_Guitar_20261125-214103_b4cf3ac2`. The director composes it and sends
 /// it with the shot; cameras write what they are told, so a rig cannot produce
 /// two formats, clocks or time zones for one shot.
 ///
-/// Everything here is a function of its arguments: the camera (its name and
-/// its key) and the shot (its instant and its id). Nobody has to remember a
-/// name or hand out numbers, and the same camera gets the same tag every day.
-///
 /// Sorting a folder by name groups each angle (the camera leads) and puts its
 /// shots in shooting order. The date and time is what one shot's files share
-/// across cameras. The fields are always all present, in this order.
+/// across cameras. The nonce is drawn fresh for every file, so two cameras
+/// with the same name never write the same file name. The fields are always
+/// all present, in this order.
 enum CaptureFileName {
     /// Marks the file as shot with this app. Constant, so it never changes the sort.
     static let prefix = "RS_"
@@ -159,23 +157,26 @@ enum CaptureFileName {
 
     /// - Parameters:
     ///   - cameraName: the camera's advertised name, as the owner typed it.
-    ///   - cameraTag: `cameraTag(keyHash:)`; tells two same-named cameras apart.
     ///   - firedAt: the shot's instant on the director's wall clock.
     ///   - timeZone: the director's zone, so the name matches the clock on the wall.
-    ///   - captureID: the shot's id; its first characters tell apart two shots
-    ///     that land in the same second.
-    static func make(cameraName: String, cameraTag: String, firedAt: Date,
-                     timeZone: TimeZone = .current, captureID: String) -> String {
+    ///   - nonce: `nonce()`, one per file.
+    static func make(cameraName: String, firedAt: Date,
+                     timeZone: TimeZone = .current, nonce: String) -> String {
         let name = component(cameraName)
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        let shotID = component(String(captureID.prefix(4))).lowercased()
         return prefix
-            + "\(name.isEmpty ? unnamedCamera : name)-\(cameraTag)"
-            + "_\(formatter.string(from: firedAt))_\(shotID)"
+            + "\(name.isEmpty ? unnamedCamera : name)"
+            + "_\(formatter.string(from: firedAt))_\(component(nonce).lowercased())"
+    }
+
+    /// Eight random hex characters. Two files only clash if they share a
+    /// camera name, a second and this: one chance in four billion.
+    static func nonce() -> String {
+        String(format: "%08x", UInt32.random(in: .min ... .max))
     }
 
     /// Whether `name` is one this type could have made: the mark, then letters,
@@ -186,13 +187,6 @@ enum CaptureFileName {
         return name.unicodeScalars.allSatisfy {
             CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_"
         }
-    }
-
-    /// Four characters that stand for one camera: the end of its key hash, in
-    /// hex. A camera's key does not change from one rig to the next, so
-    /// neither does its tag.
-    static func cameraTag(keyHash: Data) -> String {
-        keyHash.suffix(2).map { String(format: "%02x", $0) }.joined()
     }
 
     /// The photo's file name: `name` plus the extension for its format.

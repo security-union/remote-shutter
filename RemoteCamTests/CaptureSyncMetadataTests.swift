@@ -21,7 +21,7 @@ final class CaptureSyncMetadataTests: XCTestCase {
         anchorMillis: 1_754_800_000_123,
         clockOffsetMillis: -42,
         roundTripMillis: 11,
-        fileName: "RS_Drums-03_20261125-214103_d0e1",
+        fileName: "RS_Drums_20261125-214103_d0e1f2a3",
         firedAtUnixMillis: 1_795_668_063_000
     )
 
@@ -31,44 +31,43 @@ final class CaptureSyncMetadataTests: XCTestCase {
     private let firedAt = Date(timeIntervalSince1970: 1_795_668_063)
     private let denver = TimeZone(identifier: "America/Denver")!
 
-    private func name(_ cameraName: String, tag: String = "7f3a",
-                      captureID: String = "B4CF3AC2-1111-2222-3333-000000000002") -> String {
-        CaptureFileName.make(cameraName: cameraName, cameraTag: tag, firedAt: firedAt,
-                             timeZone: denver, captureID: captureID)
+    private func name(_ cameraName: String, nonce: String = "b4cf3ac2") -> String {
+        CaptureFileName.make(cameraName: cameraName, firedAt: firedAt, timeZone: denver, nonce: nonce)
     }
 
-    func testNameIsMarkCameraTagDateTimeAndShotID() {
-        XCTAssertEqual(name("Guitar"), "RS_Guitar-7f3a_20261125-214103_b4cf")
-    }
-
-    /// The name is a function of its arguments: asked twice, it answers the same.
-    func testTheSameCameraAndShotAlwaysGiveTheSameName() {
-        XCTAssertEqual(name("Guitar"), name("Guitar"))
+    func testNameIsMarkCameraDateTimeAndNonce() {
+        XCTAssertEqual(name("Guitar"), "RS_Guitar_20261125-214103_b4cf3ac2")
     }
 
     /// The date and time is the director's wall clock, in the director's zone.
     func testNameUsesTheGivenTimeZone() {
-        let utc = CaptureFileName.make(cameraName: "Guitar", cameraTag: "7f3a", firedAt: firedAt,
-                                       timeZone: TimeZone(identifier: "UTC")!, captureID: "b4cf")
-        XCTAssertEqual(utc, "RS_Guitar-7f3a_20261126-044103_b4cf")
+        let utc = CaptureFileName.make(cameraName: "Guitar", firedAt: firedAt,
+                                       timeZone: TimeZone(identifier: "UTC")!, nonce: "b4cf3ac2")
+        XCTAssertEqual(utc, "RS_Guitar_20261126-044103_b4cf3ac2")
     }
 
-    /// The tag is the end of the camera's key hash, so it needs no numbering
-    /// and two cameras with one name still get two file names.
-    func testCameraTagComesFromTheKeyHash() {
-        let keyHash = Data([0x12, 0x20] + [UInt8](repeating: 0xAB, count: 30) + [0x7F, 0x3A])
-        XCTAssertEqual(CaptureFileName.cameraTag(keyHash: keyHash), "7f3a")
-        XCTAssertNotEqual(name("iPhone", tag: "7f3a"), name("iPhone", tag: "01c9"))
+    /// Two phones with one name, in one shot, still write two file names.
+    func testTheNonceTellsApartTwoCamerasWithOneName() {
+        XCTAssertNotEqual(name("iPhone", nonce: CaptureFileName.nonce()),
+                          name("iPhone", nonce: CaptureFileName.nonce()))
+    }
+
+    func testANonceIsEightHexCharacters() {
+        for _ in 0..<50 {
+            let nonce = CaptureFileName.nonce()
+            XCTAssertEqual(nonce.count, 8, nonce)
+            XCTAssertTrue(nonce.allSatisfy { $0.isHexDigit && !$0.isUppercase }, nonce)
+        }
     }
 
     /// The fields never move: a name with nothing usable in it is still a name.
     func testAnUnusableCameraNameBecomesCamera() {
-        XCTAssertEqual(name(" /:* "), "RS_Camera-7f3a_20261125-214103_b4cf")
-        XCTAssertEqual(name(""), "RS_Camera-7f3a_20261125-214103_b4cf")
+        XCTAssertEqual(name(" /:* "), "RS_Camera_20261125-214103_b4cf3ac2")
+        XCTAssertEqual(name(""), "RS_Camera_20261125-214103_b4cf3ac2")
     }
 
     func testCameraNameIsMadeFilenameSafe() {
-        XCTAssertEqual(name("Drum Kit (left)"), "RS_Drum-Kit-left-7f3a_20261125-214103_b4cf")
+        XCTAssertEqual(name("Drum Kit (left)"), "RS_Drum-Kit-left_20261125-214103_b4cf3ac2")
         XCTAssertEqual(CaptureFileName.component("iPhone"), "iPhone")
         XCTAssertEqual(CaptureFileName.component("Dario's iPhone 6s"), "Dario-s-iPhone-6s")
         XCTAssertEqual(CaptureFileName.component("--Stage / Left--"), "Stage-Left")
@@ -79,10 +78,9 @@ final class CaptureSyncMetadataTests: XCTestCase {
 
     /// One angle's shots sort in shooting order.
     func testLaterShotsSortAfterEarlierOnes() {
-        let later = CaptureFileName.make(cameraName: "Guitar", cameraTag: "7f3a",
-                                         firedAt: firedAt.addingTimeInterval(1),
-                                         timeZone: denver, captureID: "0000")
-        XCTAssertLessThan(name("Guitar", captureID: "ffff"), later)
+        let later = CaptureFileName.make(cameraName: "Guitar", firedAt: firedAt.addingTimeInterval(1),
+                                         timeZone: denver, nonce: "00000000")
+        XCTAssertLessThan(name("Guitar", nonce: "ffffffff"), later)
     }
 
     func testEveryNameMadeIsValid() {
@@ -94,16 +92,16 @@ final class CaptureSyncMetadataTests: XCTestCase {
 
     /// What nobody writes to disk: anything that is not a plain name.
     func testNamesThatAreNotPlainAreInvalid() {
-        for bad in ["", "Guitar-7f3a_20261125-214103_b4cf", "RS_../escape", "RS_a/b",
+        for bad in ["", "Guitar_20261125-214103_b4cf3ac2", "RS_../escape", "RS_a/b",
                     "RS_name.mov", "RS_with space", "RS_" + String(repeating: "x", count: 200)] {
             XCTAssertFalse(CaptureFileName.isValid(bad), bad)
         }
     }
 
     func testExtensionsFollowTheMedia() {
-        XCTAssertEqual(sample.videoFilename(), "RS_Drums-03_20261125-214103_d0e1.mov")
-        XCTAssertEqual(sample.photoFilename(isHEIC: true), "RS_Drums-03_20261125-214103_d0e1.heic")
-        XCTAssertEqual(sample.photoFilename(isHEIC: false), "RS_Drums-03_20261125-214103_d0e1.jpg")
+        XCTAssertEqual(sample.videoFilename(), "RS_Drums_20261125-214103_d0e1f2a3.mov")
+        XCTAssertEqual(sample.photoFilename(isHEIC: true), "RS_Drums_20261125-214103_d0e1f2a3.heic")
+        XCTAssertEqual(sample.photoFilename(isHEIC: false), "RS_Drums_20261125-214103_d0e1f2a3.jpg")
     }
 
     func testJSONRoundTrip() {

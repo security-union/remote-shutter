@@ -248,14 +248,12 @@ final class MulticamControllerTests: XCTestCase {
 
     // MARK: - File names (composed here, written by the cameras)
 
-    private func tag(_ peer: MCPeerID) -> String { CaptureFileName.cameraTag(keyHash: peer.keyHash) }
-
     private func scheduledCaptures(_ transport: FakeMultipeerService) -> [RemoteCmd.ScheduledCapture] {
         sent(transport, RemoteCmd.ScheduledCapture.self).compactMap { $0.msg as? RemoteCmd.ScheduledCapture }
     }
 
     /// One shot, one date and time on every camera; each camera's own name
-    /// and tag lead, so its files group and the shot still matches across.
+    /// leads, so its files group and the shot still matches across.
     func testAShotNamesEveryCamerasFileFromOneInstant() async throws {
         let (controller, transport, _) = await makeController(peers: [camA, camB])
         await controller.seedLaneForTesting(camA, supportsMulticam: true, offsetMillis: 0)
@@ -267,37 +265,34 @@ final class MulticamControllerTests: XCTestCase {
 
         let captures = scheduledCaptures(transport)
         XCTAssertEqual(captures.count, 2)
-        let names = captures.map(\.fileName)
-        XCTAssertTrue(names.allSatisfy(CaptureFileName.isValid), "\(names)")
-        XCTAssertEqual(Set(names.map { $0.split(separator: "_")[1] }),
-                       ["CameraA-\(tag(camA))", "CameraB-\(tag(camB))"])
-        // Everything after the camera field is the shot: identical across cameras.
-        let shots = Set(names.map { $0.split(separator: "_").dropFirst(2).joined(separator: "_") })
-        XCTAssertEqual(shots.count, 1, "\(names)")
+        let fields = captures.map { $0.fileName.split(separator: "_").map(String.init) }
+        XCTAssertTrue(captures.map(\.fileName).allSatisfy(CaptureFileName.isValid), "\(fields)")
+        XCTAssertEqual(Set(fields.map { $0[1] }), ["CameraA", "CameraB"])
+        XCTAssertEqual(Set(fields.map { $0[2] }).count, 1, "one date and time for the shot: \(fields)")
         // The same instant travels as a number, and it is the one in the name.
         XCTAssertEqual(Set(captures.map(\.firedAtUnixMillis)).count, 1)
         let firedAt = Date(timeIntervalSince1970: Double(captures[0].firedAtUnixMillis) / 1000)
-        let dateAndTime = CaptureFileName.make(cameraName: "x", cameraTag: "0", firedAt: firedAt, captureID: "")
-            .split(separator: "_")[2]
-        XCTAssertTrue(captures[0].fileName.contains("_\(dateAndTime)_"), "\(captures[0].fileName)")
+        XCTAssertEqual(fields[0][2],
+                       CaptureFileName.make(cameraName: "x", firedAt: firedAt, nonce: "0")
+                           .split(separator: "_").map(String.init)[2])
     }
 
-    /// A camera's part of the name comes from the camera alone, so who else
-    /// is in the rig cannot rename an angle.
-    func testACameraKeepsItsNameWhenAnotherLeaves() async {
-        let (controller, transport, _) = await makeController(peers: [camA, camB])
-        await controller.seedLaneForTesting(camA, supportsMulticam: true, offsetMillis: 0)
-        await controller.seedLaneForTesting(camB, supportsMulticam: true, offsetMillis: 0)
-
-        controller.removeCamera(camA)
-        await controller.waitForIdle()
+    /// Every phone on iOS 16+ is called "iPhone" until someone renames it:
+    /// two of them in one shot must not write the same file name.
+    func testTwoCamerasWithTheSameNameGetDifferentFileNames() async {
+        let first = MCPeerID(displayName: "iPhone"), second = MCPeerID(displayName: "iPhone")
+        let (controller, transport, _) = await makeController(peers: [first, second])
+        await controller.seedLaneForTesting(first, supportsMulticam: true, offsetMillis: 0)
+        await controller.seedLaneForTesting(second, supportsMulticam: true, offsetMillis: 0)
         transport.sentMessages.removeAll()
+
         controller.capturePhoto()
         await controller.waitForIdle()
 
         let names = scheduledCaptures(transport).map(\.fileName)
-        XCTAssertEqual(names.count, 1)
-        XCTAssertEqual(names.first?.hasPrefix("RS_CameraB-\(tag(camB))_"), true, "\(names)")
+        XCTAssertEqual(names.count, 2)
+        XCTAssertEqual(Set(names).count, 2, "\(names)")
+        XCTAssertTrue(names.allSatisfy { $0.hasPrefix("RS_iPhone_") }, "\(names)")
     }
 
     /// The director keeps no name: its copy of a still is saved under the
@@ -313,10 +308,10 @@ final class MulticamControllerTests: XCTestCase {
         }
 
         controller.didReceiveMessage(RemoteCmd.TakePicResp(
-            sender: nil, pic: Data([0xFF, 0xD8]), fileName: "RS_CameraA-7f3a_20261125-214103_b4cf"), from: camA)
+            sender: nil, pic: Data([0xFF, 0xD8]), fileName: "RS_CameraA_20261125-214103_b4cf3ac2"), from: camA)
         await controller.waitForIdle()
 
-        XCTAssertEqual(saved.value, ["RS_CameraA-7f3a_20261125-214103_b4cf.jpg"])
+        XCTAssertEqual(saved.value, ["RS_CameraA_20261125-214103_b4cf3ac2.jpg"])
     }
 
     /// A still that comes back with no name, or with one that is not a plain
@@ -338,7 +333,7 @@ final class MulticamControllerTests: XCTestCase {
 
         XCTAssertEqual(saved.value.count, 2)
         for name in saved.value {
-            XCTAssertTrue(name.hasPrefix("RS_CameraA-\(tag(camA))_") && name.hasSuffix(".jpg"), name)
+            XCTAssertTrue(name.hasPrefix("RS_CameraA_") && name.hasSuffix(".jpg"), name)
         }
     }
 
