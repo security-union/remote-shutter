@@ -359,6 +359,39 @@ final class MulticamControllerTests: XCTestCase {
                        "setting off: the camera keeps the clip, the director gets none")
     }
 
+    /// The director is the base clock: a start and a stop each tell every
+    /// camera how far its clock is from the director's, so the camera can pin
+    /// its first and last frame without remembering anything.
+    func testStartAndStopTellEachCameraItsClockOffset() async {
+        let (controller, transport, _) = await makeController(peers: [camA, camB])
+        await controller.seedLaneForTesting(camA, supportsMulticam: true, offsetMillis: 1_250)
+        await controller.seedLaneForTesting(camB, supportsMulticam: true, offsetMillis: -90_000)
+
+        controller.startRecording()
+        await controller.waitForIdle()
+        let starts = sent(transport, RemoteCmd.ScheduledStartRecording.self)
+        XCTAssertEqual(starts.count, 2)
+        for start in starts {
+            let command = start.msg as? RemoteCmd.ScheduledStartRecording
+            XCTAssertEqual(command?.clockOffsetMillis, start.peers.first == camA ? 1_250 : -90_000)
+        }
+
+        let recID = await controller.startingStateForTesting()?.id
+        for peer in [camA, camB] {
+            controller.didReceiveMessage(RemoteCmd.ScheduledRecordingAck(captureId: recID!, isStop: false), from: peer)
+        }
+        await controller.waitForIdle()
+        controller.stopRecording()
+        await controller.waitForIdle()
+
+        let stops = sent(transport, RemoteCmd.ScheduledStopRecording.self)
+        XCTAssertEqual(stops.count, 2)
+        for stop in stops {
+            let command = stop.msg as? RemoteCmd.ScheduledStopRecording
+            XCTAssertEqual(command?.clockOffsetMillis, stop.peers.first == camA ? 1_250 : -90_000)
+        }
+    }
+
     /// Unset (the default) auto-collects, as the director always has.
     func testSendMediaDefaultsOnSoTheDirectorAutoCollects() async {
         let (controller, transport, _) = await makeController(peers: [camA])

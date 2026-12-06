@@ -30,7 +30,9 @@ struct CaptureSyncMetadata: Codable, Equatable {
     let cameraIndex: Int
     /// Scheduled fire time in ms on the director's clock — the alignment key.
     let anchorMillis: UInt64
-    /// This camera's estimated clock offset vs the director when it fired (ms).
+    /// This camera's clock minus the director's when the shot was sent (ms),
+    /// as the director measured it. A synced recording pins its first frame
+    /// to the director's clock with it (`ClipSync`).
     let clockOffsetMillis: Int64
     /// RTT of the offset estimate (ms); smaller = tighter sync.
     let roundTripMillis: Int64

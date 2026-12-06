@@ -141,8 +141,8 @@ final class LoopbackFakeCamera: FakeCameraControlling, @unchecked Sendable {
     /// Mirrors `RecordingPipeline.saveMovieToPhotosAppAndRemotePeer`: with
     /// send-media on, the finished file goes out as a resource and the stop
     /// reply follows the transfer; with it off, the reply goes out at once.
-    override func stopRecordingVideo(_ shouldSendVideo: Bool) {
-        super.stopRecordingVideo(shouldSendVideo)
+    override func stopRecordingVideo(_ shouldSendVideo: Bool, clockOffsetMillis: Int64?) {
+        super.stopRecordingVideo(shouldSendVideo, clockOffsetMillis: clockOffsetMillis)
         guard shouldSendVideo else {
             coordinator?.tell(RemoteCmd.StopRecordingVideoResp())
             return

@@ -804,8 +804,9 @@ class SessionCoordinatorTests: XCTestCase {
         await enterCamera()
         harness.fakeMP.sendResult = true
 
+        // The director's clock reads 42 where this camera's reads 5042.
         await harness.deliver(RemoteCmd.ScheduledStartRecording(
-            fireAtCameraClockMillis: SyncClock.nowMillis(),
+            fireAtCameraClockMillis: 5_042,
             anchorMillis: 42, captureId: "R7", sessionId: "S3", cameraIndex: 4,
             fileName: shotFileName, firedAtUnixMillis: shotFiredAt))
 
@@ -823,14 +824,18 @@ class SessionCoordinatorTests: XCTestCase {
         XCTAssertEqual(camera.videoSyncMetadata?.firedAtUnixMillis, shotFiredAt,
                        "and stamped with the director's instant, not this camera's clock")
         XCTAssertEqual(camera.videoSyncMetadata?.anchorMillis, 42)
+        XCTAssertEqual(camera.videoSyncMetadata?.clockOffsetMillis, 5_000,
+                       "the recorder pins the first frame with the offset the start carried")
 
-        // A scheduled stop fires the stop.
+        // A scheduled stop fires the stop. By now the clocks moved 3 ms apart.
         await harness.deliver(RemoteCmd.ScheduledStopRecording(
-            fireAtCameraClockMillis: SyncClock.nowMillis(),
-            anchorMillis: 42, captureId: "R7", sessionId: "S3", cameraIndex: 4))
+            fireAtCameraClockMillis: 905_003,
+            anchorMillis: 900_000, captureId: "R7", sessionId: "S3", cameraIndex: 4))
         await eventually { !camera.stopRecordingCalls.isEmpty }
         XCTAssertEqual(camera.stopRecordingCalls, [true],
                        "scheduled stop saves locally AND pushes the clip to the director")
+        XCTAssertEqual(camera.stopClockOffsets, [5_003],
+                       "and pins the last frame with the offset the stop carried")
     }
 
     /// The director's "Send Media to Remote" setting rides the scheduled stop:

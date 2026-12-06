@@ -197,8 +197,10 @@ class FakeCameraControlling: CameraControlling, @unchecked Sendable {
         startRecordingCalls += 1
         if reportedRecordingStartedAt == nil { reportedRecordingStartedAt = Date() }
     }
-    func stopRecordingVideo(_ shouldSendVideo: Bool) {
+    var stopClockOffsets: [Int64?] = []
+    func stopRecordingVideo(_ shouldSendVideo: Bool, clockOffsetMillis: Int64?) {
         stopRecordingCalls.append(shouldSendVideo)
+        stopClockOffsets.append(clockOffsetMillis)
         reportedRecordingStartedAt = nil
     }
     var videoSyncMetadata: CaptureSyncMetadata?

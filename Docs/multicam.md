@@ -135,7 +135,7 @@ sequenceDiagram
     participant A as Camera A
     participant B as Camera B
 
-    Note over MC,B: every ~30s per lane<br/>ClockSyncPing(t0) → Pong(echo, camClock)<br/>→ offset ±2–5 ms (min-RTT of 5)
+    Note over MC,B: every 2 s per lane<br/>ClockSyncPing(t0) → Pong(echo, camClock)<br/>→ offset, from the fastest of the last 20
 
     UI->>MC: capturePhoto()  [tell → inbox]
     MC->>MC: fireAt = now + 150 ms · captureId
@@ -151,11 +151,54 @@ sequenceDiagram
     MC-->>UI: lane snapshots (badges)
 ```
 
-Video start and stop ride the same mechanism
-(`ScheduledStartRecording` / `ScheduledStopRecording`), so every clip shares a
-start and stop anchor and the lengths match. Photos come back inline in
-`TakePicResp`; video clips transfer as resources afterward (see
-[Known debts](#known-debts)).
+Video start and stop use the same commands
+(`ScheduledStartRecording` / `ScheduledStopRecording`), but a recording does
+not wait for the instant: it starts and stops the moment the command arrives.
+Photos come back inline in `TakePicResp`; video clips transfer as resources
+afterward (see [Known debts](#known-debts)).
+
+### Clip sync: the director is the base clock
+
+Cameras do not start a recording together, and they do not need to. A phone
+takes anywhere from a fifth of a second to most of a second to write its first
+frame. What lines the clips up is knowing when each frame was taken, on one
+clock, and that clock is the director's.
+
+The example I give people is a race timed by one stopwatch. Nobody asks the
+runners to cross the line together. One person holds the watch and writes down
+when each of them crosses.
+
+1. **The director measures every camera's clock.** `ClockSyncPing` carries the
+   director's clock, the pong carries the camera's. Half the round trip is the
+   most the answer can be wrong by, so `ClockOffsetEstimator` keeps the last
+   20 exchanges and trusts the fastest one.
+2. **Every scheduled command carries that measurement.** It names one instant
+   twice, on the director's clock (`capture_anchor_ms`) and on the camera's
+   (`capture_fire_at_camera_clock_ms`). The difference is the offset
+   (`ClockedCommand.clockOffsetMillis`), fresh with each command, so a camera
+   keeps no clock state.
+3. **The recorder pins frames to the director's clock.** Each frame already
+   has a timestamp on the phone's own clock. `RecordingPipeline` converts the
+   first frame's with the start command's offset, and the last frame's with
+   the stop command's, and writes both into the clip as sync points.
+4. **A player reads the points back.** `ClipSyncTrack.timeline(of:)` returns a
+   `ClipTimeline`, which answers "how far into this clip was the director's
+   clock at T". Ask every clip of a take the same T and they show one instant.
+
+The last frame is pinned as well as the first because phone clocks drift about
+a millisecond a minute against each other. Over a three-hour take that is more
+than ten frames. The timeline is a straight line between the two points, which
+takes the drift out.[^sync-line]
+
+The points live in a timed metadata track beside the video (`ClipSync.swift`),
+one sample per point, keyed `com.remoteshutter.syncPointDirectorMs`. The
+file's header cannot hold them: it is written before the first frame, and the
+last point is only known when the take stops.
+
+[^sync-line]: A straight line assumes the drift is steady for the whole take.
+    A phone that heats up changes its rate a little as it goes, so the middle
+    of a very long take can sit a few milliseconds off the line. More points
+    during the take would fix that; the track already holds any number.
 
 ### File names
 

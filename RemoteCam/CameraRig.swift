@@ -607,8 +607,8 @@ extension CameraRig: CameraControlling {
         pipeline.startRecording(audioSampleBufferDelegate: streamingCoordinator)
     }
 
-    func stopRecordingVideo(_ shouldSendVideo: Bool) {
-        pipeline.stopRecording(shouldSendVideo)
+    func stopRecordingVideo(_ shouldSendVideo: Bool, clockOffsetMillis: Int64?) {
+        pipeline.stopRecording(shouldSendVideo, clockOffsetMillis: clockOffsetMillis)
     }
 
     func setVideoSyncMetadata(_ metadata: CaptureSyncMetadata?) {

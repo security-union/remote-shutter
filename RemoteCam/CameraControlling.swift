@@ -38,7 +38,10 @@ protocol CameraControlling: AnyObject, Sendable {
     /// Settings prompt). Never stacks a second prompt.
     func requestMicrophoneAccess()
     func startRecordingVideo()
-    func stopRecordingVideo(_ shouldSendVideo: Bool)
+    /// `clockOffsetMillis` is camera clock − director clock as the director
+    /// measured it for this stop, so the clip's last frame is pinned to the
+    /// director's clock. Nil when the stop was not synced.
+    func stopRecordingVideo(_ shouldSendVideo: Bool, clockOffsetMillis: Int64?)
     /// Multicam only: the sync metadata for the recording about to start, so
     /// the pipeline stamps the .mov and saves it under the director's file name.
     /// Cleared (nil) for ordinary single-camera recording — never called
@@ -114,3 +117,10 @@ protocol CameraControlling: AnyObject, Sendable {
 
 // The production implementation is `CameraRig` (CameraRig.swift) — a plain,
 // non-UI object; the loopback tests drive these states through fakes.
+
+extension CameraControlling {
+    /// A stop nobody synced: the clip ends without a pin on its last frame.
+    func stopRecordingVideo(_ shouldSendVideo: Bool) {
+        stopRecordingVideo(shouldSendVideo, clockOffsetMillis: nil)
+    }
+}

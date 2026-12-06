@@ -1409,7 +1409,7 @@ public actor SessionCoordinator {
             // The camera does not compute its own clock offset — the director
             // did, when it translated the fire time into this clock. The
             // shared `anchorMillis` is the alignment key; these are diagnostics.
-            clockOffsetMillis: 0,
+            clockOffsetMillis: scheduled.clockOffsetMillis,
             roundTripMillis: 0,
             fileName: scheduled.fileName,
             firedAtUnixMillis: scheduled.firedAtUnixMillis)
@@ -1444,14 +1444,15 @@ public actor SessionCoordinator {
         // Sleeping until a computed instant turned clock-offset error
         // (congestion asymmetry, uptime clocks paused by sleep) into
         // multi-second phantom waits on a live shutter press. Cross-camera
-        // alignment rides the anchor metadata stamped into the files — not
-        // the start instant.
+        // alignment rides the sync points the recorder writes into the clip:
+        // its real first and last frame, on the director's clock.
         await sendOrGoToScanning(RemoteCmd.ScheduledRecordingAck(
             captureId: scheduled.captureId, isStop: false))
         let metadata = CaptureSyncMetadata(
             sessionID: scheduled.sessionId, captureID: scheduled.captureId,
             cameraIndex: scheduled.cameraIndex, anchorMillis: scheduled.anchorMillis,
-            clockOffsetMillis: 0, roundTripMillis: 0, fileName: scheduled.fileName,
+            clockOffsetMillis: scheduled.clockOffsetMillis, roundTripMillis: 0,
+            fileName: scheduled.fileName,
             firedAtUnixMillis: scheduled.firedAtUnixMillis)
         // Fire INLINE — no re-enqueue through the inbox (the deferred-fire
         // indirection died with the sleep). Stamp the recording with its
@@ -1491,7 +1492,7 @@ public actor SessionCoordinator {
         // the clip on this camera only.
         guard let ctrl else { return }
         SessionDebug.pipelinePhase("stop: scheduled stop — firing inline")
-        ctrl.stopRecordingVideo(scheduled.sendMediaToPeer)
+        ctrl.stopRecordingVideo(scheduled.sendMediaToPeer, clockOffsetMillis: scheduled.clockOffsetMillis)
         await transition(to: .cameraTransmittingVideo)
     }
 

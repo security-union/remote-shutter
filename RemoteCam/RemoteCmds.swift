@@ -950,3 +950,23 @@ public struct PortraitState: Equatable, Sendable {
         self.maxAperture = maxAperture
     }
 }
+
+/// A command that names one instant twice: on the director's clock and on the
+/// receiving camera's. The difference is the director's estimate of how far
+/// apart the two clocks are, fresh with every command, so a camera never has
+/// to remember one.
+protocol ClockedCommand {
+    var fireAtCameraClockMillis: UInt64 { get }
+    var anchorMillis: UInt64 { get }
+}
+
+extension ClockedCommand {
+    /// Camera clock − director clock, in ms, as the director measured it.
+    var clockOffsetMillis: Int64 {
+        Int64(clamping: fireAtCameraClockMillis) - Int64(clamping: anchorMillis)
+    }
+}
+
+extension RemoteCmd.ScheduledCapture: ClockedCommand {}
+extension RemoteCmd.ScheduledStartRecording: ClockedCommand {}
+extension RemoteCmd.ScheduledStopRecording: ClockedCommand {}

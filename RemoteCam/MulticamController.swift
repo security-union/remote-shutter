@@ -280,7 +280,7 @@ public actor MulticamController {
     private var frameSinks: [MCPeerID: MulticamFrameSink] = [:]
 
     /// The interval between clock-offset refreshes per camera.
-    private let clockSyncInterval: TimeInterval = 30
+    private let clockSyncInterval: TimeInterval = 2
     /// How far ahead a re-invite waits before re-browsing a dropped camera.
     private var reconnectRetryDelay: TimeInterval = 3
     /// How long to wait for a lane's capabilities before asking again.
@@ -1133,7 +1133,8 @@ public actor MulticamController {
                     captureID: captureID, cameraIndex: index + 1,
                     fileName: CaptureFileName.make(cameraName: link.peerID.displayName, firedAt: firedAt),
                     firedAtUnixMillis: UInt64(firedAt.timeIntervalSince1970 * 1000))
-                sendTo(link.peerID, build(UInt64(Int64(fireAt) + offset), fireAt, shot))
+                sendTo(link.peerID, build(SyncClock.cameraMillis(atDirector: fireAt, offsetMillis: offset),
+                                          fireAt, shot))
             }
             return (captureID, true, fireAt)
         } else {
@@ -1624,7 +1625,8 @@ public actor MulticamController {
                 let offset = links[peer]?.latestOffset?.offsetMillis ?? 0
                 // An aborted take is void: nothing to collect, whatever the setting.
                 sendTo(peer, RemoteCmd.ScheduledStopRecording(
-                    fireAtCameraClockMillis: UInt64(Int64(fireAt) + offset), anchorMillis: fireAt,
+                    fireAtCameraClockMillis: SyncClock.cameraMillis(atDirector: fireAt, offsetMillis: offset),
+                    anchorMillis: fireAt,
                     captureId: id, sessionId: sessionID, cameraIndex: cameraIndex(of: peer),
                     sendMediaToPeer: false))
             } else {
