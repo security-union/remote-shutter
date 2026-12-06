@@ -204,8 +204,8 @@ public actor SessionCoordinator {
     /// single-camera captures, which save exactly as before.
     private var pendingSyncMetadata: CaptureSyncMetadata?
     /// The sync metadata for the multicam clip currently being recorded, used
-    /// to name its auto-collect transfer and to stagger the
-    /// send by camera slot. Kept until the next recording so a director retry
+    /// to name its auto-collect transfer and to stagger the send by camera
+    /// index. Kept until the next recording so a director retry
     /// (`RequestVideoResend`) can re-send from `lastMulticamClipURL`.
     private var pendingVideoSyncMetadata: CaptureSyncMetadata?
     private var lastMulticamClipURL: URL?
@@ -1515,8 +1515,8 @@ public actor SessionCoordinator {
         case let picture as UICmd.OnPicture:
             // A scheduled multicam capture stamps the still with its sync
             // metadata once; that same stamped image is saved locally under the
-            // director's file name AND returned to the director so
-            // it collects every angle. An ordinary capture saves as before.
+            // director's file name AND returned to the director so it collects
+            // every angle. An ordinary capture saves as before.
             // The saves happen unconditionally; the sends are subject to the
             // role-split failure policy (a peerless camera keeps the still and
             // settles to idle instead of tearing down).

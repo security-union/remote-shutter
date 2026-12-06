@@ -12,6 +12,10 @@ import FlatBuffers
 
 @testable import RemoteShutter
 
+/// A file name and instant as a director would send them with a shot.
+private let shotFileName = "RS_Stage_20261125-214103_b4cf3ac2"
+private let shotFiredAt: UInt64 = 1_795_668_063_000
+
 final class RemoteCmdSerializationTests: XCTestCase {
 
     // MARK: - Helper
@@ -214,10 +218,10 @@ final class RemoteCmdSerializationTests: XCTestCase {
 
     /// The camera sends back the name it saved the still under.
     func testTakePicResp_carriesTheFileName() {
-        let original = RemoteCmd.TakePicResp(sender: nil, pic: Data([0xFF, 0xD8]),
-                                             fileName: "RS_Stage-01_20261125-214103_cap1")
+        let original = RemoteCmd.TakePicResp(sender: nil, pic: Data([0xFF, 0xD8]), error: nil,
+                                             fileName: shotFileName)
         let decoded: RemoteCmd.TakePicResp = roundTrip(original)
-        XCTAssertEqual(decoded.fileName, "RS_Stage-01_20261125-214103_cap1")
+        XCTAssertEqual(decoded.fileName, shotFileName)
     }
 
     func testTakePicResp_nilPicNilError() {
@@ -1185,14 +1189,14 @@ extension RemoteCmdSerializationTests {
             anchorMillis: 1_754_800_000_000,
             captureId: "CAP-123",
             sessionId: "SESS-9",
-            cameraIndex: 3, fileName: "RS_Stage-01_20261125-214103_cap1", firedAtUnixMillis: 1_795_668_063_000))
+            cameraIndex: 3, fileName: shotFileName, firedAtUnixMillis: shotFiredAt))
         XCTAssertEqual(result.fireAtCameraClockMillis, 1_754_800_000_123)
         XCTAssertEqual(result.anchorMillis, 1_754_800_000_000)
         XCTAssertEqual(result.captureId, "CAP-123")
         XCTAssertEqual(result.sessionId, "SESS-9")
         XCTAssertEqual(result.cameraIndex, 3)
-        XCTAssertEqual(result.fileName, "RS_Stage-01_20261125-214103_cap1")
-        XCTAssertEqual(result.firedAtUnixMillis, 1_795_668_063_000)
+        XCTAssertEqual(result.fileName, shotFileName)
+        XCTAssertEqual(result.firedAtUnixMillis, shotFiredAt)
     }
 
     func testScheduledCaptureAck_roundTrip() {
@@ -1210,13 +1214,14 @@ extension RemoteCmdSerializationTests {
     func testScheduledStartRecording_roundTrip() {
         let result = roundTrip(RemoteCmd.ScheduledStartRecording(
             fireAtCameraClockMillis: 111, anchorMillis: 100,
-            captureId: "REC-1", sessionId: "S", cameraIndex: 2, fileName: "RS_Stage-01_20261125-214103_cap1", firedAtUnixMillis: 1_795_668_063_000))
+            captureId: "REC-1", sessionId: "S", cameraIndex: 2,
+            fileName: shotFileName, firedAtUnixMillis: shotFiredAt))
         XCTAssertEqual(result.fireAtCameraClockMillis, 111)
         XCTAssertEqual(result.anchorMillis, 100)
         XCTAssertEqual(result.captureId, "REC-1")
         XCTAssertEqual(result.cameraIndex, 2)
-        XCTAssertEqual(result.fileName, "RS_Stage-01_20261125-214103_cap1")
-        XCTAssertEqual(result.firedAtUnixMillis, 1_795_668_063_000)
+        XCTAssertEqual(result.fileName, shotFileName)
+        XCTAssertEqual(result.firedAtUnixMillis, shotFiredAt)
     }
 
     func testScheduledStopRecording_roundTrip() {
@@ -1233,10 +1238,12 @@ extension RemoteCmdSerializationTests {
     /// and an explicit off survives the wire.
     func testScheduledCommands_carrySendMediaToPeer() {
         let capOn = roundTrip(RemoteCmd.ScheduledCapture(
-            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1", firedAtUnixMillis: 1_795_668_063_000))
+            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1,
+            fileName: shotFileName, firedAtUnixMillis: shotFiredAt))
         XCTAssertTrue(capOn.sendMediaToPeer, "default: the director auto-collects")
         let capOff = roundTrip(RemoteCmd.ScheduledCapture(
-            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1, fileName: "RS_Stage-01_20261125-214103_cap1", firedAtUnixMillis: 1_795_668_063_000,
+            fireAtCameraClockMillis: 1, anchorMillis: 1, captureId: "C", sessionId: "S", cameraIndex: 1,
+            fileName: shotFileName, firedAtUnixMillis: shotFiredAt,
             sendMediaToPeer: false))
         XCTAssertFalse(capOff.sendMediaToPeer, "off: the still stays on the camera")
 

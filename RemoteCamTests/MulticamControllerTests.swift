@@ -266,15 +266,15 @@ final class MulticamControllerTests: XCTestCase {
         let captures = scheduledCaptures(transport)
         XCTAssertEqual(captures.count, 2)
         let fields = captures.map { $0.fileName.split(separator: "_").map(String.init) }
-        XCTAssertTrue(captures.map(\.fileName).allSatisfy(CaptureFileName.isValid), "\(fields)")
         XCTAssertEqual(Set(fields.map { $0[1] }), ["CameraA", "CameraB"])
         XCTAssertEqual(Set(fields.map { $0[2] }).count, 1, "one date and time for the shot: \(fields)")
         // The same instant travels as a number, and it is the one in the name.
         XCTAssertEqual(Set(captures.map(\.firedAtUnixMillis)).count, 1)
-        let firedAt = Date(timeIntervalSince1970: Double(captures[0].firedAtUnixMillis) / 1000)
-        XCTAssertEqual(fields[0][2],
-                       CaptureFileName.make(cameraName: "x", firedAt: firedAt, nonce: "0")
-                           .split(separator: "_").map(String.init)[2])
+        for (capture, parts) in zip(captures, fields) {
+            let firedAt = Date(timeIntervalSince1970: Double(capture.firedAtUnixMillis) / 1000)
+            XCTAssertEqual(capture.fileName,
+                           CaptureFileName.make(cameraName: parts[1], firedAt: firedAt, nonce: parts[3]))
+        }
     }
 
     /// Every phone on iOS 16+ is called "iPhone" until someone renames it:
@@ -308,7 +308,8 @@ final class MulticamControllerTests: XCTestCase {
         }
 
         controller.didReceiveMessage(RemoteCmd.TakePicResp(
-            sender: nil, pic: Data([0xFF, 0xD8]), fileName: "RS_CameraA_20261125-214103_b4cf3ac2"), from: camA)
+            sender: nil, pic: Data([0xFF, 0xD8]), error: nil,
+            fileName: "RS_CameraA_20261125-214103_b4cf3ac2"), from: camA)
         await controller.waitForIdle()
 
         XCTAssertEqual(saved.value, ["RS_CameraA_20261125-214103_b4cf3ac2.jpg"])
@@ -328,7 +329,7 @@ final class MulticamControllerTests: XCTestCase {
 
         controller.didReceiveMessage(RemoteCmd.TakePicResp(sender: nil, pic: Data([0xFF, 0xD8])), from: camA)
         controller.didReceiveMessage(RemoteCmd.TakePicResp(
-            sender: nil, pic: Data([0xFF, 0xD8]), fileName: "../../RS_escape"), from: camA)
+            sender: nil, pic: Data([0xFF, 0xD8]), error: nil, fileName: "../../RS_escape"), from: camA)
         await controller.waitForIdle()
 
         XCTAssertEqual(saved.value.count, 2)

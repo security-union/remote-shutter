@@ -124,10 +124,10 @@ public class RemoteCmd: Message, @unchecked Sendable {
         /// director saves its copy under the same name without remembering it.
         let fileName: String?
 
-        public init(sender: AnyObject?, pic: Data, fileName: String? = nil) {
+        public init(sender: AnyObject?, pic: Data) {
             self.pic = pic
             self.error = nil
-            self.fileName = fileName
+            self.fileName = nil
             super.init(sender: sender)
         }
 
@@ -236,9 +236,9 @@ public class RemoteCmd: Message, @unchecked Sendable {
     /// advertised `supportsMulticam`. `fileName` is the name the camera saves
     /// the still under, composed by the director (`CaptureFileName`), and
     /// `firedAtUnixMillis` is the date and time in that name as a number.
-    /// `sendMediaToPeer` is the director's
-    /// "Send Media to Remote" setting (the same `send_to_remote` parameter
-    /// `TakePic` carries): whether the camera returns the still.
+    /// `sendMediaToPeer` is the director's "Send Media to Remote" setting (the
+    /// same `send_to_remote` parameter `TakePic` carries): whether the camera
+    /// returns the still.
     public class ScheduledCapture: Message, @unchecked Sendable {
         public let fireAtCameraClockMillis: UInt64
         public let anchorMillis: UInt64

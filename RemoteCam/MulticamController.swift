@@ -1100,27 +1100,14 @@ public actor MulticamController {
         order.compactMap { links[$0] }.filter { $0.status == .linked && $0.supportsMulticam }
     }
 
-    /// What one camera is told about a shot, beyond when to fire. A value
-    /// made from the shot (its id and instant) and the camera (its name, its
-    /// place among the shot's cameras), then sent; nothing here is kept.
+    /// What one camera is told about a shot, beyond when to fire. Made, sent
+    /// and dropped; nothing here is kept.
     private struct LaneShot {
         let captureID: String
+        /// The camera's 1-based place among the shot's cameras.
         let cameraIndex: Int
         let fileName: String
         let firedAtUnixMillis: UInt64
-
-        init(captureID: String, firedAt: Date, camera: MCPeerID, cameraIndex: Int) {
-            self.captureID = captureID
-            self.cameraIndex = cameraIndex
-            fileName = MulticamController.fileName(for: camera, firedAt: firedAt)
-            firedAtUnixMillis = UInt64(firedAt.timeIntervalSince1970 * 1000)
-        }
-    }
-
-    /// A name for `camera`'s file from the shot fired at `firedAt`.
-    private static func fileName(for camera: MCPeerID, firedAt: Date) -> String {
-        CaptureFileName.make(cameraName: camera.displayName, firedAt: firedAt,
-                             nonce: CaptureFileName.nonce())
     }
 
     /// Send a scheduled command to each target camera at a shared instant, each
@@ -1135,15 +1122,17 @@ public actor MulticamController {
         capturingLanes = Set(lanes.map(\.peerID))
         lastCaptureID = captureID
         for link in lanes { link.collection = .idle }
-        // One wall-clock instant names the shot on every camera.
-        let firedAt = Date()
 
         if lanes.allSatisfy({ $0.latestOffset != nil }) {
             let fireAt = SyncClock.nowMillis() + captureLeadMillis
+            // One wall-clock instant names the shot on every camera.
+            let firedAt = Date()
             for (index, link) in lanes.enumerated() {
                 let offset = link.latestOffset?.offsetMillis ?? 0
-                let shot = LaneShot(captureID: captureID, firedAt: firedAt,
-                                    camera: link.peerID, cameraIndex: index + 1)
+                let shot = LaneShot(
+                    captureID: captureID, cameraIndex: index + 1,
+                    fileName: CaptureFileName.make(cameraName: link.peerID.displayName, firedAt: firedAt),
+                    firedAtUnixMillis: UInt64(firedAt.timeIntervalSince1970 * 1000))
                 sendTo(link.peerID, build(UInt64(Int64(fireAt) + offset), fireAt, shot))
             }
             return (captureID, true, fireAt)
@@ -1735,7 +1724,7 @@ public actor MulticamController {
     private func collectPhoto(_ data: Data, named sentName: String?, from peer: MCPeerID) {
         guard let link = links[peer] else { return }
         let fileName = sentName.flatMap { CaptureFileName.isValid($0) ? $0 : nil }
-            ?? Self.fileName(for: peer, firedAt: Date())
+            ?? CaptureFileName.make(cameraName: peer.displayName, firedAt: Date())
         let name = CaptureFileName.photo(fileName, isHEIC: Self.isHEIC(data))
         link.collection = .collected
         photoSaver(data, name) { saved in

@@ -159,18 +159,16 @@ enum CaptureFileName {
     ///   - cameraName: the camera's advertised name, as the owner typed it.
     ///   - firedAt: the shot's instant on the director's wall clock.
     ///   - timeZone: the director's zone, so the name matches the clock on the wall.
-    ///   - nonce: `nonce()`, one per file.
-    static func make(cameraName: String, firedAt: Date,
-                     timeZone: TimeZone = .current, nonce: String) -> String {
+    ///   - nonce: one per file. Only tests pass their own.
+    static func make(cameraName: String, firedAt: Date, timeZone: TimeZone = .current,
+                     nonce: String = CaptureFileName.nonce()) -> String {
         let name = component(cameraName)
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return prefix
-            + "\(name.isEmpty ? unnamedCamera : name)"
-            + "_\(formatter.string(from: firedAt))_\(component(nonce).lowercased())"
+        return "\(prefix)\(name.isEmpty ? unnamedCamera : name)_\(formatter.string(from: firedAt))_\(nonce)"
     }
 
     /// Eight random hex characters. Two files only clash if they share a
