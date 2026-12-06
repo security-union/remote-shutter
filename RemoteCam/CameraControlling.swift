@@ -40,7 +40,7 @@ protocol CameraControlling: AnyObject, Sendable {
     func startRecordingVideo()
     func stopRecordingVideo(_ shouldSendVideo: Bool)
     /// Multicam only: the sync metadata for the recording about to start, so
-    /// the pipeline stamps the .mov and names it under the shared RS_ group.
+    /// the pipeline stamps the .mov and saves it under the director's file name.
     /// Cleared (nil) for ordinary single-camera recording — never called
     /// there, so that path is byte-identical.
     func setVideoSyncMetadata(_ metadata: CaptureSyncMetadata?)

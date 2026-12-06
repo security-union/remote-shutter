@@ -200,12 +200,12 @@ public actor SessionCoordinator {
     /// Camera side: the sync metadata for a scheduled multicam capture that is
     /// about to fire. Set when `FireScheduledCapture` triggers the shutter and
     /// consumed by the next `OnPicture`, so exactly that photo is stamped and
-    /// saved under its `RS_<sess>_<cap>_cam<k>` filename. Nil for ordinary
+    /// saved under the file name the director sent. Nil for ordinary
     /// single-camera captures, which save exactly as before.
     private var pendingSyncMetadata: CaptureSyncMetadata?
     /// The sync metadata for the multicam clip currently being recorded, used
-    /// to name its auto-collect transfer (`RS_…cam<k>.mov`) and to stagger the
-    /// send by camera index. Kept until the next recording so a director retry
+    /// to name its auto-collect transfer and to stagger the send by camera
+    /// index. Kept until the next recording so a director retry
     /// (`RequestVideoResend`) can re-send from `lastMulticamClipURL`.
     private var pendingVideoSyncMetadata: CaptureSyncMetadata?
     private var lastMulticamClipURL: URL?
@@ -1386,6 +1386,14 @@ public actor SessionCoordinator {
                                code: 0, userInfo: nil)))
             return
         }
+        guard CaptureFileName.isValid(scheduled.fileName) else {
+            logWarning("session: ScheduledCapture \(scheduled.captureId.prefix(8)) NACKED — bad file name")
+            await sendOrGoToScanning(RemoteCmd.ScheduledCaptureAck(
+                captureId: scheduled.captureId,
+                error: NSError(domain: "Scheduled capture has no usable file name",
+                               code: 0, userInfo: nil)))
+            return
+        }
         await sendOrGoToScanning(RemoteCmd.ScheduledCaptureAck(captureId: scheduled.captureId))
 
         // Photo configuration is armed at arrival: the session reconfigures
@@ -1403,7 +1411,8 @@ public actor SessionCoordinator {
             // shared `anchorMillis` is the alignment key; these are diagnostics.
             clockOffsetMillis: 0,
             roundTripMillis: 0,
-            cameraName: advertisedName)
+            fileName: scheduled.fileName,
+            firedAtUnixMillis: scheduled.firedAtUnixMillis)
 
         let delayMillis = scheduledFireDelayMillis(lateness)
         Task { [weak self] in
@@ -1422,6 +1431,14 @@ public actor SessionCoordinator {
                 captureId: scheduled.captureId, isStop: false, refusal: .microphonedenied))
             return
         }
+        guard CaptureFileName.isValid(scheduled.fileName) else {
+            logWarning("session: ScheduledStartRecording \(scheduled.captureId.prefix(8)) NACKED — bad file name")
+            await sendOrGoToScanning(RemoteCmd.ScheduledRecordingAck(
+                captureId: scheduled.captureId, isStop: false,
+                error: NSError(domain: "Scheduled recording has no usable file name",
+                               code: 0, userInfo: nil)))
+            return
+        }
         cameraDriver = .director
         // Recording obeys NO clocks: fire the moment the command arrives.
         // Sleeping until a computed instant turned clock-offset error
@@ -1434,10 +1451,11 @@ public actor SessionCoordinator {
         let metadata = CaptureSyncMetadata(
             sessionID: scheduled.sessionId, captureID: scheduled.captureId,
             cameraIndex: scheduled.cameraIndex, anchorMillis: scheduled.anchorMillis,
-            clockOffsetMillis: 0, roundTripMillis: 0, cameraName: advertisedName)
+            clockOffsetMillis: 0, roundTripMillis: 0, fileName: scheduled.fileName,
+            firedAtUnixMillis: scheduled.firedAtUnixMillis)
         // Fire INLINE — no re-enqueue through the inbox (the deferred-fire
         // indirection died with the sleep). Stamp the recording with its
-        // sync metadata (QuickTime keys + RS_ filename), then roll.
+        // sync metadata (QuickTime keys + the director's file name), then roll.
         guard let ctrl else { return }
         SessionDebug.pipelinePhase("start: scheduled start — firing inline")
         cameraDriver = .director
@@ -1497,8 +1515,8 @@ public actor SessionCoordinator {
         case let picture as UICmd.OnPicture:
             // A scheduled multicam capture stamps the still with its sync
             // metadata once; that same stamped image is saved locally under the
-            // shared RS_<sess>_<cap>_cam<k> name AND returned to the director so
-            // it collects every angle. An ordinary capture saves as before.
+            // director's file name AND returned to the director so it collects
+            // every angle. An ordinary capture saves as before.
             // The saves happen unconditionally; the sends are subject to the
             // role-split failure policy (a peerless camera keeps the still and
             // settles to idle instead of tearing down).
@@ -1514,7 +1532,8 @@ public actor SessionCoordinator {
             let resp = RemoteCmd.TakePicResp(
                 sender: nil,
                 pic: sendMediaToPeer ? stampedPic : nil,
-                error: picture.error)
+                error: picture.error,
+                fileName: metadata?.fileName)
             guard await sendOrGoToScanning(resp) else { break }
             await transition(to: .camera)
 
@@ -2034,8 +2053,8 @@ public actor SessionCoordinator {
             return
         }
 
-        // Multicam auto-collect: name the transfer with the shared RS_ filename
-        // so the director saves it under the group, remember the clip for a
+        // Multicam auto-collect: name the transfer with the shot's file name
+        // so the director saves it under the same name, remember the clip for a
         // possible retry, and stagger the send by camera index so N clips don't
         // saturate the link at once.
         let multicamMeta = pendingVideoSyncMetadata
@@ -2484,7 +2503,7 @@ public actor SessionCoordinator {
     }
 
     /// Save a synced multicam still: the image is stamped with the shot's sync
-    /// fields (EXIF) and lands under the shared `RS_<sess>_<cap>_cam<k>` name,
+    /// fields (EXIF) and lands under the file name the director sent,
     /// so any editor can group and align the angles. Full-res stays on this
     /// camera — the director does not collect stills in v1.
     private nonisolated func saveSyncedPictureToLibrary(_ data: Data,
@@ -2507,7 +2526,7 @@ public actor SessionCoordinator {
                 PHAssetCreationRequest.forAsset()
                     .addResource(with: .photo, data: stamped, options: options)
             }) { (success: Bool, _: Error?) in
-                print(success ? "Saved synced photo \(metadata.filenamePrefix)"
+                print(success ? "Saved synced photo \(metadata.fileName)"
                               : "Failed to save synced photo!")
             }
         }

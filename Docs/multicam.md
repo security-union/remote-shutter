@@ -147,7 +147,7 @@ sequenceDiagram
     Note over A,B: each fires at that instant on its OWN clock<br/>→ sub-frame skew at 30 fps
     A-->>MC: TakePicResp(stamped photo)
     B-->>MC: TakePicResp(stamped photo)
-    MC->>MC: save cam<k>_<name>_RS_<sess>_<shot> to Photos · lane .collected
+    MC->>MC: save under the shot's file name to Photos · lane .collected
     MC-->>UI: lane snapshots (badges)
 ```
 
@@ -156,6 +156,37 @@ Video start and stop ride the same mechanism
 start and stop anchor and the lengths match. Photos come back inline in
 `TakePicResp`; video clips transfer as resources afterward (see
 [Known debts](#known-debts)).
+
+### File names
+
+Every file from a rig shot is named by the director:
+
+`RS_<Name>_<YYYYMMDD>-<HHMMSS>_<Nonce>`, for example
+`RS_Guitar_20261125-214103_b4cf3ac2.mov`.
+
+| Part | What it is |
+|---|---|
+| `RS_` | Marks the file as shot with Remote Shutter. |
+| `Guitar` | The camera's name. |
+| `20261125-214103` | When the shot fired, on the director's clock. |
+| `b4cf3ac2` | A nonce, drawn fresh for every file. |
+
+Sorting a folder by name groups each angle and puts its shots in shooting
+order. The date and time is what the files of one shot share across cameras.
+The nonce is what keeps two cameras with the same name from writing the same
+file name.
+
+`CaptureFileName.make` is the only place a name is built. The director keeps
+nothing about names. It makes one per camera when the shot fires and sends it
+with the command; the camera checks it is a plain file name and writes it. A
+still comes back with its name (`media_file_name`) and a clip comes back as a
+resource of that name, so the director's copy is saved under what the camera
+sent.
+
+The same instant also travels as a number (`capture_fired_at_unix_ms`) and is
+stamped inside each file: the `com.remoteshutter.firedAtUnixMs` QuickTime key
+for a clip, the EXIF `UserComment` JSON for a photo. It is identical on every
+camera in a shot, so the angles can be matched after a file is renamed.
 
 ### Broadcast is locked-target; recording is all-or-nothing
 

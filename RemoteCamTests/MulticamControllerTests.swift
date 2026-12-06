@@ -246,6 +246,98 @@ final class MulticamControllerTests: XCTestCase {
                        "the director's setting travels with the shot")
     }
 
+    // MARK: - File names (composed here, written by the cameras)
+
+    private func scheduledCaptures(_ transport: FakeMultipeerService) -> [RemoteCmd.ScheduledCapture] {
+        sent(transport, RemoteCmd.ScheduledCapture.self).compactMap { $0.msg as? RemoteCmd.ScheduledCapture }
+    }
+
+    /// One shot, one date and time on every camera; each camera's own name
+    /// leads, so its files group and the shot still matches across.
+    func testAShotNamesEveryCamerasFileFromOneInstant() async throws {
+        let (controller, transport, _) = await makeController(peers: [camA, camB])
+        await controller.seedLaneForTesting(camA, supportsMulticam: true, offsetMillis: 0)
+        await controller.seedLaneForTesting(camB, supportsMulticam: true, offsetMillis: 0)
+        transport.sentMessages.removeAll()
+
+        controller.capturePhoto()
+        await controller.waitForIdle()
+
+        let captures = scheduledCaptures(transport)
+        XCTAssertEqual(captures.count, 2)
+        let fields = captures.map { $0.fileName.split(separator: "_").map(String.init) }
+        XCTAssertEqual(Set(fields.map { $0[1] }), ["CameraA", "CameraB"])
+        XCTAssertEqual(Set(fields.map { $0[2] }).count, 1, "one date and time for the shot: \(fields)")
+        // The same instant travels as a number, and it is the one in the name.
+        XCTAssertEqual(Set(captures.map(\.firedAtUnixMillis)).count, 1)
+        for (capture, parts) in zip(captures, fields) {
+            let firedAt = Date(timeIntervalSince1970: Double(capture.firedAtUnixMillis) / 1000)
+            XCTAssertEqual(capture.fileName,
+                           CaptureFileName.make(cameraName: parts[1], firedAt: firedAt, nonce: parts[3]))
+        }
+    }
+
+    /// Every phone on iOS 16+ is called "iPhone" until someone renames it:
+    /// two of them in one shot must not write the same file name.
+    func testTwoCamerasWithTheSameNameGetDifferentFileNames() async {
+        let first = MCPeerID(displayName: "iPhone"), second = MCPeerID(displayName: "iPhone")
+        let (controller, transport, _) = await makeController(peers: [first, second])
+        await controller.seedLaneForTesting(first, supportsMulticam: true, offsetMillis: 0)
+        await controller.seedLaneForTesting(second, supportsMulticam: true, offsetMillis: 0)
+        transport.sentMessages.removeAll()
+
+        controller.capturePhoto()
+        await controller.waitForIdle()
+
+        let names = scheduledCaptures(transport).map(\.fileName)
+        XCTAssertEqual(names.count, 2)
+        XCTAssertEqual(Set(names).count, 2, "\(names)")
+        XCTAssertTrue(names.allSatisfy { $0.hasPrefix("RS_iPhone_") }, "\(names)")
+    }
+
+    /// The director keeps no name: its copy of a still is saved under the
+    /// name the camera sends back with it.
+    func testACollectedStillIsSavedUnderTheNameItCameBackWith() async {
+        SendMediaPreference.isEnabled = true
+        let (controller, _, _) = await makeController(peers: [camA])
+        await controller.seedLaneForTesting(camA, supportsMulticam: true, offsetMillis: 0)
+        let saved = Locked<[String]>([])
+        await controller.setPhotoSaver { _, name, completion in
+            saved.mutate { $0.append(name) }
+            completion(true)
+        }
+
+        controller.didReceiveMessage(RemoteCmd.TakePicResp(
+            sender: nil, pic: Data([0xFF, 0xD8]), error: nil,
+            fileName: "RS_CameraA_20261125-214103_b4cf3ac2"), from: camA)
+        await controller.waitForIdle()
+
+        XCTAssertEqual(saved.value, ["RS_CameraA_20261125-214103_b4cf3ac2.jpg"])
+    }
+
+    /// A still that comes back with no name, or with one that is not a plain
+    /// file name, is still saved, under a name made here.
+    func testAStillWithoutAUsableNameIsNamedOnArrival() async {
+        SendMediaPreference.isEnabled = true
+        let (controller, _, _) = await makeController(peers: [camA])
+        await controller.seedLaneForTesting(camA, supportsMulticam: true, offsetMillis: 0)
+        let saved = Locked<[String]>([])
+        await controller.setPhotoSaver { _, name, completion in
+            saved.mutate { $0.append(name) }
+            completion(true)
+        }
+
+        controller.didReceiveMessage(RemoteCmd.TakePicResp(sender: nil, pic: Data([0xFF, 0xD8])), from: camA)
+        controller.didReceiveMessage(RemoteCmd.TakePicResp(
+            sender: nil, pic: Data([0xFF, 0xD8]), error: nil, fileName: "../../RS_escape"), from: camA)
+        await controller.waitForIdle()
+
+        XCTAssertEqual(saved.value.count, 2)
+        for name in saved.value {
+            XCTAssertTrue(name.hasPrefix("RS_CameraA_") && name.hasSuffix(".jpg"), name)
+        }
+    }
+
     func testSendMediaOffRidesTheScheduledStop() async {
         SendMediaPreference.isEnabled = false
         let (controller, transport, _) = await makeController(peers: [camA])

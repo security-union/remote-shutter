@@ -26,7 +26,7 @@ struct CaptureSyncMetadata: Codable, Equatable {
     let sessionID: String
     /// One per shutter press / record start, shared by every camera in the rig.
     let captureID: String
-    /// Stable 1-based index of this camera in the rig, for humans and filenames.
+    /// This camera's 1-based place among the cameras in the shot.
     let cameraIndex: Int
     /// Scheduled fire time in ms on the director's clock — the alignment key.
     let anchorMillis: UInt64
@@ -34,8 +34,13 @@ struct CaptureSyncMetadata: Codable, Equatable {
     let clockOffsetMillis: Int64
     /// RTT of the offset estimate (ms); smaller = tighter sync.
     let roundTripMillis: Int64
-    /// The camera's advertised name, for filenames. Nil when unknown.
-    var cameraName: String? = nil
+    /// The file's name without extension, as the director composed it
+    /// (`CaptureFileName`). Every copy of this shot's file carries it.
+    let fileName: String
+    /// The shot's instant on the director's wall clock, in ms since 1970: the
+    /// date and time in `fileName` as a number. Identical on every camera in
+    /// the shot, so it ties the angles together even after a file is renamed.
+    let firedAtUnixMillis: UInt64
 
     /// QuickTime metadata keys, reverse-DNS in the `mdta` keyspace.
     enum QuickTimeKey {
@@ -43,33 +48,7 @@ struct CaptureSyncMetadata: Codable, Equatable {
         static let capture = "com.remoteshutter.captureId"
         static let session = "com.remoteshutter.sessionId"
         static let offset = "com.remoteshutter.clockOffsetMs"
-    }
-
-    /// `cam<k>_<name>_RS_<sess>_<cap>`: the camera first, so sorting a folder
-    /// by name groups every file from one angle (one editor track); the
-    /// shared session and capture IDs then line the angles up. Uses the
-    /// first UUID group so names stay readable.
-    var filenamePrefix: String {
-        let ids = "RS_\(Self.shortID(sessionID))_\(Self.shortID(captureID))"
-        let name = cameraName.map(Self.filenameComponent) ?? ""
-        return name.isEmpty ? "cam\(cameraIndex)_\(ids)" : "cam\(cameraIndex)_\(name)_\(ids)"
-    }
-
-    /// A device name made safe for a filename on any desktop: letters and
-    /// digits kept, every other run of characters becomes one hyphen.
-    static func filenameComponent(_ name: String) -> String {
-        var result = ""
-        var pendingHyphen = false
-        for scalar in name.unicodeScalars {
-            if CharacterSet.alphanumerics.contains(scalar) {
-                if pendingHyphen && !result.isEmpty { result.append("-") }
-                pendingHyphen = false
-                result.unicodeScalars.append(scalar)
-            } else {
-                pendingHyphen = true
-            }
-        }
-        return String(result.prefix(DeviceNamePreference.maxLength))
+        static let firedAt = "com.remoteshutter.firedAtUnixMs"
     }
 
     /// Items for `AVAssetWriter.metadata` so the values travel inside the
@@ -80,6 +59,7 @@ struct CaptureSyncMetadata: Codable, Equatable {
             Self.item(key: QuickTimeKey.capture, value: captureID as NSString),
             Self.item(key: QuickTimeKey.session, value: sessionID as NSString),
             Self.item(key: QuickTimeKey.offset, value: NSNumber(value: clockOffsetMillis)),
+            Self.item(key: QuickTimeKey.firedAt, value: NSNumber(value: firedAtUnixMillis)),
         ]
     }
 
@@ -130,13 +110,14 @@ struct CaptureSyncMetadata: Codable, Equatable {
     }
 
     /// A Photos `originalFilename` for this shot, e.g.
-    /// `cam2_Drums_RS_<sess>_<cap>.heic`.
+    /// `RS_Drums_20261125-214103_b4cf3ac2.heic`.
     func photoFilename(isHEIC: Bool) -> String {
-        "\(filenamePrefix).\(isHEIC ? "heic" : "jpg")"
+        CaptureFileName.photo(fileName, isHEIC: isHEIC)
     }
 
-    /// A Photos `originalFilename` for this clip, e.g. `cam2_Drums_RS_<sess>_<cap>.mov`.
-    func videoFilename() -> String { "\(filenamePrefix).mov" }
+    /// A Photos `originalFilename` for this clip, e.g.
+    /// `RS_Drums_20261125-214103_b4cf3ac2.mov`.
+    func videoFilename() -> String { "\(fileName).mov" }
 
     /// EXIF wants `yyyy:MM:dd HH:mm:ss` in the local zone.
     private static let exifDateFormatter: DateFormatter = {
@@ -146,10 +127,6 @@ struct CaptureSyncMetadata: Codable, Equatable {
         return f
     }()
 
-    private static func shortID(_ uuidString: String) -> String {
-        String(uuidString.prefix(8)).lowercased()
-    }
-
     private static func item(key: String, value: NSCopying & NSObjectProtocol) -> AVMetadataItem {
         let item = AVMutableMetadataItem()
         item.identifier = AVMetadataItem.identifier(forKey: key, keySpace: .quickTimeMetadata)
@@ -158,4 +135,82 @@ struct CaptureSyncMetadata: Codable, Equatable {
         item.value = value
         return item
     }
+}
+
+/// The name of a file shot by a multicam rig, and the only place one is built.
+///
+/// `RS_<Name>_<YYYYMMDD>-<HHMMSS>_<Nonce>`, e.g.
+/// `RS_Guitar_20261125-214103_b4cf3ac2`. The director composes it and sends
+/// it with the shot; cameras write what they are told, so a rig cannot produce
+/// two formats, clocks or time zones for one shot.
+///
+/// Sorting a folder by name groups each angle (the camera leads) and puts its
+/// shots in shooting order. The date and time is what one shot's files share
+/// across cameras. The nonce is drawn fresh for every file, so two cameras
+/// with the same name never write the same file name. The fields are always
+/// all present, in this order.
+enum CaptureFileName {
+    /// Marks the file as shot with this app. Constant, so it never changes the sort.
+    static let prefix = "RS_"
+    /// Stands in for a camera name with nothing usable in it.
+    static let unnamedCamera = "Camera"
+
+    /// - Parameters:
+    ///   - cameraName: the camera's advertised name, as the owner typed it.
+    ///   - firedAt: the shot's instant on the director's wall clock.
+    ///   - timeZone: the director's zone, so the name matches the clock on the wall.
+    ///   - nonce: one per file. Only tests pass their own.
+    static func make(cameraName: String, firedAt: Date, timeZone: TimeZone = .current,
+                     nonce: String = CaptureFileName.nonce()) -> String {
+        let name = component(cameraName)
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return "\(prefix)\(name.isEmpty ? unnamedCamera : name)_\(formatter.string(from: firedAt))_\(nonce)"
+    }
+
+    /// Eight random hex characters. Two files only clash if they share a
+    /// camera name, a second and this: one chance in four billion.
+    static func nonce() -> String {
+        String(format: "%08x", UInt32.random(in: .min ... .max))
+    }
+
+    /// Whether `name` is one this type could have made: the mark, then letters,
+    /// digits, hyphens and underscores only. The camera checks it before
+    /// writing a name that arrived over the wire.
+    static func isValid(_ name: String) -> Bool {
+        guard name.hasPrefix(prefix), name.count <= maxLength else { return false }
+        return name.unicodeScalars.allSatisfy {
+            CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_"
+        }
+    }
+
+    /// The photo's file name: `name` plus the extension for its format.
+    static func photo(_ name: String, isHEIC: Bool) -> String {
+        "\(name).\(isHEIC ? "heic" : "jpg")"
+    }
+
+    /// A device name made safe for a filename on any desktop: letters and
+    /// digits kept, every other run of characters becomes one hyphen.
+    static func component(_ name: String) -> String {
+        var result = ""
+        var pendingHyphen = false
+        for scalar in name.unicodeScalars {
+            if CharacterSet.alphanumerics.contains(scalar) {
+                if pendingHyphen && !result.isEmpty { result.append("-") }
+                pendingHyphen = false
+                result.unicodeScalars.append(scalar)
+            } else {
+                pendingHyphen = true
+            }
+        }
+        // A cut that lands just after a hyphen would leave it dangling.
+        let cut = String(result.prefix(DeviceNamePreference.maxLength))
+        return cut.hasSuffix("-") ? String(cut.dropLast()) : cut
+    }
+
+    /// Longer than any name `make` produces; shorter than any file system's limit.
+    private static let maxLength = 96
 }

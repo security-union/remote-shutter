@@ -397,6 +397,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     case exposureIso = 72
     case cameraMode = 74
     case portraitAperture = 76
+    case captureFileName = 78
+    case captureFiredAtUnixMs = 80
     var v: Int32 { Int32(self.rawValue) }
     var p: VOffset { self.rawValue }
   }
@@ -440,7 +442,10 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
   public var exposureIso: Float32 { let o = _accessor.offset(VTOFFSET.exposureIso.v); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
   public var cameraMode: RemoteShutter_RecordingModeEnum { let o = _accessor.offset(VTOFFSET.cameraMode.v); return o == 0 ? .unknown : RemoteShutter_RecordingModeEnum(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
   public var portraitAperture: Float32 { let o = _accessor.offset(VTOFFSET.portraitAperture.v); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
-  public static func startCommandParameters(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 37) }
+  public var captureFileName: String? { let o = _accessor.offset(VTOFFSET.captureFileName.v); return o == 0 ? nil : _accessor.string(at: o) }
+  public var captureFileNameSegmentArray: [UInt8]? { return _accessor.getVector(at: VTOFFSET.captureFileName.v) }
+  public var captureFiredAtUnixMs: UInt64 { let o = _accessor.offset(VTOFFSET.captureFiredAtUnixMs.v); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startCommandParameters(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 39) }
   public static func add(sendToRemote: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: sendToRemote, def: false,
    at: VTOFFSET.sendToRemote.p) }
   public static func add(zoomFactor: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: zoomFactor, def: 0.0, at: VTOFFSET.zoomFactor.p) }
@@ -476,6 +481,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
   public static func add(exposureIso: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: exposureIso, def: 0.0, at: VTOFFSET.exposureIso.p) }
   public static func add(cameraMode: RemoteShutter_RecordingModeEnum, _ fbb: inout FlatBufferBuilder) { fbb.add(element: cameraMode.rawValue, def: 0, at: VTOFFSET.cameraMode.p) }
   public static func add(portraitAperture: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: portraitAperture, def: 0.0, at: VTOFFSET.portraitAperture.p) }
+  public static func add(captureFileName: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: captureFileName, at: VTOFFSET.captureFileName.p) }
+  public static func add(captureFiredAtUnixMs: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: captureFiredAtUnixMs, def: 0, at: VTOFFSET.captureFiredAtUnixMs.p) }
   public static func endCommandParameters(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCommandParameters(
     _ fbb: inout FlatBufferBuilder,
@@ -512,7 +519,9 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     exposureDurationSeconds: Double = 0.0,
     exposureIso: Float32 = 0.0,
     cameraMode: RemoteShutter_RecordingModeEnum = .unknown,
-    portraitAperture: Float32 = 0.0
+    portraitAperture: Float32 = 0.0,
+    captureFileNameOffset captureFileName: Offset = Offset(),
+    captureFiredAtUnixMs: UInt64 = 0
   ) -> Offset {
     let __start = RemoteShutter_CommandParameters.startCommandParameters(&fbb)
     RemoteShutter_CommandParameters.add(sendToRemote: sendToRemote, &fbb)
@@ -549,6 +558,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     RemoteShutter_CommandParameters.add(exposureIso: exposureIso, &fbb)
     RemoteShutter_CommandParameters.add(cameraMode: cameraMode, &fbb)
     RemoteShutter_CommandParameters.add(portraitAperture: portraitAperture, &fbb)
+    RemoteShutter_CommandParameters.add(captureFileName: captureFileName, &fbb)
+    RemoteShutter_CommandParameters.add(captureFiredAtUnixMs: captureFiredAtUnixMs, &fbb)
     return RemoteShutter_CommandParameters.endCommandParameters(&fbb, start: __start)
   }
 
@@ -588,6 +599,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     try _v.visit(field: VTOFFSET.exposureIso.p, fieldName: "exposureIso", required: false, type: Float32.self)
     try _v.visit(field: VTOFFSET.cameraMode.p, fieldName: "cameraMode", required: false, type: RemoteShutter_RecordingModeEnum.self)
     try _v.visit(field: VTOFFSET.portraitAperture.p, fieldName: "portraitAperture", required: false, type: Float32.self)
+    try _v.visit(field: VTOFFSET.captureFileName.p, fieldName: "captureFileName", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VTOFFSET.captureFiredAtUnixMs.p, fieldName: "captureFiredAtUnixMs", required: false, type: UInt64.self)
     _v.finish()
   }
 }
@@ -1414,6 +1427,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     case clockSyncCameraClockMs = 26
     case captureIdEcho = 28
     case refusalReason = 30
+    case mediaFileName = 32
     var v: Int32 { Int32(self.rawValue) }
     var p: VOffset { self.rawValue }
   }
@@ -1433,7 +1447,9 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
   public var captureIdEcho: String? { let o = _accessor.offset(VTOFFSET.captureIdEcho.v); return o == 0 ? nil : _accessor.string(at: o) }
   public var captureIdEchoSegmentArray: [UInt8]? { return _accessor.getVector(at: VTOFFSET.captureIdEcho.v) }
   public var refusalReason: RemoteShutter_RefusalReason { let o = _accessor.offset(VTOFFSET.refusalReason.v); return o == 0 ? .unknown : RemoteShutter_RefusalReason(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
-  public static func startCameraStateResponse(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  public var mediaFileName: String? { let o = _accessor.offset(VTOFFSET.mediaFileName.v); return o == 0 ? nil : _accessor.string(at: o) }
+  public var mediaFileNameSegmentArray: [UInt8]? { return _accessor.getVector(at: VTOFFSET.mediaFileName.v) }
+  public static func startCameraStateResponse(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(action: RemoteShutter_CommandAction, _ fbb: inout FlatBufferBuilder) { fbb.add(element: action.rawValue, def: 0, at: VTOFFSET.action.p) }
   public static func add(success: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: success, def: false,
    at: VTOFFSET.success.p) }
@@ -1445,6 +1461,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
   public static func add(clockSyncCameraClockMs: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: clockSyncCameraClockMs, def: 0, at: VTOFFSET.clockSyncCameraClockMs.p) }
   public static func add(captureIdEcho: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: captureIdEcho, at: VTOFFSET.captureIdEcho.p) }
   public static func add(refusalReason: RemoteShutter_RefusalReason, _ fbb: inout FlatBufferBuilder) { fbb.add(element: refusalReason.rawValue, def: 0, at: VTOFFSET.refusalReason.p) }
+  public static func add(mediaFileName: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: mediaFileName, at: VTOFFSET.mediaFileName.p) }
   public static func endCameraStateResponse(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCameraStateResponse(
     _ fbb: inout FlatBufferBuilder,
@@ -1457,7 +1474,8 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     clockSyncEchoT0Ms: UInt64 = 0,
     clockSyncCameraClockMs: UInt64 = 0,
     captureIdEchoOffset captureIdEcho: Offset = Offset(),
-    refusalReason: RemoteShutter_RefusalReason = .unknown
+    refusalReason: RemoteShutter_RefusalReason = .unknown,
+    mediaFileNameOffset mediaFileName: Offset = Offset()
   ) -> Offset {
     let __start = RemoteShutter_CameraStateResponse.startCameraStateResponse(&fbb)
     RemoteShutter_CameraStateResponse.add(action: action, &fbb)
@@ -1470,6 +1488,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     RemoteShutter_CameraStateResponse.add(clockSyncCameraClockMs: clockSyncCameraClockMs, &fbb)
     RemoteShutter_CameraStateResponse.add(captureIdEcho: captureIdEcho, &fbb)
     RemoteShutter_CameraStateResponse.add(refusalReason: refusalReason, &fbb)
+    RemoteShutter_CameraStateResponse.add(mediaFileName: mediaFileName, &fbb)
     return RemoteShutter_CameraStateResponse.endCameraStateResponse(&fbb, start: __start)
   }
 
@@ -1485,6 +1504,7 @@ public struct RemoteShutter_CameraStateResponse: FlatBufferObject, Verifiable {
     try _v.visit(field: VTOFFSET.clockSyncCameraClockMs.p, fieldName: "clockSyncCameraClockMs", required: false, type: UInt64.self)
     try _v.visit(field: VTOFFSET.captureIdEcho.p, fieldName: "captureIdEcho", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VTOFFSET.refusalReason.p, fieldName: "refusalReason", required: false, type: RemoteShutter_RefusalReason.self)
+    try _v.visit(field: VTOFFSET.mediaFileName.p, fieldName: "mediaFileName", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }
