@@ -1,7 +1,7 @@
 "CFBundleDisplayName" = "RShutter";
-"NSCameraUsageDescription" = "रिमोट शटर से तस्वीरें लें";
+"NSCameraUsageDescription" = "Remote Shutter से तस्वीरें लें";
 "NSMicrophoneUsageDescription" = "Remote Shutter से लिए गए वीडियो में ऑडियो जोड़ें";
-"NSPhotoLibraryUsageDescription" = "Remote Shutter आपकी तस्वीरें और वीडियो Photos में सहेजता है और वहीं से आपके टेक चलाता है।";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter आपकी तस्वीरें और वीडियो फ़ोटो में सहेजता है और वहीं से आपके टेक चलाता है।";
 "NSBluetoothAlwaysUsageDescription" = "कैमरे को रिमोट शटर से कनेक्ट होने दें";
 "NSBluetoothPeripheralUsageDescription" = "कैमरे को रिमोट शटर से कनेक्ट होने दें";
 "NSLocalNetworkUsageDescription" = "कैमरे को रिमोट शटर से कनेक्ट होने दें";

@@ -429,13 +429,13 @@
 /* Takes: the multi-angle player */
 "Takes" = "Çekimler";
 "Watch every angle of a take, in sync" = "Bir çekimin tüm açılarını eşzamanlı izleyin";
-"Takes live in Photos" = "Çekimler Fotoğraflar’da durur";
+"Takes live in Photos" = "Çekimler Fotoğraflar'da durur";
 "Allow access to Photos to watch them here." = "Burada izlemek için Fotoğraflar erişimine izin verin.";
 "No takes yet" = "Henüz çekim yok";
 "Record with a director and its cameras. Every angle shows up here, in sync." = "Bir yönetmen ve kameralarıyla kaydedin. Her açı burada eşzamanlı görünür.";
 "1 angle" = "1 açı";
 "%d angles" = "%d açı";
-"These clips are no longer in Photos." = "Bu klipler artık Fotoğraflar’da yok.";
+"These clips are no longer in Photos." = "Bu klipler artık Fotoğraflar'da yok.";
 "Not synced" = "Eşzamanlı değil";
 "Play" = "Oynat";
 "Pause" = "Duraklat";

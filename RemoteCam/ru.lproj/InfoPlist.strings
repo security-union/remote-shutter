@@ -1,7 +1,7 @@
 "CFBundleDisplayName" = "RShutter";
 "NSCameraUsageDescription" = "Съёмка фото с помощью дистанционного спуска";
 "NSMicrophoneUsageDescription" = "Добавление звука в видео, снятые с помощью Remote Shutter";
-"NSPhotoLibraryUsageDescription" = "Remote Shutter сохраняет ваши фото и видео в Фото и воспроизводит оттуда ваши дубли.";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter сохраняет ваши фото и видео в «Фото» и воспроизводит оттуда ваши дубли.";
 "NSBluetoothAlwaysUsageDescription" = "Разрешить камере подключаться к дистанционному спуску";
 "NSBluetoothPeripheralUsageDescription" = "Разрешить камере подключаться к дистанционному спуску";
 "NSLocalNetworkUsageDescription" = "Разрешить камере подключаться к дистанционному спуску";

@@ -432,11 +432,11 @@
 "Takes live in Photos" = "Takes liegen in Fotos";
 "Allow access to Photos to watch them here." = "Erlaube den Zugriff auf Fotos, um sie hier anzusehen.";
 "No takes yet" = "Noch keine Takes";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Nimm mit einem Regisseur und seinen Kameras auf. Jeder Blickwinkel erscheint hier, synchron.";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Nimm mit einer Regie und ihren Kameras auf. Jeder Blickwinkel erscheint hier, synchron.";
 "1 angle" = "1 Blickwinkel";
 "%d angles" = "%d Blickwinkel";
 "These clips are no longer in Photos." = "Diese Clips sind nicht mehr in Fotos.";
-"Not synced" = "Nicht synchronisiert";
+"Not synced" = "Nicht synchron";
 "Play" = "Wiedergabe";
 "Pause" = "Pause";
 "Wide" = "Quer";
@@ -460,7 +460,7 @@
 "Remote Shutter can only see the videos you selected." = "Remote Shutter sieht nur die Videos, die du ausgewählt hast.";
 "Manage" = "Verwalten";
 "Every angle, in sync" = "Jeder Blickwinkel, synchron";
-"One press records on every camera. Each take shows up here with all its angles." = "Ein Druck nimmt auf allen Kameras auf. Jeder Take erscheint hier mit allen Blickwinkeln.";
+"One press records on every camera. Each take shows up here with all its angles." = "Ein Tastendruck nimmt auf allen Kameras auf. Jeder Take erscheint hier mit allen Blickwinkeln.";
 "Watch them together" = "Gemeinsam ansehen";
 "Tap an angle to swap it, hear it or make it the hero." = "Tippe auf einen Blickwinkel, um ihn zu tauschen, zu hören oder zum Hauptbild zu machen.";
 "Share one video" = "Ein Video teilen";

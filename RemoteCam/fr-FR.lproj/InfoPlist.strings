@@ -1,7 +1,7 @@
 "CFBundleDisplayName" = "RShutter";
 "NSCameraUsageDescription" = "Prendre des photos avec un déclencheur à distance";
 "NSMicrophoneUsageDescription" = "Ajouter le son aux vidéos filmées avec Remote Shutter";
-"NSPhotoLibraryUsageDescription" = "Remote Shutter enregistre vos photos et vidéos dans Photos et lit vos prises depuis Photos.";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter enregistre vos photos et vidéos dans Photos, et y lit vos prises.";
 "NSBluetoothAlwaysUsageDescription" = "Permettre à l’appareil photo de se connecter au déclencheur à distance";
 "NSBluetoothPeripheralUsageDescription" = "Permettre à l’appareil photo de se connecter au déclencheur à distance";
 "NSLocalNetworkUsageDescription" = "Permettre à l’appareil photo de se connecter au déclencheur à distance";

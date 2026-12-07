@@ -323,7 +323,7 @@
 /* Takes: the multi-angle player */
 "Takes" = "Tomas";
 "Watch every angle of a take, in sync" = "Mira todos los ángulos de una toma, en sincronía";
-"Takes live in Photos" = "Las tomas viven en Fotos";
+"Takes live in Photos" = "Tus tomas están en Fotos";
 "Allow access to Photos to watch them here." = "Permite el acceso a Fotos para verlas aquí.";
 "No takes yet" = "Aún no hay tomas";
 "Record with a director and its cameras. Every angle shows up here, in sync." = "Graba con un director y sus cámaras. Cada ángulo aparece aquí, en sincronía.";
@@ -361,5 +361,5 @@
 "Tap an angle" = "Toca un ángulo";
 "Swap it with another camera, use its sound or make it the hero." = "Cámbialo por otra cámara, usa su sonido o hazlo el principal.";
 "All the angles in one video." = "Todos los ángulos en un video.";
-"Kept in Photos" = "Guardado en Fotos";
+"Kept in Photos" = "Todo queda en Fotos";
 "Everything you shoot and every video you share is saved to the Remote Shutter album." = "Todo lo que grabas y cada video que compartes se guarda en el álbum Remote Shutter.";

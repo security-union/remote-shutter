@@ -441,7 +441,7 @@
 "Pause" = "Пауза";
 "Wide" = "Горизонтальное";
 "Tall" = "Вертикальное";
-"Square" = "Квадрат";
+"Square" = "Квадратное";
 "Grid" = "Сетка";
 "Hero" = "Главный";
 "Show here" = "Показать здесь";
@@ -461,12 +461,12 @@
 "Manage" = "Управлять";
 "Every angle, in sync" = "Все ракурсы синхронно";
 "One press records on every camera. Each take shows up here with all its angles." = "Одно нажатие запускает запись на всех камерах. Каждый дубль появляется здесь со всеми ракурсами.";
-"Watch them together" = "Смотрите вместе";
+"Watch them together" = "Смотрите их вместе";
 "Tap an angle to swap it, hear it or make it the hero." = "Коснитесь ракурса, чтобы поменять его, включить его звук или сделать главным.";
 "Share one video" = "Поделитесь одним видео";
 "Continue" = "Продолжить";
 "Tap an angle" = "Коснитесь ракурса";
 "Swap it with another camera, use its sound or make it the hero." = "Поменяйте его на другую камеру, используйте его звук или сделайте главным.";
 "All the angles in one video." = "Все ракурсы в одном видео.";
-"Kept in Photos" = "Хранится в Фото";
+"Kept in Photos" = "Хранится в «Фото»";
 "Everything you shoot and every video you share is saved to the Remote Shutter album." = "Всё, что вы снимаете, и каждое видео, которым делитесь, сохраняется в альбоме Remote Shutter.";

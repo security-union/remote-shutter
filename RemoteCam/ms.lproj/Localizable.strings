@@ -436,7 +436,7 @@
 "1 angle" = "1 sudut";
 "%d angles" = "%d sudut";
 "These clips are no longer in Photos." = "Klip ini tiada lagi dalam Foto.";
-"Not synced" = "Tidak disegerakkan";
+"Not synced" = "Tidak segerak";
 "Play" = "Main";
 "Pause" = "Jeda";
 "Wide" = "Lebar";
@@ -445,7 +445,7 @@
 "Grid" = "Grid";
 "Hero" = "Utama";
 "Show here" = "Tunjuk di sini";
-"Use this sound" = "Guna bunyi ini";
+"Use this sound" = "Gunakan bunyi ini";
 "Make hero" = "Jadikan utama";
 "The video could not be made." = "Video tidak dapat dibuat.";
 "Layout" = "Susun atur";
@@ -459,8 +459,8 @@
 "Original" = "Asal";
 "Remote Shutter can only see the videos you selected." = "Remote Shutter hanya boleh melihat video yang anda pilih.";
 "Manage" = "Urus";
-"Every angle, in sync" = "Setiap sudut, diselaraskan";
-"One press records on every camera. Each take shows up here with all its angles." = "Satu tekan merakam pada setiap kamera. Setiap rakaman muncul di sini dengan semua sudutnya.";
+"Every angle, in sync" = "Setiap sudut, segerak";
+"One press records on every camera. Each take shows up here with all its angles." = "Satu tekanan merakam pada setiap kamera. Setiap rakaman muncul di sini dengan semua sudutnya.";
 "Watch them together" = "Tonton bersama";
 "Tap an angle to swap it, hear it or make it the hero." = "Ketik satu sudut untuk menukarnya, mendengarnya atau menjadikannya utama.";
 "Share one video" = "Kongsi satu video";

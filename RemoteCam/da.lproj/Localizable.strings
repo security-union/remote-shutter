@@ -307,7 +307,7 @@
 
 /* Takes: the multi-angle player */
 "Takes" = "Optagelser";
-"Watch every angle of a take, in sync" = "Se alle vinkler af en optagelse, synkront";
+"Watch every angle of a take, in sync" = "Se alle vinkler i en optagelse, synkront";
 "Takes live in Photos" = "Optagelser ligger i Fotos";
 "Allow access to Photos to watch them here." = "Giv adgang til Fotos for at se dem her.";
 "No takes yet" = "Ingen optagelser endnu";
@@ -338,7 +338,7 @@
 "Original" = "Original";
 "Remote Shutter can only see the videos you selected." = "Remote Shutter kan kun se de videoer, du har valgt.";
 "Manage" = "Administrer";
-"Every angle, in sync" = "Alle vinkler, synkroniseret";
+"Every angle, in sync" = "Alle vinkler, synkront";
 "One press records on every camera. Each take shows up here with all its angles." = "Ét tryk optager på alle kameraer. Hver optagelse vises her med alle sine vinkler.";
 "Watch them together" = "Se dem sammen";
 "Tap an angle to swap it, hear it or make it the hero." = "Tryk på en vinkel for at bytte den, høre den eller gøre den til hovedvinkel.";

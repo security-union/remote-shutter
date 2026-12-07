@@ -427,11 +427,11 @@
 "rename_device" = "重命名";
 
 /* Takes: the multi-angle player */
-"Takes" = "拍摄记录";
-"Watch every angle of a take, in sync" = "同步观看一次拍摄的所有机位";
-"Takes live in Photos" = "拍摄内容保存在“照片”中";
+"Takes" = "镜次";
+"Watch every angle of a take, in sync" = "同步观看同一镜次的所有机位";
+"Takes live in Photos" = "镜次保存在“照片”中";
 "Allow access to Photos to watch them here." = "允许访问“照片”即可在此观看。";
-"No takes yet" = "还没有拍摄记录";
+"No takes yet" = "还没有镜次";
 "Record with a director and its cameras. Every angle shows up here, in sync." = "用导演端和它的相机录制，每个机位都会同步显示在这里。";
 "1 angle" = "1 个机位";
 "%d angles" = "%d 个机位";
