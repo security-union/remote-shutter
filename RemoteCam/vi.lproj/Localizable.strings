@@ -195,43 +195,21 @@
 "help_title" = "Remote Shutter hoạt động thế nào";
 "help_subtitle" = "Chụp ảnh và quay video hoàn hảo bằng hai thiết bị";
 "help_got_it" = "Đã hiểu!";
-"help_done" = "Xong";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Kết nối thiết bị";
 "help_connect_description" = "Thiết bị Máy ảnh sẽ trực tuyến và chờ. Trên thiết bị Điều khiển, quét tìm máy ảnh và chạm vào tên máy ảnh để kết nối.";
-"help_quick_setup_title" = "Thiết lập nhanh";
-"help_quick_setup_description" = "Dùng mã QR để tải Remote Shutter về thiết bị thứ hai từ App Store";
 "help_same_network_title" = "Kết nối ngang hàng";
 "help_same_network_description" = "Các thiết bị kết nối trực tiếp với nhau qua Wi-Fi và Bluetooth, giống như AirDrop — không cần internet";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Chọn vai trò của bạn";
 "help_roles_description" = "Trước tiên, chọn thiết bị này là Máy ảnh hay Điều khiển. Thiết bị máy ảnh chụp ảnh và quay video, còn điều khiển sẽ điều khiển nó.";
-"help_camera_device_title" = "Thiết bị máy ảnh";
-"help_camera_device_description" = "Chụp ảnh và quay video, hiển thị bản xem trước máy ảnh";
-"help_remote_device_title" = "Thiết bị điều khiển";
-"help_remote_device_description" = "Điều khiển máy ảnh, hiển thị xem trước trực tiếp, điều chỉnh cài đặt";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Ghi lại những khoảnh khắc hoàn hảo";
 "help_capture_description" = "Dùng thiết bị điều khiển để điều khiển máy ảnh, điều chỉnh cài đặt và chụp ảnh hoặc quay video từ xa.";
-"help_remote_shutter_title" = "Chụp từ xa";
-"help_remote_shutter_description" = "Chụp ảnh mà không cần chạm vào thiết bị máy ảnh";
-"help_video_recording_title" = "Quay video";
-"help_video_recording_description" = "Bắt đầu và dừng quay video từ xa";
-"help_camera_controls_title" = "Điều khiển máy ảnh";
-"help_camera_controls_description" = "Điều chỉnh đèn flash, đèn pin, hẹn giờ và cài đặt máy ảnh";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Mẹo & Thủ thuật";
-"help_tips_description" = "Tận dụng tối đa Remote Shutter với những mẹo hữu ích này";
-"help_group_photos_title" = "Ảnh nhóm";
-"help_group_photos_description" = "Hoàn hảo cho ảnh tự sướng nhóm — đặt máy ảnh và dùng điều khiển để chụp mọi người vào khung hình";
-"help_timer_feature_title" = "Tính năng hẹn giờ";
-"help_timer_feature_description" = "Dùng hẹn giờ trên thiết bị điều khiển để chuẩn bị trước khi chụp ảnh";
-"help_switch_cameras_title" = "Chuyển đổi máy ảnh";
-"help_switch_cameras_description" = "Chuyển đổi giữa camera trước và sau ngay từ thiết bị điều khiển";
 "help_auto_save_title" = "Tự động lưu";
 "help_auto_save_description" = "Ảnh và video được tự động lưu vào thư viện ảnh của cả hai thiết bị";
 
@@ -425,3 +403,48 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Điều khiển thấy camera này là";
 "rename_device" = "Đổi tên";
+
+/* Takes: the multi-angle player */
+"Takes" = "Cảnh quay";
+"Watch every angle of a take, in sync" = "Xem mọi góc của một cảnh quay, đồng bộ";
+"Takes live in Photos" = "Cảnh quay nằm trong Ảnh";
+"Allow access to Photos to watch them here." = "Cho phép truy cập Ảnh để xem tại đây.";
+"No takes yet" = "Chưa có cảnh quay nào";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Quay với một đạo diễn và các camera. Mọi góc quay sẽ hiện ở đây, đồng bộ.";
+"1 angle" = "1 góc quay";
+"%d angles" = "%d góc quay";
+"These clips are no longer in Photos." = "Các clip này không còn trong Ảnh.";
+"Not synced" = "Chưa đồng bộ";
+"Play" = "Phát";
+"Pause" = "Tạm dừng";
+"Wide" = "Ngang";
+"Tall" = "Dọc";
+"Square" = "Vuông";
+"Grid" = "Lưới";
+"Hero" = "Chính";
+"Show here" = "Hiện ở đây";
+"Use this sound" = "Dùng âm thanh này";
+"Make hero" = "Đặt làm chính";
+"The video could not be made." = "Không thể tạo video.";
+"Layout" = "Bố cục";
+"Shape" = "Khung hình";
+"Share video" = "Chia sẻ video";
+"Make video" = "Tạo video";
+"Making video…" = "Đang tạo video…";
+"Keep Remote Shutter open." = "Hãy giữ Remote Shutter mở.";
+"About %@" = "Khoảng %@";
+"Share" = "Chia sẻ";
+"Original" = "Bản gốc";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter chỉ xem được các video bạn đã chọn.";
+"Manage" = "Quản lý";
+"Every angle, in sync" = "Mọi góc quay, đồng bộ";
+"One press records on every camera. Each take shows up here with all its angles." = "Một lần nhấn ghi hình trên mọi camera. Mỗi cảnh quay hiện ở đây với tất cả các góc.";
+"Watch them together" = "Xem cùng nhau";
+"Tap an angle to swap it, hear it or make it the hero." = "Chạm vào một góc để đổi chỗ, nghe âm thanh hoặc đặt làm chính.";
+"Share one video" = "Chia sẻ một video";
+"Continue" = "Tiếp tục";
+"Tap an angle" = "Chạm vào một góc";
+"Swap it with another camera, use its sound or make it the hero." = "Đổi với camera khác, dùng âm thanh của nó hoặc đặt làm chính.";
+"All the angles in one video." = "Tất cả các góc trong một video.";
+"Kept in Photos" = "Lưu trong Ảnh";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "Mọi thứ bạn quay và mọi video bạn chia sẻ đều được lưu vào album Remote Shutter.";

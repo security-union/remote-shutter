@@ -20,40 +20,88 @@ final class CaptureSyncMetadataTests: XCTestCase {
         cameraIndex: 3,
         anchorMillis: 1_754_800_000_123,
         clockOffsetMillis: -42,
-        roundTripMillis: 11
+        roundTripMillis: 11,
+        fileName: "RS_Drums_20261125-214103_d0e1f2a3",
+        firedAtUnixMillis: 1_795_668_063_000
     )
 
-    /// The camera leads, so a folder sorted by name groups each angle.
-    func testFilenamePrefixLeadsWithTheCamera() {
-        XCTAssertEqual(sample.filenamePrefix, "cam3_RS_6bb65b12_d0e1f2a3")
+    // MARK: - The file name (CaptureFileName)
+
+    /// 2026-11-25 21:41:03 in Denver, the instant every name test fires at.
+    private let firedAt = Date(timeIntervalSince1970: 1_795_668_063)
+    private let denver = TimeZone(identifier: "America/Denver")!
+
+    private func name(_ cameraName: String, nonce: String = "b4cf3ac2") -> String {
+        CaptureFileName.make(cameraName: cameraName, firedAt: firedAt, timeZone: denver, nonce: nonce)
     }
 
-    func testFilenamePrefixCarriesTheCameraName() {
-        var named = sample
-        named.cameraName = "Drum Kit (left)"
-        XCTAssertEqual(named.filenamePrefix, "cam3_Drum-Kit-left_RS_6bb65b12_d0e1f2a3")
-        XCTAssertEqual(named.videoFilename(), "cam3_Drum-Kit-left_RS_6bb65b12_d0e1f2a3.mov")
+    func testNameIsMarkCameraDateTimeAndNonce() {
+        XCTAssertEqual(name("Guitar"), "RS_Guitar_20261125-214103_b4cf3ac2")
     }
 
-    /// A name with nothing filename-safe in it falls back to the number alone.
-    func testFilenamePrefixSkipsAnUnusableName() {
-        var named = sample
-        named.cameraName = " /:* "
-        XCTAssertEqual(named.filenamePrefix, "cam3_RS_6bb65b12_d0e1f2a3")
+    /// The date and time is the director's wall clock, in the director's zone.
+    func testNameUsesTheGivenTimeZone() {
+        let utc = CaptureFileName.make(cameraName: "Guitar", firedAt: firedAt,
+                                       timeZone: TimeZone(identifier: "UTC")!, nonce: "b4cf3ac2")
+        XCTAssertEqual(utc, "RS_Guitar_20261126-044103_b4cf3ac2")
     }
 
-    func testFilenameComponentKeepsLettersAndDigitsOnly() {
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("iPhone"), "iPhone")
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("Dario's iPhone 6s"), "Dario-s-iPhone-6s")
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("--Stage / Left--"), "Stage-Left")
-        XCTAssertEqual(CaptureSyncMetadata.filenameComponent("Cámara 2"), "Cámara-2")
+    /// Two phones with one name, in one shot, still write two file names.
+    func testTheNonceTellsApartTwoCamerasWithOneName() {
+        XCTAssertNotEqual(name("iPhone", nonce: CaptureFileName.nonce()),
+                          name("iPhone", nonce: CaptureFileName.nonce()))
     }
 
-    /// Photos and EXIF carry the name inside the JSON blob too.
-    func testJSONRoundTripKeepsTheCameraName() {
-        var named = sample
-        named.cameraName = "Drums"
-        XCTAssertEqual(named.jsonString().flatMap(CaptureSyncMetadata.fromJSONString), named)
+    func testANonceIsEightHexCharacters() {
+        for _ in 0..<50 {
+            let nonce = CaptureFileName.nonce()
+            XCTAssertEqual(nonce.count, 8, nonce)
+            XCTAssertTrue(nonce.allSatisfy { $0.isHexDigit && !$0.isUppercase }, nonce)
+        }
+    }
+
+    /// The fields never move: a name with nothing usable in it is still a name.
+    func testAnUnusableCameraNameBecomesCamera() {
+        XCTAssertEqual(name(" /:* "), "RS_Camera_20261125-214103_b4cf3ac2")
+        XCTAssertEqual(name(""), "RS_Camera_20261125-214103_b4cf3ac2")
+    }
+
+    func testCameraNameIsMadeFilenameSafe() {
+        XCTAssertEqual(name("Drum Kit (left)"), "RS_Drum-Kit-left_20261125-214103_b4cf3ac2")
+        XCTAssertEqual(CaptureFileName.component("iPhone"), "iPhone")
+        XCTAssertEqual(CaptureFileName.component("Dario's iPhone 6s"), "Dario-s-iPhone-6s")
+        XCTAssertEqual(CaptureFileName.component("--Stage / Left--"), "Stage-Left")
+        XCTAssertEqual(CaptureFileName.component("Cámara 2"), "Cámara-2")
+        XCTAssertEqual(CaptureFileName.component("under_score"), "under-score",
+                       "the underscore separates fields, so a name never carries one")
+    }
+
+    /// One angle's shots sort in shooting order.
+    func testLaterShotsSortAfterEarlierOnes() {
+        let later = CaptureFileName.make(cameraName: "Guitar", firedAt: firedAt.addingTimeInterval(1),
+                                         timeZone: denver, nonce: "00000000")
+        XCTAssertLessThan(name("Guitar", nonce: "ffffffff"), later)
+    }
+
+    func testEveryNameMadeIsValid() {
+        for cameraName in ["Guitar", "Drum Kit (left)", "Cámara 2", "", "../../etc",
+                           String(repeating: "long name ", count: 20)] {
+            XCTAssertTrue(CaptureFileName.isValid(name(cameraName)), name(cameraName))
+        }
+    }
+
+    /// What nobody writes to disk: anything that is not a plain name.
+    func testNamesThatAreNotPlainAreInvalid() {
+        for bad in ["", "Guitar_20261125-214103_b4cf3ac2", "RS_../escape", "RS_a/b",
+                    "RS_name.mov", "RS_with space", "RS_" + String(repeating: "x", count: 200)] {
+            XCTAssertFalse(CaptureFileName.isValid(bad), bad)
+        }
+    }
+
+    func testExtensionsFollowTheMedia() {
+        XCTAssertEqual(sample.videoFilename(), "RS_Drums_20261125-214103_d0e1f2a3.mov")
+        XCTAssertEqual(sample.photoFilename(isHEIC: true), "RS_Drums_20261125-214103_d0e1f2a3.heic")
+        XCTAssertEqual(sample.photoFilename(isHEIC: false), "RS_Drums_20261125-214103_d0e1f2a3.jpg")
     }
 
     func testJSONRoundTrip() {
@@ -112,11 +160,16 @@ final class CaptureSyncMetadataTests: XCTestCase {
 
     func testQuickTimeItemsCarryAnchorAndIDs() {
         let items = sample.quickTimeMetadataItems()
-        XCTAssertEqual(items.count, 4)
+        XCTAssertEqual(items.count, 5)
 
         func value(for key: String) -> Any? {
             items.first { ($0.key as? String) == key }?.value
         }
+        // The director's instant rides inside the clip, so the angles of a
+        // shot can be matched after the files are renamed.
+        XCTAssertEqual(
+            (value(for: CaptureSyncMetadata.QuickTimeKey.firedAt) as? NSNumber)?.uint64Value,
+            sample.firedAtUnixMillis)
         XCTAssertEqual(
             (value(for: CaptureSyncMetadata.QuickTimeKey.anchor) as? NSNumber)?.uint64Value,
             sample.anchorMillis)

@@ -549,12 +549,14 @@ extension RemoteCmd.TakePicResp {
         var fbb = FlatBufferBuilder()
         let errorOffset = (error as NSError?).map { fbb.create(string: RemoteCmd.wireErrorMessage($0)) } ?? Offset()
         let mediaOffset = pic.map { fbb.createVector(bytes: $0) } ?? Offset()
+        let fileNameOffset = fileName.map { fbb.create(string: $0) } ?? Offset()
         let resp = RemoteShutter_CameraStateResponse.createCameraStateResponse(
             &fbb,
             action: .takepicture,
             success: error == nil && pic != nil,
             errorOffset: errorOffset,
-            mediaDataVectorOffset: mediaOffset
+            mediaDataVectorOffset: mediaOffset,
+            mediaFileNameOffset: fileNameOffset
         )
         return buildResponse(&fbb, action: .takepicture, response: resp)
     }
@@ -696,6 +698,7 @@ extension RemoteCmd.ScheduledCapture {
         var fbb = FlatBufferBuilder()
         let captureIdOffset = fbb.create(string: captureId)
         let sessionIdOffset = fbb.create(string: sessionId)
+        let fileNameOffset = fbb.create(string: fileName)
         let params = RemoteShutter_CommandParameters.createCommandParameters(
             &fbb,
             sendToRemote: sendMediaToPeer,
@@ -703,7 +706,9 @@ extension RemoteCmd.ScheduledCapture {
             captureAnchorMs: anchorMillis,
             captureIdOffset: captureIdOffset,
             captureSessionIdOffset: sessionIdOffset,
-            captureCameraIndex: Int32(cameraIndex))
+            captureCameraIndex: Int32(cameraIndex),
+            captureFileNameOffset: fileNameOffset,
+            captureFiredAtUnixMs: firedAtUnixMillis)
         return buildCommand(&fbb, action: .scheduledcapture, parameters: params)
     }
 }
@@ -728,13 +733,16 @@ extension RemoteCmd.ScheduledStartRecording {
         var fbb = FlatBufferBuilder()
         let captureIdOffset = fbb.create(string: captureId)
         let sessionIdOffset = fbb.create(string: sessionId)
+        let fileNameOffset = fbb.create(string: fileName)
         let params = RemoteShutter_CommandParameters.createCommandParameters(
             &fbb,
             captureFireAtCameraClockMs: fireAtCameraClockMillis,
             captureAnchorMs: anchorMillis,
             captureIdOffset: captureIdOffset,
             captureSessionIdOffset: sessionIdOffset,
-            captureCameraIndex: Int32(cameraIndex))
+            captureCameraIndex: Int32(cameraIndex),
+            captureFileNameOffset: fileNameOffset,
+            captureFiredAtUnixMs: firedAtUnixMillis)
         return buildCommand(&fbb, action: .scheduledstartrecording, parameters: params)
     }
 }
@@ -1128,6 +1136,8 @@ extension RemoteCmd {
                 captureId: params?.captureId ?? "",
                 sessionId: params?.captureSessionId ?? "",
                 cameraIndex: Int(params?.captureCameraIndex ?? 0),
+                fileName: params?.captureFileName ?? "",
+                firedAtUnixMillis: params?.captureFiredAtUnixMs ?? 0,
                 sendMediaToPeer: params?.sendToRemote ?? false)
 
         case .scheduledstartrecording:
@@ -1136,7 +1146,9 @@ extension RemoteCmd {
                 anchorMillis: params?.captureAnchorMs ?? 0,
                 captureId: params?.captureId ?? "",
                 sessionId: params?.captureSessionId ?? "",
-                cameraIndex: Int(params?.captureCameraIndex ?? 0))
+                cameraIndex: Int(params?.captureCameraIndex ?? 0),
+                fileName: params?.captureFileName ?? "",
+                firedAtUnixMillis: params?.captureFiredAtUnixMs ?? 0)
 
         case .scheduledstoprecording:
             return ScheduledStopRecording(
@@ -1303,7 +1315,8 @@ extension RemoteCmd {
                 return TakePicAck(sender: nil)
             } else {
                 let picData: Data? = resp.mediaDataCount > 0 ? Data(resp.mediaData) : nil
-                return TakePicResp(sender: nil, pic: picData, error: nsError)
+                return TakePicResp(sender: nil, pic: picData, error: nsError,
+                                   fileName: resp.mediaFileName)
             }
 
         case .requestcapabilities, .setzoom, .switchlens, .toggleflash, .toggletorch,

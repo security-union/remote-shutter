@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Tag billeder med en fjernudløser";
+"NSMicrophoneUsageDescription" = "Føj lyd til videoer optaget med Remote Shutter";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter gemmer dine fotos og videoer i Fotos og afspiller dine optagelser derfra.";
+"NSBluetoothAlwaysUsageDescription" = "Tillad kameraet at oprette forbindelse til fjernudløseren";
+"NSBluetoothPeripheralUsageDescription" = "Tillad kameraet at oprette forbindelse til fjernudløseren";
+"NSLocalNetworkUsageDescription" = "Tillad kameraet at oprette forbindelse til fjernudløseren";

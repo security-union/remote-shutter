@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Tirar fotos usando um disparador remoto";
+"NSMicrophoneUsageDescription" = "Adicionar áudio aos vídeos gravados com o Remote Shutter";
+"NSPhotoLibraryUsageDescription" = "O Remote Shutter salva suas fotos e vídeos no Fotos e reproduz suas tomadas a partir de lá.";
+"NSBluetoothAlwaysUsageDescription" = "Permitir que a câmera se conecte ao disparador remoto";
+"NSBluetoothPeripheralUsageDescription" = "Permitir que a câmera se conecte ao disparador remoto";
+"NSLocalNetworkUsageDescription" = "Permitir que a câmera se conecte ao disparador remoto";

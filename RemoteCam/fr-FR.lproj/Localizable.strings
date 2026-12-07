@@ -91,43 +91,21 @@
 "help_title" = "Comment Fonctionne Remote Shutter";
 "help_subtitle" = "Prenez des photos et vidéos parfaites en utilisant deux appareils";
 "help_got_it" = "Compris !";
-"help_done" = "Terminé";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Connecter les Appareils";
 "help_connect_description" = "L'appareil Photo se met en ligne et attend. Sur l'appareil Télécommande, recherchez les appareils photos et appuyez sur le nom de l'appareil pour connecter.";
-"help_quick_setup_title" = "Configuration Rapide";
-"help_quick_setup_description" = "Utilisez le QR code pour télécharger Remote Shutter sur votre deuxième appareil depuis l'App Store";
 "help_same_network_title" = "Connexion Directe";
 "help_same_network_description" = "Les appareils se connectent directement entre eux via Wi-Fi et Bluetooth, comme AirDrop - aucune connexion internet requise";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Choisissez Votre Rôle";
 "help_roles_description" = "D'abord, choisissez si cet appareil sera l'Appareil Photo ou la Télécommande. L'appareil photo capture photos et vidéos, tandis que la télécommande le contrôle.";
-"help_camera_device_title" = "Appareil Caméra";
-"help_camera_device_description" = "Prend des photos et vidéos, affiche l'aperçu de la caméra";
-"help_remote_device_title" = "Appareil Télécommande";
-"help_remote_device_description" = "Contrôle la caméra, affiche l'aperçu en direct, ajuste les paramètres";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Capturer des Moments Parfaits";
 "help_capture_description" = "Utilisez l'appareil télécommande pour contrôler la caméra, ajuster les paramètres et capturer des photos ou vidéos à distance.";
-"help_remote_shutter_title" = "Déclencheur à Distance";
-"help_remote_shutter_description" = "Prenez des photos sans toucher l'appareil caméra";
-"help_video_recording_title" = "Enregistrement Vidéo";
-"help_video_recording_description" = "Démarrez et arrêtez l'enregistrement vidéo à distance";
-"help_camera_controls_title" = "Contrôles Caméra";
-"help_camera_controls_description" = "Ajustez le flash, la torche, la minuterie et les paramètres de la caméra";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Astuces et Conseils";
-"help_tips_description" = "Tirez le meilleur parti de Remote Shutter avec ces conseils utiles";
-"help_group_photos_title" = "Photos de Groupe";
-"help_group_photos_description" = "Parfait pour les selfies de groupe - installez la caméra et utilisez la télécommande pour capturer tout le monde dans la photo";
-"help_timer_feature_title" = "Fonction Minuterie";
-"help_timer_feature_description" = "Utilisez la minuterie sur l'appareil télécommande pour vous préparer avant que la photo ne soit prise";
-"help_switch_cameras_title" = "Changer de Caméra";
-"help_switch_cameras_description" = "Basculez entre les caméras avant et arrière directement depuis l'appareil télécommande";
 "help_auto_save_title" = "Sauvegarde Automatique";
 "help_auto_save_description" = "Les photos et vidéos sont automatiquement sauvegardées dans les photothèques des deux appareils";
 
@@ -319,3 +297,47 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "La télécommande voit cette caméra sous le nom";
 "rename_device" = "Renommer";
+
+/* Takes: the multi-angle player */
+"Takes" = "Prises";
+"Watch every angle of a take, in sync" = "Regardez tous les angles d’une prise, synchronisés";
+"Takes live in Photos" = "Les prises sont dans Photos";
+"Allow access to Photos to watch them here." = "Autorisez l’accès à Photos pour les regarder ici.";
+"No takes yet" = "Aucune prise pour l’instant";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Filmez avec un réalisateur et ses caméras. Chaque angle apparaît ici, synchronisé.";
+"1 angle" = "1 angle";
+"%d angles" = "%d angles";
+"These clips are no longer in Photos." = "Ces clips ne sont plus dans Photos.";
+"Not synced" = "Non synchronisé";
+"Play" = "Lire";
+"Pause" = "Pause";
+"Wide" = "Paysage";
+"Tall" = "Portrait";
+"Square" = "Carré";
+"Grid" = "Grille";
+"Hero" = "Principal";
+"Show here" = "Afficher ici";
+"Use this sound" = "Utiliser ce son";
+"Make hero" = "Définir comme principal";
+"The video could not be made." = "Impossible de créer la vidéo.";
+"Layout" = "Disposition";
+"Shape" = "Format";
+"Share video" = "Partager la vidéo";
+"Make video" = "Créer la vidéo";
+"Making video…" = "Création de la vidéo…";
+"Keep Remote Shutter open." = "Gardez Remote Shutter ouvert.";
+"About %@" = "Environ %@";
+"Share" = "Partager";
+"Original" = "Original";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter ne voit que les vidéos que vous avez sélectionnées.";
+"Manage" = "Gérer";
+"Every angle, in sync" = "Tous les angles, synchronisés";
+"One press records on every camera. Each take shows up here with all its angles." = "Un appui enregistre sur toutes les caméras. Chaque prise apparaît ici avec tous ses angles.";
+"Watch them together" = "Regardez-les ensemble";
+"Tap an angle to swap it, hear it or make it the hero." = "Touchez un angle pour l’échanger, l’écouter ou le définir comme principal.";
+"Share one video" = "Partagez une seule vidéo";
+"Tap an angle" = "Touchez un angle";
+"Swap it with another camera, use its sound or make it the hero." = "Échangez-le avec une autre caméra, utilisez son audio ou définissez-le comme principal.";
+"All the angles in one video." = "Tous les angles en une seule vidéo.";
+"Kept in Photos" = "Conservé dans Photos";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "Tout ce que vous filmez et chaque vidéo partagée sont enregistrés dans l’album Remote Shutter.";

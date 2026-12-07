@@ -195,43 +195,21 @@
 "help_title" = "So funktioniert Remote Shutter";
 "help_subtitle" = "Perfekte Fotos und Videos mit zwei Geräten aufnehmen";
 "help_got_it" = "Verstanden!";
-"help_done" = "Fertig";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Geräte verbinden";
 "help_connect_description" = "Das Kameragerät geht online und wartet. Suchen Sie auf dem Fernbedienungsgerät nach Kameras und tippen Sie auf den Kameranamen, um eine Verbindung herzustellen.";
-"help_quick_setup_title" = "Schnelle Einrichtung";
-"help_quick_setup_description" = "Verwenden Sie den QR-Code, um Remote Shutter auf Ihrem zweiten Gerät aus dem App Store herunterzuladen";
 "help_same_network_title" = "Peer-to-Peer-Verbindung";
 "help_same_network_description" = "Geräte verbinden sich direkt miteinander über WLAN und Bluetooth, genau wie AirDrop - kein Internet erforderlich";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Wählen Sie Ihre Rolle";
 "help_roles_description" = "Wählen Sie zunächst, ob dieses Gerät die Kamera oder die Fernbedienung sein soll. Das Kameragerät nimmt Fotos und Videos auf, während die Fernbedienung es steuert.";
-"help_camera_device_title" = "Kameragerät";
-"help_camera_device_description" = "Nimmt Fotos und Videos auf, zeigt Kameravorschau";
-"help_remote_device_title" = "Fernbedienungsgerät";
-"help_remote_device_description" = "Steuert die Kamera, zeigt Live-Vorschau, passt Einstellungen an";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Perfekte Momente einfangen";
 "help_capture_description" = "Verwenden Sie das Fernbedienungsgerät, um die Kamera zu steuern, Einstellungen anzupassen und Fotos oder Videos aus der Ferne aufzunehmen.";
-"help_remote_shutter_title" = "Fernauslöser";
-"help_remote_shutter_description" = "Machen Sie Fotos, ohne das Kameragerät zu berühren";
-"help_video_recording_title" = "Videoaufnahme";
-"help_video_recording_description" = "Starten und stoppen Sie die Videoaufnahme aus der Ferne";
-"help_camera_controls_title" = "Kamerasteuerung";
-"help_camera_controls_description" = "Passen Sie Blitz, Taschenlampe, Timer und Kameraeinstellungen an";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Tipps und Tricks";
-"help_tips_description" = "Holen Sie das Beste aus Remote Shutter mit diesen hilfreichen Tipps heraus";
-"help_group_photos_title" = "Gruppenfotos";
-"help_group_photos_description" = "Perfekt für Gruppen-Selfies - stellen Sie die Kamera auf und verwenden Sie die Fernbedienung, um alle im Bild festzuhalten";
-"help_timer_feature_title" = "Timer-Funktion";
-"help_timer_feature_description" = "Verwenden Sie den Timer auf dem Fernbedienungsgerät, um sich vor der Aufnahme vorzubereiten";
-"help_switch_cameras_title" = "Kameras wechseln";
-"help_switch_cameras_description" = "Wechseln Sie direkt vom Fernbedienungsgerät aus zwischen Front- und Rückkamera";
 "help_auto_save_title" = "Automatisches Speichern";
 "help_auto_save_description" = "Fotos und Videos werden automatisch in den Fotobibliotheken beider Geräte gespeichert";
 
@@ -425,3 +403,48 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Die Fernbedienung sieht diese Kamera als";
 "rename_device" = "Umbenennen";
+
+/* Takes: the multi-angle player */
+"Takes" = "Takes";
+"Watch every angle of a take, in sync" = "Alle Blickwinkel eines Takes synchron ansehen";
+"Takes live in Photos" = "Takes liegen in Fotos";
+"Allow access to Photos to watch them here." = "Erlaube den Zugriff auf Fotos, um sie hier anzusehen.";
+"No takes yet" = "Noch keine Takes";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Nimm mit einer Regie und ihren Kameras auf. Jeder Blickwinkel erscheint hier, synchron.";
+"1 angle" = "1 Blickwinkel";
+"%d angles" = "%d Blickwinkel";
+"These clips are no longer in Photos." = "Diese Clips sind nicht mehr in Fotos.";
+"Not synced" = "Nicht synchron";
+"Play" = "Wiedergabe";
+"Pause" = "Pause";
+"Wide" = "Quer";
+"Tall" = "Hoch";
+"Square" = "Quadrat";
+"Grid" = "Raster";
+"Hero" = "Hauptbild";
+"Show here" = "Hier zeigen";
+"Use this sound" = "Diesen Ton verwenden";
+"Make hero" = "Als Hauptbild";
+"The video could not be made." = "Das Video konnte nicht erstellt werden.";
+"Layout" = "Layout";
+"Shape" = "Format";
+"Share video" = "Video teilen";
+"Make video" = "Video erstellen";
+"Making video…" = "Video wird erstellt …";
+"Keep Remote Shutter open." = "Remote Shutter geöffnet lassen.";
+"About %@" = "Etwa %@";
+"Share" = "Teilen";
+"Original" = "Original";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter sieht nur die Videos, die du ausgewählt hast.";
+"Manage" = "Verwalten";
+"Every angle, in sync" = "Jeder Blickwinkel, synchron";
+"One press records on every camera. Each take shows up here with all its angles." = "Ein Tastendruck nimmt auf allen Kameras auf. Jeder Take erscheint hier mit allen Blickwinkeln.";
+"Watch them together" = "Gemeinsam ansehen";
+"Tap an angle to swap it, hear it or make it the hero." = "Tippe auf einen Blickwinkel, um ihn zu tauschen, zu hören oder zum Hauptbild zu machen.";
+"Share one video" = "Ein Video teilen";
+"Continue" = "Weiter";
+"Tap an angle" = "Blickwinkel antippen";
+"Swap it with another camera, use its sound or make it the hero." = "Tausche ihn mit einer anderen Kamera, verwende seinen Ton oder mache ihn zum Hauptbild.";
+"All the angles in one video." = "Alle Blickwinkel in einem Video.";
+"Kept in Photos" = "In Fotos gesichert";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "Alles, was du aufnimmst, und jedes geteilte Video wird im Album „Remote Shutter“ gesichert.";

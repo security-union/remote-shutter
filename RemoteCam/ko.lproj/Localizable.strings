@@ -195,43 +195,21 @@
 "help_title" = "Remote Shutter 사용 방법";
 "help_subtitle" = "두 대의 기기로 완벽한 사진과 비디오 촬영";
 "help_got_it" = "알겠습니다!";
-"help_done" = "완료";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. 기기 연결";
 "help_connect_description" = "카메라 기기가 온라인으로 전환되고 대기합니다. 리모트 기기에서 카메라를 검색하고 카메라 이름을 탭하여 연결합니다.";
-"help_quick_setup_title" = "빠른 설정";
-"help_quick_setup_description" = "QR 코드를 사용하여 App Store에서 두 번째 기기에 Remote Shutter를 다운로드";
 "help_same_network_title" = "피어 투 피어 연결";
 "help_same_network_description" = "AirDrop처럼 Wi-Fi와 Bluetooth를 사용하여 기기가 직접 연결됩니다 - 인터넷 불필요";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. 역할 선택";
 "help_roles_description" = "먼저 이 기기가 카메라가 될지 리모트가 될지 선택합니다. 카메라 기기가 사진과 비디오를 촬영하고, 리모트가 이를 제어합니다.";
-"help_camera_device_title" = "카메라 기기";
-"help_camera_device_description" = "사진과 비디오를 촬영하고 카메라 미리보기 표시";
-"help_remote_device_title" = "리모트 기기";
-"help_remote_device_description" = "카메라를 제어하고, 실시간 미리보기 표시, 설정 조정";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. 완벽한 순간 포착";
 "help_capture_description" = "리모트 기기를 사용하여 카메라를 제어하고, 설정을 조정하고, 멀리서 사진이나 비디오를 촬영합니다.";
-"help_remote_shutter_title" = "리모트 셔터";
-"help_remote_shutter_description" = "카메라 기기를 만지지 않고 사진 촬영";
-"help_video_recording_title" = "비디오 녹화";
-"help_video_recording_description" = "원격으로 비디오 녹화 시작 및 중지";
-"help_camera_controls_title" = "카메라 컨트롤";
-"help_camera_controls_description" = "플래시, 손전등, 타이머 및 카메라 설정 조정";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "팁과 요령";
-"help_tips_description" = "유용한 팁으로 Remote Shutter를 최대한 활용하세요";
-"help_group_photos_title" = "단체 사진";
-"help_group_photos_description" = "단체 셀피에 최적 - 카메라를 설치하고 리모트로 모든 사람을 한 장에 담으세요";
-"help_timer_feature_title" = "타이머 기능";
-"help_timer_feature_description" = "리모트 기기의 타이머를 사용하여 사진 촬영 전에 준비하세요";
-"help_switch_cameras_title" = "카메라 전환";
-"help_switch_cameras_description" = "리모트 기기에서 직접 전면 카메라와 후면 카메라를 전환";
 "help_auto_save_title" = "자동 저장";
 "help_auto_save_description" = "사진과 비디오가 양쪽 기기의 사진 라이브러리에 자동 저장";
 
@@ -425,3 +403,48 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "리모트에 표시되는 이 카메라 이름";
 "rename_device" = "이름 변경";
+
+/* Takes: the multi-angle player */
+"Takes" = "테이크";
+"Watch every angle of a take, in sync" = "테이크의 모든 앵글을 동기화해서 보기";
+"Takes live in Photos" = "테이크는 사진 앱에 저장됩니다";
+"Allow access to Photos to watch them here." = "여기에서 보려면 사진 접근을 허용하세요.";
+"No takes yet" = "아직 테이크가 없습니다";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "디렉터와 카메라로 촬영하세요. 모든 앵글이 동기화되어 여기에 표시됩니다.";
+"1 angle" = "앵글 1개";
+"%d angles" = "앵글 %d개";
+"These clips are no longer in Photos." = "이 클립은 더 이상 사진 앱에 없습니다.";
+"Not synced" = "동기화 안 됨";
+"Play" = "재생";
+"Pause" = "일시 정지";
+"Wide" = "가로";
+"Tall" = "세로";
+"Square" = "정사각형";
+"Grid" = "격자";
+"Hero" = "메인";
+"Show here" = "여기에 표시";
+"Use this sound" = "이 소리 사용";
+"Make hero" = "메인으로 설정";
+"The video could not be made." = "비디오를 만들 수 없습니다.";
+"Layout" = "레이아웃";
+"Shape" = "모양";
+"Share video" = "비디오 공유";
+"Make video" = "비디오 만들기";
+"Making video…" = "비디오 만드는 중…";
+"Keep Remote Shutter open." = "Remote Shutter를 열어 두세요.";
+"About %@" = "약 %@";
+"Share" = "공유";
+"Original" = "원본";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter는 선택한 비디오만 볼 수 있습니다.";
+"Manage" = "관리";
+"Every angle, in sync" = "모든 앵글을 동기화";
+"One press records on every camera. Each take shows up here with all its angles." = "한 번 누르면 모든 카메라가 녹화합니다. 각 테이크가 모든 앵글과 함께 여기에 표시됩니다.";
+"Watch them together" = "함께 보기";
+"Tap an angle to swap it, hear it or make it the hero." = "앵글을 탭하여 바꾸거나, 소리를 듣거나, 메인으로 설정하세요.";
+"Share one video" = "하나의 비디오로 공유";
+"Continue" = "계속";
+"Tap an angle" = "앵글을 탭하세요";
+"Swap it with another camera, use its sound or make it the hero." = "다른 카메라와 바꾸거나, 이 소리를 사용하거나, 메인으로 설정하세요.";
+"All the angles in one video." = "모든 앵글을 하나의 비디오로.";
+"Kept in Photos" = "사진 앱에 보관";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "촬영한 모든 것과 공유한 모든 비디오는 Remote Shutter 앨범에 저장됩니다.";

@@ -195,43 +195,21 @@
 "help_title" = "Remote Shutterの使い方";
 "help_subtitle" = "2台のデバイスで完璧な写真やビデオを撮影";
 "help_got_it" = "了解！";
-"help_done" = "完了";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. デバイスを接続";
 "help_connect_description" = "カメラデバイスがオンラインになり待機します。リモートデバイスでカメラをスキャンし、カメラの名前をタップして接続します。";
-"help_quick_setup_title" = "クイックセットアップ";
-"help_quick_setup_description" = "QRコードを使用して、App Storeから2台目のデバイスにRemote Shutterをダウンロード";
 "help_same_network_title" = "ピアツーピア接続";
 "help_same_network_description" = "デバイスはAirDropのようにWi-FiとBluetoothを使用して直接接続します - インターネット不要";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. 役割を選択";
 "help_roles_description" = "まず、このデバイスをカメラにするかリモートにするかを選択します。カメラデバイスが写真やビデオを撮影し、リモートがそれを操作します。";
-"help_camera_device_title" = "カメラデバイス";
-"help_camera_device_description" = "写真やビデオを撮影し、カメラプレビューを表示";
-"help_remote_device_title" = "リモートデバイス";
-"help_remote_device_description" = "カメラを操作、ライブプレビューを表示、設定を調整";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. 完璧な瞬間を撮影";
 "help_capture_description" = "リモートデバイスを使用して、カメラを操作し、設定を調整し、離れた場所から写真やビデオを撮影します。";
-"help_remote_shutter_title" = "リモートシャッター";
-"help_remote_shutter_description" = "カメラデバイスに触れずに写真を撮影";
-"help_video_recording_title" = "ビデオ録画";
-"help_video_recording_description" = "リモートでビデオ録画の開始と停止";
-"help_camera_controls_title" = "カメラコントロール";
-"help_camera_controls_description" = "フラッシュ、懐中電灯、タイマー、カメラ設定を調整";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "ヒントとコツ";
-"help_tips_description" = "これらの便利なヒントでRemote Shutterを最大限に活用";
-"help_group_photos_title" = "グループ写真";
-"help_group_photos_description" = "グループセルフィーに最適 - カメラをセットアップし、リモートで全員を撮影";
-"help_timer_feature_title" = "タイマー機能";
-"help_timer_feature_description" = "リモートデバイスのタイマーを使用して、写真撮影前に準備";
-"help_switch_cameras_title" = "カメラ切替";
-"help_switch_cameras_description" = "リモートデバイスから直接フロントカメラとバックカメラを切り替え";
 "help_auto_save_title" = "自動保存";
 "help_auto_save_description" = "写真とビデオは両方のデバイスのフォトライブラリに自動保存";
 
@@ -425,3 +403,48 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "リモートに表示されるこのカメラの名前";
 "rename_device" = "名前を変更";
+
+/* Takes: the multi-angle player */
+"Takes" = "テイク";
+"Watch every angle of a take, in sync" = "テイクのすべてのアングルを同期して再生";
+"Takes live in Photos" = "テイクは「写真」に保存されます";
+"Allow access to Photos to watch them here." = "ここで見るには「写真」へのアクセスを許可してください。";
+"No takes yet" = "テイクはまだありません";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "ディレクターとカメラで撮影すると、すべてのアングルが同期してここに表示されます。";
+"1 angle" = "1アングル";
+"%d angles" = "%dアングル";
+"These clips are no longer in Photos." = "これらのクリップは「写真」にありません。";
+"Not synced" = "未同期";
+"Play" = "再生";
+"Pause" = "一時停止";
+"Wide" = "横長";
+"Tall" = "縦長";
+"Square" = "正方形";
+"Grid" = "グリッド";
+"Hero" = "メイン";
+"Show here" = "ここに表示";
+"Use this sound" = "この音声を使う";
+"Make hero" = "メインにする";
+"The video could not be made." = "ビデオを作成できませんでした。";
+"Layout" = "レイアウト";
+"Shape" = "形";
+"Share video" = "ビデオを共有";
+"Make video" = "ビデオを作成";
+"Making video…" = "ビデオを作成中…";
+"Keep Remote Shutter open." = "Remote Shutterを開いたままにしてください。";
+"About %@" = "約%@";
+"Share" = "共有";
+"Original" = "オリジナル";
+"Remote Shutter can only see the videos you selected." = "Remote Shutterは選択したビデオのみ表示できます。";
+"Manage" = "管理";
+"Every angle, in sync" = "すべてのアングルが同期";
+"One press records on every camera. Each take shows up here with all its angles." = "1回押すだけですべてのカメラで録画。各テイクがすべてのアングルと一緒にここに表示されます。";
+"Watch them together" = "一緒に見る";
+"Tap an angle to swap it, hear it or make it the hero." = "アングルをタップして、入れ替え、音声の選択、メインへの設定ができます。";
+"Share one video" = "1本のビデオで共有";
+"Continue" = "続ける";
+"Tap an angle" = "アングルをタップ";
+"Swap it with another camera, use its sound or make it the hero." = "別のカメラと入れ替えたり、この音声を使ったり、メインにしたりできます。";
+"All the angles in one video." = "すべてのアングルを1本のビデオに。";
+"Kept in Photos" = "「写真」に保存";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "撮影したものと共有したビデオはすべて「Remote Shutter」アルバムに保存されます。";

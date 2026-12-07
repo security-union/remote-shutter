@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Chụp ảnh bằng nút chụp từ xa";
+"NSMicrophoneUsageDescription" = "Thêm âm thanh vào video quay bằng Remote Shutter";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter lưu ảnh và video của bạn vào Ảnh và phát các cảnh quay từ đó.";
+"NSBluetoothAlwaysUsageDescription" = "Cho phép camera kết nối với nút chụp từ xa";
+"NSBluetoothPeripheralUsageDescription" = "Cho phép camera kết nối với nút chụp từ xa";
+"NSLocalNetworkUsageDescription" = "Cho phép camera kết nối với nút chụp từ xa";

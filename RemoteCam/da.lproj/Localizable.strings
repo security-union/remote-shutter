@@ -71,46 +71,24 @@
 "help_title" = "Sådan Fungerer Remote Shutter";
 "help_subtitle" = "Tag perfekte fotos og videoer ved at bruge to enheder";
 "help_got_it" = "Forstået!";
-"help_done" = "Færdig";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Forbind Enheder";
 "help_connect_description" = "Kameraenheden går online og venter. På Fjernbetjeningsenheden, scan efter kameraer og tryk på kameraets navn for at forbinde.";
-"help_quick_setup_title" = "Hurtig Opsætning";
-"help_quick_setup_description" = "Brug QR-koden til at downloade Remote Shutter på din anden enhed fra App Store";
 "help_same_network_title" = "Direkte Forbindelse";
 "help_same_network_description" = "Enheder forbinder direkte til hinanden ved hjælp af Wi-Fi og Bluetooth, ligesom AirDrop - ingen internet påkrævet";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Vælg Din Rolle";
 "help_roles_description" = "Vælg først om denne enhed skal være Kameraet eller Fjernbetjeningen. Kameraenheden tager fotos og videoer, mens fjernbetjeningen styrer det.";
-"help_camera_device_title" = "Kamera Enhed";
-"help_camera_device_description" = "Tager fotos og videoer, viser kamera forhåndsvisning";
-"help_remote_device_title" = "Fjernbetjenings Enhed";
-"help_remote_device_description" = "Styrer kameraet, viser live forhåndsvisning, justerer indstillinger";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Fang Perfekte Øjeblikke";
 "help_capture_description" = "Brug fjernbetjeningsenheden til at styre kameraet, justere indstillinger og tage fotos eller videoer på afstand.";
-"help_remote_shutter_title" = "Fjern Udløser";
-"help_remote_shutter_description" = "Tag fotos uden at røre kameraenheden";
-"help_video_recording_title" = "Video Optagelse";
-"help_video_recording_description" = "Start og stop video optagelse på afstand";
 
 /* Video Transfer Progress */
 "video_transfer_progress_title" = "Overfører Video";
-"help_camera_controls_title" = "Kamera Kontroller";
-"help_camera_controls_description" = "Juster blitz, lommelygte, timer og kamera indstillinger";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Tips og Tricks";
-"help_tips_description" = "Få det mest ud af Remote Shutter med disse nyttige tips";
-"help_group_photos_title" = "Gruppe Fotos";
-"help_group_photos_description" = "Perfekt til gruppe selfies - sæt kameraet op og brug fjernbetjeningen til at fange alle i billedet";
-"help_timer_feature_title" = "Timer Funktion";
-"help_timer_feature_description" = "Brug timeren på fjernbetjeningsenheden til at gøre dig klar før billedet tages";
-"help_switch_cameras_title" = "Skift Kameraer";
-"help_switch_cameras_description" = "Skift mellem front- og bagkameraer direkte fra fjernbetjeningsenheden";
 "help_auto_save_title" = "Automatisk Gem";
 "help_auto_save_description" = "Fotos og videoer gemmes automatisk i begge enheders fotobiblioteker";
 
@@ -304,3 +282,48 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Fjernbetjeningen ser dette kamera som";
 "rename_device" = "Omdøb";
+
+/* Takes: the multi-angle player */
+"Takes" = "Optagelser";
+"Watch every angle of a take, in sync" = "Se alle vinkler i en optagelse, synkront";
+"Takes live in Photos" = "Optagelser ligger i Fotos";
+"Allow access to Photos to watch them here." = "Giv adgang til Fotos for at se dem her.";
+"No takes yet" = "Ingen optagelser endnu";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Optag med en instruktør og dens kameraer. Hver vinkel vises her, synkront.";
+"1 angle" = "1 vinkel";
+"%d angles" = "%d vinkler";
+"These clips are no longer in Photos." = "Disse klip er ikke længere i Fotos.";
+"Not synced" = "Ikke synkroniseret";
+"Play" = "Afspil";
+"Pause" = "Pause";
+"Wide" = "Bred";
+"Tall" = "Høj";
+"Square" = "Kvadratisk";
+"Grid" = "Gitter";
+"Hero" = "Hovedvinkel";
+"Show here" = "Vis her";
+"Use this sound" = "Brug denne lyd";
+"Make hero" = "Gør til hovedvinkel";
+"The video could not be made." = "Videoen kunne ikke laves.";
+"Layout" = "Layout";
+"Shape" = "Form";
+"Share video" = "Del video";
+"Make video" = "Lav video";
+"Making video…" = "Laver video…";
+"Keep Remote Shutter open." = "Hold Remote Shutter åben.";
+"About %@" = "Ca. %@";
+"Share" = "Del";
+"Original" = "Original";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter kan kun se de videoer, du har valgt.";
+"Manage" = "Administrer";
+"Every angle, in sync" = "Alle vinkler, synkront";
+"One press records on every camera. Each take shows up here with all its angles." = "Ét tryk optager på alle kameraer. Hver optagelse vises her med alle sine vinkler.";
+"Watch them together" = "Se dem sammen";
+"Tap an angle to swap it, hear it or make it the hero." = "Tryk på en vinkel for at bytte den, høre den eller gøre den til hovedvinkel.";
+"Share one video" = "Del én video";
+"Continue" = "Fortsæt";
+"Tap an angle" = "Tryk på en vinkel";
+"Swap it with another camera, use its sound or make it the hero." = "Byt den med et andet kamera, brug dens lyd, eller gør den til hovedvinkel.";
+"All the angles in one video." = "Alle vinkler i én video.";
+"Kept in Photos" = "Gemt i Fotos";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "Alt, hvad du optager, og hver video, du deler, gemmes i albummet Remote Shutter.";

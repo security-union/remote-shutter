@@ -114,10 +114,16 @@ class RecordingPipeline {
 
     /// Set for a synced multicam recording only: embeds the shot's alignment
     /// fields as QuickTime metadata in the .mov and names the saved clip
-    /// `RS_<sess>_<cap>_cam<k>.mov`. Nil for ordinary single-camera recording,
+    /// with the director's file name. Nil for ordinary single-camera recording,
     /// which writes and saves exactly as before. Consumed (cleared) when the
     /// clip is saved.
     var pendingSyncMetadata: CaptureSyncMetadata?
+
+    /// Synced take only: where the take's sync points are written, and the
+    /// last video frame that went into the file. Data queue only.
+    private var syncWriter: ClipSyncWriter?
+    private var timecodeWriter: ClipTimecodeWriter?
+    private var lastVideoFrameTime: CMTime = .invalid
 
     private let videoCropContext = CIContext(options: [.useSoftwareRenderer: false])
 
@@ -239,6 +245,7 @@ class RecordingPipeline {
             // as an opaque numeric key, not a wall-clock date.
             if let metadata = pendingSyncMetadata {
                 writer.metadata = metadata.quickTimeMetadataItems()
+                syncWriter = ClipSyncWriter(writer: writer)
             }
             self.assetWriter = writer
         } catch {
@@ -251,7 +258,9 @@ class RecordingPipeline {
         }
     }
 
-    func stopRecording(_ shouldSendVideo: Bool) {
+    /// `clockOffsetMillis` (camera clock − director clock, from a synced
+    /// stop) pins the take's last frame to the director's clock.
+    func stopRecording(_ shouldSendVideo: Bool, clockOffsetMillis: Int64? = nil) {
         dataQueue.async { [weak self] in
             guard let self = self else { return }
             SessionDebug.pipelinePhase("stop: begin")
@@ -327,6 +336,10 @@ class RecordingPipeline {
                 self.failRecording(Self.localizedRecordingError("Unable to save video"),
                                    hasClip: true)
             }
+            if let clockOffsetMillis, self.lastVideoFrameTime.isValid {
+                self.markSyncPoint(at: self.lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis, endsTheTake: true)
+                self.markTimecode(at: self.lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis, endsTheTake: true)
+            }
             SessionDebug.pipelinePhase("stop: finalizing")
             self.finalizeWriter(writer) { [weak self] in
                 // The writer calls back on its own queue — hop home before
@@ -374,6 +387,9 @@ class RecordingPipeline {
         readyToRecordVideo = false
         readyToRecordAudio = false
         assetWriter = nil
+        syncWriter = nil
+        timecodeWriter = nil
+        lastVideoFrameTime = .invalid
         pixelBufferAdaptor = nil
         cachedVideoCropRect = nil
         recordingStartBits.store(0, ordering: .releasing)
@@ -408,6 +424,7 @@ class RecordingPipeline {
     /// generic recording failure carrying the system's description.
     private static func writerFailureError(_ writer: AVAssetWriter?) -> NSError {
         let underlying = writer?.error as NSError?
+        logWarning("recording: the writer failed: \(String(describing: underlying))")
         let diskFull = underlying?.domain == AVFoundationErrorDomain
             && underlying?.code == AVError.diskFull.rawValue
         return localizedRecordingError(
@@ -459,10 +476,11 @@ class RecordingPipeline {
                     // survives the staggered/retried auto-collect transfer to
                     // the director; the next recording cleans it up.
                     options.shouldMoveFile = (syncMetadata == nil)
-                    // Synced clip: name it under the shared RS_ group.
+                    // Synced clip: the name the director gave this shot.
                     if let syncMetadata { options.originalFilename = syncMetadata.videoFilename() }
                     let creationRequest = PHAssetCreationRequest.forAsset()
                     creationRequest.addResource(with: .video, fileURL: outputFileURL, options: options)
+                    RemoteShutterAlbum.add(creationRequest)
                 }, completionHandler: { [weak self] success, error in
                     if !success {
                         logWarning("AVCam couldn't save the movie to your photo library: \(String(describing: error))")
@@ -610,6 +628,12 @@ class RecordingPipeline {
                 if let formatDescription = CMSampleBufferGetFormatDescription(sampleBuffer), !readyToRecordVideo {
                     readyToRecordVideo = self.setupAssetWriterVideoInput(formatDescription, assetWriter: assetWriter)
                     if readyToRecordVideo { SessionDebug.pipelinePhase("start: video leg ready (first video frame)") }
+                    // A synced take also carries timecode, for editors.
+                    if readyToRecordVideo, syncWriter != nil {
+                        timecodeWriter = ClipTimecodeWriter(
+                            writer: assetWriter, video: videoInput,
+                            framesPerSecond: Self.framesPerSecond(of: sampleBuffer))
+                    }
                 }
 
                 if readyToRecordVideo && readyToRecordAudio {
@@ -660,7 +684,14 @@ class RecordingPipeline {
         }
         if assetWriter.status == .unknown {
             if assetWriter.startWriting() {
-                assetWriter.startSession(atSourceTime: CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+                // The clip's time zero. A synced take pins it to the
+                // director's clock: this, not the instant the start command
+                // arrived, is what lines the angles up.
+                let start = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+                assetWriter.startSession(atSourceTime: start)
+                if let clockOffsetMillis = pendingSyncMetadata?.clockOffsetMillis {
+                    markSyncPoint(at: start, clockOffsetMillis: clockOffsetMillis)
+                }
             } else {
                 failRecording(Self.writerFailureError(assetWriter), hasClip: false)
                 return
@@ -672,12 +703,17 @@ class RecordingPipeline {
             if self.videoInput.isReadyForMoreMediaData,
                let croppedBuffer = self.cropSampleBuffer(sampleBuffer) {
                 let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-                adaptor.append(croppedBuffer, withPresentationTime: pts)
+                if adaptor.append(croppedBuffer, withPresentationTime: pts) { lastVideoFrameTime = pts }
             }
         } else if let input = (mediaType == .video) ? self.videoInput : self.audioInput {
-            if input.isReadyForMoreMediaData {
-                input.append(sampleBuffer)
+            if input.isReadyForMoreMediaData, input.append(sampleBuffer), mediaType == .video {
+                lastVideoFrameTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
             }
+        }
+        // Timecode labels the picture, so it starts with the first frame written.
+        if mediaType == .video, lastVideoFrameTime.isValid, timecodeWriter?.hasStarted == false,
+           let clockOffsetMillis = pendingSyncMetadata?.clockOffsetMillis {
+            markTimecode(at: lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis)
         }
 
         // Disk-full and other write failures surface HERE, not as thrown
@@ -686,6 +722,46 @@ class RecordingPipeline {
         if assetWriter.status == .failed {
             failRecording(Self.writerFailureError(assetWriter), hasClip: true)
         }
+    }
+
+    /// Writes a sync point: the frame at `time` (on the capture session's
+    /// clock) pinned to the director's clock, `clockOffsetMillis` away from
+    /// this camera's.
+    private func markSyncPoint(at time: CMTime, clockOffsetMillis: Int64, endsTheTake: Bool = false) {
+        guard let syncWriter else { return }
+        let cameraMillis = SyncClock.millis(of: time, on: frameClock)
+        let directorMillis = SyncClock.directorMillis(atCamera: cameraMillis, offsetMillis: clockOffsetMillis)
+        if !syncWriter.mark(at: time, directorMillis: directorMillis, endsTheTake: endsTheTake) {
+            logWarning("recording: sync point at \(time.seconds)s was not written")
+        }
+    }
+
+    /// Writes the timecode of the frame at `time`: its time of day on the
+    /// director's wall clock.
+    private func markTimecode(at time: CMTime, clockOffsetMillis: Int64, endsTheTake: Bool = false) {
+        guard let timecodeWriter, let metadata = pendingSyncMetadata else { return }
+        let directorMillis = SyncClock.directorMillis(
+            atCamera: SyncClock.millis(of: time, on: frameClock), offsetMillis: clockOffsetMillis)
+        let frame = ClipTimecode.frameNumber(
+            fileName: metadata.fileName, firedAtUnixMillis: metadata.firedAtUnixMillis,
+            anchorMillis: metadata.anchorMillis, directorMillis: directorMillis,
+            framesPerSecond: timecodeWriter.framesPerSecond)
+        if frame.map({ timecodeWriter.mark(at: time, frameNumber: $0, endsTheTake: endsTheTake) }) != true {
+            logWarning("recording: timecode at \(time.seconds)s was not written")
+        }
+    }
+
+    /// The rate the camera is shooting at, from one of its frames. 30 when
+    /// the frame does not say how long it lasts.
+    private static func framesPerSecond(of sampleBuffer: CMSampleBuffer) -> Int {
+        let seconds = CMSampleBufferGetDuration(sampleBuffer).seconds
+        return seconds.isFinite && seconds > 0 ? max(Int((1 / seconds).rounded()), 1) : 30
+    }
+
+    /// The clock the capture session stamps its frames on.
+    private var frameClock: CMClock? {
+        if #available(iOS 15.4, macCatalyst 15.4, *) { return engine.captureSession.synchronizationClock }
+        return engine.captureSession.masterClock
     }
 
     /// Crops a video frame using the cached crop rect and the adaptor's pixel buffer pool.

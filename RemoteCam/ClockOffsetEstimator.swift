@@ -6,6 +6,7 @@
 //  Copyright © 2026 Security Union. All rights reserved.
 //
 
+import CoreMedia
 import Foundation
 
 /// The millisecond clock both ends of a clock-sync exchange read. Monotonic
@@ -15,6 +16,27 @@ import Foundation
 enum SyncClock {
     static func nowMillis() -> UInt64 {
         DispatchTime.now().uptimeNanoseconds / 1_000_000
+    }
+
+    /// `time`, read on `clock`, as this clock's milliseconds. A capture
+    /// session stamps its frames on its own clock (the audio device's, when a
+    /// microphone leads); this is the same instant on the clock the sync
+    /// exchange uses. Nil `clock` means `time` is already host time.
+    static func millis(of time: CMTime, on clock: CMClock?) -> UInt64 {
+        let hostTime = clock.map { CMSyncConvertTime(time, from: $0, to: CMClockGetHostTimeClock()) } ?? time
+        return UInt64(max(0, (hostTime.seconds * 1000).rounded()))
+    }
+
+    /// The camera's clock at the instant the director's clock reads
+    /// `directorMillis`. `offsetMillis` is camera clock − director clock.
+    static func cameraMillis(atDirector directorMillis: UInt64, offsetMillis: Int64) -> UInt64 {
+        UInt64(max(0, Int64(clamping: directorMillis) + offsetMillis))
+    }
+
+    /// The director's clock at the instant the camera's clock reads
+    /// `cameraMillis`: the director is the base clock every clip is pinned to.
+    static func directorMillis(atCamera cameraMillis: UInt64, offsetMillis: Int64) -> UInt64 {
+        UInt64(max(0, Int64(clamping: cameraMillis) - offsetMillis))
     }
 }
 
@@ -35,7 +57,10 @@ struct ClockOffsetSample: Equatable {
 ///
 /// Pure value type: callers supply every timestamp, so tests need no clocks.
 struct ClockOffsetEstimator {
-    static let windowSize = 5
+    /// Twenty exchanges, two seconds apart, is forty seconds. Long enough that
+    /// a congested link still gets one clean exchange in; short enough that a
+    /// camera drifting a millisecond a minute has moved less than one.
+    static let windowSize = 20
 
     private(set) var samples: [ClockOffsetSample] = []
 

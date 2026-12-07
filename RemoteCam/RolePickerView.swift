@@ -4,6 +4,7 @@ struct RolePickerView: View {
     let onCamera: () -> Void
     let onRemote: () -> Void
     let onWatchRemote: (() -> Void)?
+    let onTakes: () -> Void
 
     /// Live pairing state — WCSession activation completes asynchronously, so
     /// observing keeps the Watch Remote button from being missing on cold launch.
@@ -59,6 +60,20 @@ struct RolePickerView: View {
                     .offset(y: appeared ? 0 : 20)
                 }
 
+                Button(action: onTakes) {
+                    glassPanel(
+                        icon: "square.grid.2x2.fill",
+                        title: NSLocalizedString("Takes", comment: ""),
+                        subtitle: NSLocalizedString("Watch every angle of a take, in sync", comment: ""),
+                        tint: AppTheme.accent,
+                        // Comes with the max-cameras pack and with Pro.
+                        trailingIcon: StoreManager.shared.hasMaxCamerasFeature() ? "chevron.right" : "lock.fill"
+                    )
+                }
+                .buttonStyle(.plain)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 20)
+
                 Button(action: openGearPage) {
                     glassPanel(
                         icon: "bag.fill",
@@ -104,7 +119,8 @@ struct RolePickerView: View {
         icon: String,
         title: String,
         subtitle: String,
-        tint: Color
+        tint: Color,
+        trailingIcon: String = "chevron.right"
     ) -> some View {
         HStack(spacing: 16) {
             ZStack {
@@ -133,7 +149,7 @@ struct RolePickerView: View {
 
             Spacer()
 
-            Image(systemName: "chevron.right")
+            Image(systemName: trailingIcon)
                 .font(.body.weight(.semibold))
                 .foregroundColor(tint.opacity(0.6))
         }
@@ -158,7 +174,8 @@ struct RolePickerView_Previews: PreviewProvider {
             RolePickerView(
                 onCamera: {},
                 onRemote: {},
-                onWatchRemote: {}
+                onWatchRemote: {},
+                onTakes: {}
             )
             .navigationTitle(NSLocalizedString("Pick a role", comment: ""))
             .navigationBarTitleDisplayMode(.large)

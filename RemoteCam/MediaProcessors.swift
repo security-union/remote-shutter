@@ -37,7 +37,9 @@ enum VideoLibraryImport {
                 let options = PHAssetResourceCreationOptions()
                 options.shouldMoveFile = true
                 if let originalFilename { options.originalFilename = originalFilename }
-                PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: url, options: options)
+                let request = PHAssetCreationRequest.forAsset()
+                request.addResource(with: .video, fileURL: url, options: options)
+                RemoteShutterAlbum.add(request)
             }, completionHandler: { success, error in
                 // `shouldMoveFile` consumes the file only on success; on
                 // failure it stays behind, so the importer removes it.

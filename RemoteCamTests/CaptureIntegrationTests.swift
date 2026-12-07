@@ -834,6 +834,53 @@ final class CaptureIntegrationTests: XCTestCase {
 
     // MARK: - Frame rate under preview load
 
+    /// The hardware gate for clip sync: a synced take, written by the real
+    /// recorder from a real camera, carries its first and last frame pinned
+    /// to the director's clock, and the two pins agree with the clip's length.
+    func testASyncedTakePinsItsFirstAndLastFrameToTheDirectorsClock() async throws {
+        _ = try await startVideoRig(resolution: .hd1080p)
+        // The director's clock reads 250 s less than this camera's at the
+        // start, and has slipped 4 ms further by the stop.
+        let startOffset: Int64 = 250_000, stopOffset: Int64 = 250_004
+
+        let asked = SyncClock.nowMillis()
+        let finished = try await startRecording(clockOffsetMillis: startOffset)
+        let rolling = SyncClock.nowMillis()
+        try await Task.sleep(nanoseconds: 4_000_000_000)
+        let stopAsked = SyncClock.nowMillis()
+        await stopRecording(finished, clockOffsetMillis: stopOffset)
+
+        let asset = AVURLAsset(url: movieUrl())
+        let clip = try await ClipSyncTrack.timeline(of: asset)
+        let timeline = try XCTUnwrap(clip, "the take has no sync points")
+        let movie = try await Self.videoTrackSummary(at: movieUrl())
+        // Back on this camera's clock, to compare with when things happened here.
+        let firstFrame = SyncClock.cameraMillis(atDirector: timeline.first.directorMillis, offsetMillis: startOffset)
+        let lastFrame = SyncClock.cameraMillis(atDirector: timeline.last.directorMillis, offsetMillis: stopOffset)
+        print("""
+            🎞 clip sync: first frame \(Int64(firstFrame) - Int64(asked)) ms after the start was asked, \
+            last frame \(Int64(lastFrame) - Int64(stopAsked)) ms after the stop was asked, \
+            pins \(lastFrame - firstFrame) ms apart over \(timeline.last.clipSeconds) clip seconds, \
+            video track \(movie.seconds) s in \(movie.frames) frames
+            """)
+
+        XCTAssertEqual(timeline.first.clipSeconds, 0, accuracy: 0.001, "the first pin is the clip's time zero")
+        XCTAssertGreaterThanOrEqual(firstFrame, asked, "the first frame was captured after the start was asked")
+        XCTAssertLessThanOrEqual(firstFrame, rolling + 50, "and before the recorder reported it was rolling")
+        XCTAssertEqual(Double(lastFrame), Double(stopAsked), accuracy: 1_000, "the last pin is where the take stopped")
+        XCTAssertEqual(Double(lastFrame - firstFrame) / 1000, timeline.last.clipSeconds, accuracy: 0.003,
+                       "the two pins are as far apart as the clip is long")
+
+        // The same take carries timecode for editors: the first frame's time
+        // of day on the director's wall clock, here the moment the test named.
+        let label = try await TimeSyncTests.firstTimecode(of: asset)
+        let length = try await asset.load(.duration).seconds
+        print("🎞 timecode: first frame is frame \(label) of the day, clip \(length) s")
+        XCTAssertGreaterThan(label, 0)
+        XCTAssertEqual(length, movie.seconds, accuracy: 0.1, "the clip is as long as its picture")
+        XCTAssertEqual(timeline.last.clipSeconds, movie.seconds, accuracy: 0.1, "and the clip ends at its last pin")
+    }
+
     /// The gate for issue #251: a 4K30 take must write a 30 fps movie while the
     /// monitor preview encodes every frame. No peer is needed — with no session
     /// the FrameSender spends no credit, so the preview encoder runs flat out
@@ -996,11 +1043,13 @@ final class CaptureIntegrationTests: XCTestCase {
 
     /// Starts a take and returns once frames are being written. The expectation
     /// fulfils when the take has finalized (or failed; see `stopRecording`).
-    private func startRecording() async throws -> XCTestExpectation {
+    private func startRecording(clockOffsetMillis: Int64 = 0) async throws -> XCTestExpectation {
         // A synced take is COPIED into Photos, not moved, so the file stays readable here.
         rig.setVideoSyncMetadata(CaptureSyncMetadata(
             sessionID: "fps-probe", captureID: UUID().uuidString, cameraIndex: 1,
-            anchorMillis: 0, clockOffsetMillis: 0, roundTripMillis: 0))
+            anchorMillis: 0, clockOffsetMillis: clockOffsetMillis, roundTripMillis: 0,
+            fileName: CaptureFileName.make(cameraName: "fps probe", firedAt: Date()),
+            firedAtUnixMillis: UInt64(Date().timeIntervalSince1970 * 1000)))
         let finished = expectation(description: "recording finalized")
         finished.assertForOverFulfill = false
         let failure = recordingFailure
@@ -1022,8 +1071,8 @@ final class CaptureIntegrationTests: XCTestCase {
         return finished
     }
 
-    private func stopRecording(_ finished: XCTestExpectation) async {
-        rig.stopRecordingVideo(false)
+    private func stopRecording(_ finished: XCTestExpectation, clockOffsetMillis: Int64? = nil) async {
+        rig.stopRecordingVideo(false, clockOffsetMillis: clockOffsetMillis)
         await fulfillment(of: [finished], timeout: 30)
         XCTAssertNil(recordingFailure.value, "recording ended in failure: \(recordingFailure.value ?? "")")
     }

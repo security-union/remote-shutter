@@ -135,7 +135,7 @@ sequenceDiagram
     participant A as Camera A
     participant B as Camera B
 
-    Note over MC,B: every ~30s per lane<br/>ClockSyncPing(t0) → Pong(echo, camClock)<br/>→ offset ±2–5 ms (min-RTT of 5)
+    Note over MC,B: every 2 s per lane<br/>ClockSyncPing(t0) → Pong(echo, camClock)<br/>→ offset, from the fastest of the last 20
 
     UI->>MC: capturePhoto()  [tell → inbox]
     MC->>MC: fireAt = now + 150 ms · captureId
@@ -147,15 +147,129 @@ sequenceDiagram
     Note over A,B: each fires at that instant on its OWN clock<br/>→ sub-frame skew at 30 fps
     A-->>MC: TakePicResp(stamped photo)
     B-->>MC: TakePicResp(stamped photo)
-    MC->>MC: save cam<k>_<name>_RS_<sess>_<shot> to Photos · lane .collected
+    MC->>MC: save under the shot's file name to Photos · lane .collected
     MC-->>UI: lane snapshots (badges)
 ```
 
-Video start and stop ride the same mechanism
-(`ScheduledStartRecording` / `ScheduledStopRecording`), so every clip shares a
-start and stop anchor and the lengths match. Photos come back inline in
-`TakePicResp`; video clips transfer as resources afterward (see
-[Known debts](#known-debts)).
+Video start and stop use the same commands
+(`ScheduledStartRecording` / `ScheduledStopRecording`), but a recording does
+not wait for the instant: it starts and stops the moment the command arrives.
+Photos come back inline in `TakePicResp`; video clips transfer as resources
+afterward (see [Known debts](#known-debts)).
+
+### Clip sync: the director is the base clock
+
+Cameras do not start a recording together, and they do not need to. A phone
+takes anywhere from a fifth of a second to most of a second to write its first
+frame. What lines the clips up is knowing when each frame was taken, on one
+clock, and that clock is the director's.
+
+The example I give people is a race timed by one stopwatch. Nobody asks the
+runners to cross the line together. One person holds the watch and writes down
+when each of them crosses.
+
+1. **The director measures every camera's clock.** `ClockSyncPing` carries the
+   director's clock, the pong carries the camera's. Half the round trip is the
+   most the answer can be wrong by, so `ClockOffsetEstimator` keeps the last
+   20 exchanges and trusts the fastest one.
+2. **Every scheduled command carries that measurement.** It names one instant
+   twice, on the director's clock (`capture_anchor_ms`) and on the camera's
+   (`capture_fire_at_camera_clock_ms`). The difference is the offset
+   (`ClockedCommand.clockOffsetMillis`), fresh with each command, so a camera
+   keeps no clock state.
+3. **The recorder pins frames to the director's clock.** Each frame already
+   has a timestamp on the phone's own clock. `RecordingPipeline` converts the
+   first frame's with the start command's offset, and the last frame's with
+   the stop command's, and writes both into the clip as sync points.
+4. **A player reads the points back.** `ClipSyncTrack.timeline(of:)` returns a
+   `ClipTimeline`, which answers "how far into this clip was the director's
+   clock at T". Ask every clip of a take the same T and they show one instant.
+
+The last frame is pinned as well as the first because phone clocks drift about
+a millisecond a minute against each other. Over a three-hour take that is more
+than ten frames. The timeline is a straight line between the two points, which
+takes the drift out.[^sync-line]
+
+The points live in a timed metadata track beside the video (`ClipSync.swift`),
+one sample per point, keyed `com.remoteshutter.syncPointDirectorMs`. The
+file's header cannot hold them: it is written before the first frame, and the
+last point is only known when the take stops.
+
+[^sync-line]: A straight line assumes the drift is steady for the whole take.
+    A phone that heats up changes its rate a little as it goes, so the middle
+    of a very long take can sit a few milliseconds off the line. More points
+    during the take would fix that; the track already holds any number.
+
+### File names
+
+Every file from a rig shot is named by the director:
+
+`RS_<Name>_<YYYYMMDD>-<HHMMSS>_<Nonce>`, for example
+`RS_Guitar_20261125-214103_b4cf3ac2.mov`.
+
+| Part | What it is |
+|---|---|
+| `RS_` | Marks the file as shot with Remote Shutter. |
+| `Guitar` | The camera's name. |
+| `20261125-214103` | When the shot fired, on the director's clock. |
+| `b4cf3ac2` | A nonce, drawn fresh for every file. |
+
+Sorting a folder by name groups each angle and puts its shots in shooting
+order. The date and time is what the files of one shot share across cameras.
+The nonce is what keeps two cameras with the same name from writing the same
+file name.
+
+`CaptureFileName.make` is the only place a name is built. The director keeps
+nothing about names. It makes one per camera when the shot fires and sends it
+with the command; the camera checks it is a plain file name and writes it. A
+still comes back with its name (`media_file_name`) and a clip comes back as a
+resource of that name, so the director's copy is saved under what the camera
+sent.
+
+The same instant also travels as a number (`capture_fired_at_unix_ms`) and is
+stamped inside each file: the `com.remoteshutter.firedAtUnixMs` QuickTime key
+for a clip, the EXIF `UserComment` JSON for a photo. It is identical on every
+camera in a shot, so the angles can be matched after a file is renamed.
+
+### Timecode: handing a take to an editor
+
+A synced take also carries a standard timecode track (`ClipTimecodeWriter` in
+ClipSync.swift): the time of day, on the director's wall clock, of the clip's
+first frame, counted in frames. Every camera of the take counts from that one
+clock, so "sync by timecode" in Final Cut, Premiere, Resolve or Avid lines
+the angles up without listening to them. It is good to one frame and pins the
+start only. The app's own player keeps going by the sync points, which are
+good to a millisecond and cover drift.
+
+## Takes: watching the angles back
+
+Photos is the only place footage lives. The app keeps no copy and no database.
+
+Everything the app saves, on a camera or on the director, also goes into a
+"Remote Shutter" album (`RemoteShutterAlbum`). An album is a list of pointers,
+so nothing is stored twice. The album is the app's whole index: the Takes
+screen reads it and nothing else.
+
+A take is found by name. Every angle of a take carries the same date and time
+in its file name, so `TakeGrouping` sorts the album's clips into takes with no
+bookkeeping. Two files with the same full name are one clip: a camera and a
+director signed into one iCloud account both keep it, and the player shows it
+once.
+
+Playing a take is the clip sync section above, run backwards. `TakeSchedule`
+puts every angle on one timeline that starts at the first frame any camera
+shot. Each angle has its own `AVPlayer`. On play, `TakePlayerModel` gives them
+all the same tick of the host clock to start on, each at the clip time its
+sync points give for that instant, and at a rate a few millionths off 1 to
+follow that camera's clock. An angle whose camera started late stays blank
+until the take reaches its first frame.
+
+A clip without sync points still plays. It starts with the take and runs at
+its own pace, marked "Not synced".
+
+The player comes with the max-cameras pack and with Pro
+(`StoreManager.hasMaxCamerasFeature`). It opens from the role picker and from
+the director's tray.
 
 ### Broadcast is locked-target; recording is all-or-nothing
 
@@ -211,6 +325,40 @@ A camera the director knows is gone is never waited on: a dead rolling
 lane settles at stop time (the stop is still sent, so its clip ends on
 reconnect), and a lane dying inside any ack window settles on the spot
 instead of running out the timeout.
+
+
+A first visit to Takes opens with one sheet saying what it is (`TakesWelcomeView`);
+the "?" on the list brings it back. On the player a system tip (TipKit, iOS 17
+and later) points at an angle once. With access to selected photos only, the
+list says so and offers the system's picker; albums need full access, so the
+list then reads every video the app can see and saves skip the album.
+
+## Stitching: one video from every angle
+
+The player screen is also where a take becomes one video to share. One system
+menu in the navigation bar picks the layout (grid, or a hero with the other angles in
+a strip) and the shape (wide, tall, square); tapping an angle opens a menu to
+swap cameras, pick whose sound plays, or make it the hero. `StitchFrames`
+(TakeStitch.swift) decides where each angle goes, and both the screen and
+`TakeExporter` ask it, so the video matches what the screen shows. Angles keep
+their own shape: nothing is cropped. The video is trimmed to the angles, so
+it has no empty band along an edge. The shape starts on the one that leaves
+the least of the frame empty.
+
+The exporter lines the clips up from their sync points, at the take's pace,
+and writes the stretch every camera was rolling for. The video is saved to
+Photos and the album as `RS_Take_<stamp>`, a name with no camera in it, so the
+takes list does not read it as an angle.
+
+Share opens a system sheet (`TakeShareController`) and renders nothing until
+asked. It offers 720p, 1080p, 4K (when a clip is sharper than 1080p) and
+Original, where the biggest angle in the frame keeps every pixel it was shot
+with and none is enlarged. While the video is made the sheet shows the
+exporter's own progress and a time left worked out from the render's pace so
+far, the screen stays on, and the render can be cancelled, which leaves
+nothing behind. A video already made with the same arrangement, sound and
+quality is shared as it is. When the video is ready the system share sheet
+opens.
 
 ## Resilient camera — a drop mid-recording
 

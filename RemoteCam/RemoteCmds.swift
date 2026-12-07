@@ -119,22 +119,29 @@ public class RemoteCmd: Message, @unchecked Sendable {
     public class TakePicResp: Message, @unchecked Sendable {
         let pic: Data?
         let error: Error?
+        /// The name (no extension) the camera saved this still under, when the
+        /// director named the shot. It comes back with the still so the
+        /// director saves its copy under the same name without remembering it.
+        let fileName: String?
 
         public init(sender: AnyObject?, pic: Data) {
             self.pic = pic
             self.error = nil
+            self.fileName = nil
             super.init(sender: sender)
         }
 
-        public init(sender: AnyObject?, pic: Data?, error: Error?) {
+        public init(sender: AnyObject?, pic: Data?, error: Error?, fileName: String? = nil) {
             self.pic = pic
             self.error = error
+            self.fileName = fileName
             super.init(sender: sender)
         }
 
         public init(sender: AnyObject?, error: Error) {
             self.pic = nil
             self.error = error
+            self.fileName = nil
             super.init(sender: sender)
         }
     }
@@ -226,15 +233,20 @@ public class RemoteCmd: Message, @unchecked Sendable {
     /// cameras expose together. `anchorMillis` is the same instant in the
     /// director's clock — identical across every camera in the shot, so it is
     /// the alignment key each clip is stamped with. Only sent to peers that
-    /// advertised `supportsMulticam`. `sendMediaToPeer` is the director's
-    /// "Send Media to Remote" setting (the same `send_to_remote` parameter
-    /// `TakePic` carries): whether the camera returns the still.
+    /// advertised `supportsMulticam`. `fileName` is the name the camera saves
+    /// the still under, composed by the director (`CaptureFileName`), and
+    /// `firedAtUnixMillis` is the date and time in that name as a number.
+    /// `sendMediaToPeer` is the director's "Send Media to Remote" setting (the
+    /// same `send_to_remote` parameter `TakePic` carries): whether the camera
+    /// returns the still.
     public class ScheduledCapture: Message, @unchecked Sendable {
         public let fireAtCameraClockMillis: UInt64
         public let anchorMillis: UInt64
         public let captureId: String
         public let sessionId: String
         public let cameraIndex: Int
+        public let fileName: String
+        public let firedAtUnixMillis: UInt64
         public let sendMediaToPeer: Bool
 
         public init(fireAtCameraClockMillis: UInt64,
@@ -242,6 +254,8 @@ public class RemoteCmd: Message, @unchecked Sendable {
                     captureId: String,
                     sessionId: String,
                     cameraIndex: Int,
+                    fileName: String,
+                    firedAtUnixMillis: UInt64,
                     sendMediaToPeer: Bool = true,
                     sender: AnyObject? = nil) {
             self.fireAtCameraClockMillis = fireAtCameraClockMillis
@@ -249,6 +263,8 @@ public class RemoteCmd: Message, @unchecked Sendable {
             self.captureId = captureId
             self.sessionId = sessionId
             self.cameraIndex = cameraIndex
+            self.fileName = fileName
+            self.firedAtUnixMillis = firedAtUnixMillis
             self.sendMediaToPeer = sendMediaToPeer
             super.init(sender: sender)
         }
@@ -278,21 +294,26 @@ public class RemoteCmd: Message, @unchecked Sendable {
         public let captureId: String
         public let sessionId: String
         public let cameraIndex: Int
+        public let fileName: String
+        public let firedAtUnixMillis: UInt64
 
         public init(fireAtCameraClockMillis: UInt64, anchorMillis: UInt64,
                     captureId: String, sessionId: String, cameraIndex: Int,
-                    sender: AnyObject? = nil) {
+                    fileName: String, firedAtUnixMillis: UInt64, sender: AnyObject? = nil) {
             self.fireAtCameraClockMillis = fireAtCameraClockMillis
             self.anchorMillis = anchorMillis
             self.captureId = captureId
             self.sessionId = sessionId
             self.cameraIndex = cameraIndex
+            self.fileName = fileName
+            self.firedAtUnixMillis = firedAtUnixMillis
             super.init(sender: sender)
         }
     }
 
     /// Director → camera: stop recording at the fire instant, so clip lengths
-    /// line up across the rig. Reuses the same params (index/anchor unused).
+    /// line up across the rig. Reuses the same params (index/anchor unused);
+    /// the clip keeps the name its start gave it.
     /// `sendMediaToPeer` is the director's "Send Media to Remote" setting (the
     /// same `send_to_remote` parameter `StopRecordingVideo` carries): whether
     /// the camera pushes the finished clip back.
@@ -929,3 +950,23 @@ public struct PortraitState: Equatable, Sendable {
         self.maxAperture = maxAperture
     }
 }
+
+/// A command that names one instant twice: on the director's clock and on the
+/// receiving camera's. The difference is the director's estimate of how far
+/// apart the two clocks are, fresh with every command, so a camera never has
+/// to remember one.
+protocol ClockedCommand {
+    var fireAtCameraClockMillis: UInt64 { get }
+    var anchorMillis: UInt64 { get }
+}
+
+extension ClockedCommand {
+    /// Camera clock − director clock, in ms, as the director measured it.
+    var clockOffsetMillis: Int64 {
+        Int64(clamping: fireAtCameraClockMillis) - Int64(clamping: anchorMillis)
+    }
+}
+
+extension RemoteCmd.ScheduledCapture: ClockedCommand {}
+extension RemoteCmd.ScheduledStartRecording: ClockedCommand {}
+extension RemoteCmd.ScheduledStopRecording: ClockedCommand {}

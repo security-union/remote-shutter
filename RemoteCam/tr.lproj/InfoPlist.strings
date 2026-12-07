@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Uzaktan deklanşörle fotoğraf çekin";
+"NSMicrophoneUsageDescription" = "Remote Shutter ile çekilen videolara ses ekleyin";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter fotoğraflarınızı ve videolarınızı Fotoğraflar'a kaydeder ve çekimlerinizi oradan oynatır.";
+"NSBluetoothAlwaysUsageDescription" = "Kameranın uzaktan deklanşöre bağlanmasına izin verin";
+"NSBluetoothPeripheralUsageDescription" = "Kameranın uzaktan deklanşöre bağlanmasına izin verin";
+"NSLocalNetworkUsageDescription" = "Kameranın uzaktan deklanşöre bağlanmasına izin verin";

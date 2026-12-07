@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Scatta foto con un telecomando";
+"NSMicrophoneUsageDescription" = "Aggiungi l’audio ai video ripresi con Remote Shutter";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter salva le tue foto e i tuoi video in Foto e riproduce le tue riprese da lì.";
+"NSBluetoothAlwaysUsageDescription" = "Consenti alla fotocamera di connettersi al telecomando";
+"NSBluetoothPeripheralUsageDescription" = "Consenti alla fotocamera di connettersi al telecomando";
+"NSLocalNetworkUsageDescription" = "Consenti alla fotocamera di connettersi al telecomando";

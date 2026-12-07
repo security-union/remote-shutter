@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Take Pictures using a Remote Shutter";
+"NSMicrophoneUsageDescription" = "Add audio to videos taken using Remote Shutter";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter saves your photos and videos to Photos, and plays your takes from there.";
+"NSBluetoothAlwaysUsageDescription" = "Allow camera to connect to the remote shutter";
+"NSBluetoothPeripheralUsageDescription" = "Allow camera to connect to the remote shutter";
+"NSLocalNetworkUsageDescription" = "Allow camera to connect to the remote shutter";

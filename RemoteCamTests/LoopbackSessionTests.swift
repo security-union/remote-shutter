@@ -141,8 +141,8 @@ final class LoopbackFakeCamera: FakeCameraControlling, @unchecked Sendable {
     /// Mirrors `RecordingPipeline.saveMovieToPhotosAppAndRemotePeer`: with
     /// send-media on, the finished file goes out as a resource and the stop
     /// reply follows the transfer; with it off, the reply goes out at once.
-    override func stopRecordingVideo(_ shouldSendVideo: Bool) {
-        super.stopRecordingVideo(shouldSendVideo)
+    override func stopRecordingVideo(_ shouldSendVideo: Bool, clockOffsetMillis: Int64?) {
+        super.stopRecordingVideo(shouldSendVideo, clockOffsetMillis: clockOffsetMillis)
         guard shouldSendVideo else {
             coordinator?.tell(RemoteCmd.StopRecordingVideoResp())
             return
@@ -523,6 +523,11 @@ class LoopbackSessionTests: XCTestCase {
         let fakeCamera = await connectCameraAndDirector()
         let cameraStateAfterBecome = await cameraCoordinator.currentStateName()
         XCTAssertEqual(cameraStateAfterBecome, .camera)
+        let savedNames = Locked<[String]>([])
+        await director.setPhotoSaver { _, name, completion in
+            savedNames.mutate { $0.append(name) }
+            completion(true)
+        }
 
         director.capturePhoto()
         // A synced capture acks at once and fires after the lead; the still
@@ -543,6 +548,16 @@ class LoopbackSessionTests: XCTestCase {
         let resps = cameraTransport.sentMessages.compactMap { $0 as? RemoteCmd.TakePicResp }
         XCTAssertEqual(resps.count, 1)
         XCTAssertEqual(resps.first?.pic, fakeCamera.photoBytes)
+
+        // One name end to end, with nothing remembered in between: the
+        // director sent it with the shot, the camera sent it back with the
+        // still, and the director saved its copy under what came back.
+        let sentName = directorTransport.sentMessages
+            .compactMap { ($0 as? RemoteCmd.ScheduledCapture)?.fileName }.first
+        XCTAssertNotNil(sentName)
+        XCTAssertEqual(resps.first?.fileName, sentName)
+        await waitUntil { !savedNames.value.isEmpty }
+        XCTAssertEqual(savedNames.value.map { $0.split(separator: ".").first.map(String.init) }, [sentName])
 
         // Both sides settled back into their steady states, with no errors surfaced.
         let outcome = await director.captureOutcomeForTesting(cameraPeer)
@@ -1115,6 +1130,14 @@ class LoopbackSessionTests: XCTestCase {
         XCTAssertEqual(landed.count, 1)
         XCTAssertNotEqual(landed.first?.url, fakeCamera.clipURL)
         XCTAssertEqual(landed.first.flatMap { try? Data(contentsOf: $0.url) }, fakeCamera.clipBytes)
+
+        // One name end to end: the director composed it, the camera saved its
+        // clip under it, and the director's copy landed under the same one.
+        let cameraName = fakeCamera.videoSyncMetadata?.videoFilename()
+        XCTAssertEqual(landed.first?.name, cameraName)
+        XCTAssertEqual(cameraName?.hasPrefix("RS_\(CaptureFileName.component(cameraPeer.displayName))_"),
+                       true, "\(cameraName ?? "nil")")
+        XCTAssertEqual(cameraName?.hasSuffix(".mov"), true)
 
         // Camera popped back to .camera after transmitting; the lane is idle.
         let cameraState = await cameraCoordinator.currentStateName()

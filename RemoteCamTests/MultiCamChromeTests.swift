@@ -70,14 +70,14 @@ final class MultiCamChromeTests: XCTestCase {
     /// as the 1:1 monitor's tray behaves in photo mode.
     func testRigTrayPhotoModeListsPhotoTilesOnly() {
         XCTAssertEqual(RigTray.items(mode: .photo, standbyAvailable: true),
-                       [.timer, .aspect, .format, .hdr, .cameraStandby, .settings, .help])
+                       [.timer, .aspect, .format, .hdr, .cameraStandby, .takes, .settings, .help])
     }
 
     /// Video mode lists the single rig-quality tile only — no photo format or
     /// HDR tiles (frame rate rides the quality tile's intersection cycle).
     func testRigTrayVideoModeListsQualityTileOnly() {
         XCTAssertEqual(RigTray.items(mode: .video, standbyAvailable: true),
-                       [.timer, .aspect, .resolution, .cameraStandby, .settings, .help])
+                       [.timer, .aspect, .resolution, .cameraStandby, .takes, .settings, .help])
     }
 
     /// Portrait is a still mode: the same tiles as Photo.

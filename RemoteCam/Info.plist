@@ -46,7 +46,9 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Add audio to videos taken using Remote Shutter</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Store pictures to the photo library</string>
+	<string>Remote Shutter saves your photos and videos to Photos, and plays your takes from there.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
