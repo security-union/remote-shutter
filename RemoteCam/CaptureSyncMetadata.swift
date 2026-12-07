@@ -178,6 +178,10 @@ enum CaptureFileName {
         return (String(fields[1]), String(fields[2]))
     }
 
+    /// The name of the one video a take's angles are stitched into. It has
+    /// no camera in it, so `parts` does not read it as an angle of the take.
+    static func stitched(stamp: String) -> String { "\(prefix)Take_\(stamp)" }
+
     /// The instant a stamp names, read in `timeZone`.
     static func date(ofStamp stamp: String, timeZone: TimeZone = .current) -> Date? {
         stampFormatter(timeZone).date(from: stamp)

@@ -439,3 +439,12 @@
 "Not synced" = "동기화 안 됨";
 "Play" = "재생";
 "Pause" = "일시 정지";
+"Wide" = "가로";
+"Tall" = "세로";
+"Square" = "정사각형";
+"Grid" = "격자";
+"Hero" = "메인";
+"Show here" = "여기에 표시";
+"Use this sound" = "이 소리 사용";
+"Make hero" = "메인으로 설정";
+"The video could not be made." = "비디오를 만들 수 없습니다.";

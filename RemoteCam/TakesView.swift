@@ -8,6 +8,7 @@
 
 import AVFoundation
 import Photos
+import Combine
 import SwiftUI
 import UIKit
 
@@ -135,10 +136,8 @@ private struct TakeRow: View {
 
 struct TakePlayerView: View {
     let take: Take
+    @ObservedObject var model: TakePlayerModel
 
-    @StateObject private var model = TakePlayerModel()
-    /// The angle shown full size, if any.
-    @State private var enlarged: String?
     @State private var resumeAfterScrub = false
 
     var body: some View {
@@ -150,7 +149,7 @@ struct TakePlayerView: View {
                     Text(NSLocalizedString("These clips are no longer in Photos.", comment: ""))
                         .foregroundColor(.white.opacity(0.7))
                 } else {
-                    GeometryReader { geometry in grid(in: geometry.size) }
+                    GeometryReader { geometry in canvas(in: geometry.size) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -162,21 +161,22 @@ struct TakePlayerView: View {
         .onDisappear { model.pause() }
     }
 
-    private func grid(in size: CGSize) -> some View {
-        let shown = model.tiles.indices.filter { enlarged == nil || model.tiles[$0].id == enlarged }
-        // Laid out for the shape the clips have: phones held upright sit side by side.
-        let aspect = shown.map { model.tiles[$0].aspect }.reduce(0, +) / CGFloat(max(shown.count, 1))
-        let columns = TakeGrid.columns(for: shown.count, in: size, tileAspect: aspect)
-        let rows = Int((Double(shown.count) / Double(columns)).rounded(.up))
-        let spacing: CGFloat = 2
-        let tile = CGSize(width: (size.width - spacing * CGFloat(columns - 1)) / CGFloat(columns),
-                          height: (size.height - spacing * CGFloat(rows - 1)) / CGFloat(rows))
-        return LazyVGrid(columns: Array(repeating: GridItem(.fixed(tile.width), spacing: spacing), count: columns),
-                         spacing: spacing) {
-            ForEach(shown, id: \.self) { index in
-                tileView(index).frame(width: tile.width, height: tile.height)
+    /// The stitched video's frame, as large as fits, with every angle where
+    /// the video will have it.
+    private func canvas(in size: CGSize) -> some View {
+        let canvas = AVMakeRect(aspectRatio: model.shape.renderSize, insideRect: CGRect(origin: .zero, size: size)).size
+        let frames = model.frames(in: canvas)
+        return ZStack(alignment: .topLeading) {
+            ForEach(model.tiles.indices, id: \.self) { index in
+                let frame = frames[index] ?? .zero
+                tileView(index)
+                    .frame(width: frame.width, height: frame.height)
+                    .offset(x: frame.minX, y: frame.minY)
             }
         }
+        .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
+        .background(Color(white: 0.06))
+        .position(x: size.width / 2, y: size.height / 2)
     }
 
     private func tileView(_ index: Int) -> some View {
@@ -189,9 +189,9 @@ struct TakePlayerView: View {
                 if model.audibleIndex == index {
                     Image(systemName: "speaker.wave.2.fill")
                 }
-                Text(tile.cameraName)
+                Text(tile.cameraName).lineLimit(1)
                 if !tile.isSynced {
-                    Text(NSLocalizedString("Not synced", comment: ""))
+                    Text(NSLocalizedString("Not synced", comment: "")).lineLimit(1)
                         .foregroundColor(AppTheme.accent)
                 }
             }
@@ -200,14 +200,41 @@ struct TakePlayerView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Capsule().fill(Color.black.opacity(0.55)))
-            .padding(8)
+            .padding(6)
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            // The angle you look at is the one you hear.
-            model.audibleIndex = index
-            enlarged = enlarged == nil && model.tiles.count > 1 ? tile.id : nil
+        .clipped()
+        .overlay(tileMenu(index))
+    }
+
+    /// Tapping an angle opens the system menu for its place in the frame.
+    private func tileMenu(_ index: Int) -> some View {
+        let place = model.order.firstIndex(of: index) ?? 0
+        return Menu {
+            if model.tiles.count > 1 {
+                Section(NSLocalizedString("Show here", comment: "")) {
+                    ForEach(model.tiles.indices, id: \.self) { other in
+                        Button(action: { model.show(other, inPlace: place) }, label: {
+                            if other == index {
+                                Label(model.tiles[other].cameraName, systemImage: "checkmark")
+                            } else {
+                                Text(model.tiles[other].cameraName)
+                            }
+                        })
+                    }
+                }
+            }
+            Button(action: { model.audibleIndex = index }, label: {
+                Label(NSLocalizedString("Use this sound", comment: ""), systemImage: "speaker.wave.2")
+            })
+            if model.tiles.count > 1 {
+                Button(action: { model.makeHero(place: place) }, label: {
+                    Label(NSLocalizedString("Make hero", comment: ""), systemImage: "star")
+                })
+            }
+        } label: {
+            Color.clear.contentShape(Rectangle())
         }
+        .accessibilityLabel(model.tiles[index].cameraName)
     }
 
     private var controls: some View {
@@ -244,18 +271,6 @@ struct TakePlayerView: View {
     }
 }
 
-/// How many columns show `count` angles largest in a given space.
-enum TakeGrid {
-    static func columns(for count: Int, in size: CGSize, tileAspect: CGFloat) -> Int {
-        guard count > 1, size.width > 0, size.height > 0, tileAspect > 0 else { return 1 }
-        func pictureWidth(_ columns: Int) -> CGFloat {
-            let rows = (CGFloat(count) / CGFloat(columns)).rounded(.up)
-            return min(size.width / CGFloat(columns), size.height / rows * tileAspect)
-        }
-        return (1...count).max { pictureWidth($0) < pictureWidth($1) } ?? 1
-    }
-}
-
 private struct PlayerLayerView: UIViewRepresentable {
     let player: AVPlayer
 
@@ -288,11 +303,116 @@ final class TakesViewController: UIViewController {
     }
 
     private func open(_ take: Take) {
-        let player = UIHostingController(rootView: TakePlayerView(take: take))
-        player.navigationItem.largeTitleDisplayMode = .never
-        player.navigationItem.title = take.date.map {
+        navigationController?.pushViewController(TakePlayerViewController(take: take), animated: true)
+    }
+}
+
+/// Hosts one take's player. Everything around the picture is the system's
+/// own: the navigation bar's share button, a toolbar with a menu for the
+/// layout and one for the shape, and the share sheet.
+final class TakePlayerViewController: UIViewController {
+    private let take: Take
+    private let model = TakePlayerModel()
+    private var watching: AnyCancellable?
+    private var stitching: Task<Void, Never>?
+
+    init(take: Take) {
+        self.take = take
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        navigationItem.largeTitleDisplayMode = .never
+        navigationItem.title = take.date.map {
             DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .short)
         }
-        navigationController?.pushViewController(player, animated: true)
+        embedSwiftUIView(TakePlayerView(take: take, model: model))
+        watching = Publishers.CombineLatest3(model.$layout, model.$shape, model.$tiles)
+            .sink { [weak self] layout, shape, tiles in
+                self?.showBars(layout: layout, shape: shape, canShare: !tiles.isEmpty)
+            }
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setToolbarHidden(false, animated: animated)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        navigationController?.setToolbarHidden(true, animated: animated)
+        stitching?.cancel()
+    }
+
+    private func showBars(layout: StitchLayout, shape: StitchShape, canShare: Bool) {
+        let layouts = StitchLayout.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == layout ? .on : .off) { [weak self] _ in
+                self?.model.setLayout(choice)
+            }
+        }
+        let shapes = StitchShape.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == shape ? .on : .off) { [weak self] _ in
+                self?.model.setShape(choice)
+            }
+        }
+        let items = [
+            UIBarButtonItem(title: layout.title, image: nil, primaryAction: nil, menu: UIMenu(children: layouts)),
+            UIBarButtonItem.flexibleSpace(),
+            UIBarButtonItem(title: shape.title, image: nil, primaryAction: nil, menu: UIMenu(children: shapes)),
+        ]
+        items.forEach { $0.isEnabled = canShare && stitching == nil }
+        toolbarItems = items
+
+        if stitching != nil {
+            let spinner = UIActivityIndicatorView(style: .medium)
+            spinner.startAnimating()
+            navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
+        } else {
+            let share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
+            share.isEnabled = canShare
+            navigationItem.rightBarButtonItem = share
+        }
+    }
+
+    private func showBars() {
+        showBars(layout: model.layout, shape: model.shape, canShare: !model.tiles.isEmpty)
+    }
+
+    /// Stitches the take as arranged, keeps the video in Photos and hands it
+    /// to the system share sheet.
+    @objc private func shareTapped() {
+        guard stitching == nil else { return }
+        model.pause()
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent(CaptureFileName.stitched(stamp: take.stamp) + ".mov")
+        stitching = Task { [weak self, model] in
+            var failed = false
+            do {
+                try await model.export(to: url)
+                try await TakeLibrary.save(stitched: url)
+            } catch {
+                failed = !(error is CancellationError)
+            }
+            guard let self, !Task.isCancelled else { return }
+            self.stitching = nil
+            self.showBars()
+            if failed {
+                let alert = UIAlertController(
+                    title: NSLocalizedString("The video could not be made.", comment: ""), message: nil,
+                    preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+                self.present(alert, animated: true)
+            } else {
+                let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+                sheet.popoverPresentationController?.barButtonItem = self.navigationItem.rightBarButtonItem
+                self.present(sheet, animated: true)
+            }
+        }
+        showBars()
     }
 }

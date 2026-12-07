@@ -439,3 +439,12 @@
 "Not synced" = "未同期";
 "Play" = "再生";
 "Pause" = "一時停止";
+"Wide" = "横長";
+"Tall" = "縦長";
+"Square" = "正方形";
+"Grid" = "グリッド";
+"Hero" = "メイン";
+"Show here" = "ここに表示";
+"Use this sound" = "この音声を使う";
+"Make hero" = "メインにする";
+"The video could not be made." = "ビデオを作成できませんでした。";

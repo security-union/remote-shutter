@@ -61,6 +61,8 @@ final class TakePlayerModel: ObservableObject {
     struct Tile: Identifiable {
         let id: String
         let cameraName: String
+        /// The clip, for stitching.
+        let asset: AVAsset
         let player: AVPlayer
         /// False for a clip without sync points.
         let isSynced: Bool
@@ -77,6 +79,14 @@ final class TakePlayerModel: ObservableObject {
     @Published private(set) var position: Double = 0
     /// The angle whose sound plays.
     @Published var audibleIndex = 0 { didSet { applyAudio() } }
+
+    /// How the angles share the frame, on screen and in the stitched video.
+    @Published private(set) var layout = StitchLayout.grid
+    @Published private(set) var shape = StitchShape.wide
+    /// Which angle sits in each place of the frame. The first is the hero.
+    @Published private(set) var order: [Int] = []
+    /// Until the user picks a shape, it follows the angles and the layout.
+    private var shapeIsPicked = false
 
     private(set) var schedule = TakeSchedule(clips: [])
     var duration: Double { schedule.duration }
@@ -108,12 +118,14 @@ final class TakePlayerModel: ObservableObject {
             player.actionAtItemEnd = .pause
             clips.append((timeline, duration))
             let picture = await Self.picture(of: movie)
-            loaded.append(Tile(id: clip.fileName, cameraName: clip.cameraName, player: player,
+            loaded.append(Tile(id: clip.fileName, cameraName: clip.cameraName, asset: movie, player: player,
                                isSynced: timeline != nil, aspect: picture.aspect,
                                firstFrame: picture.firstFrame))
         }
         schedule = TakeSchedule(clips: clips)
         tiles = loaded
+        order = Array(loaded.indices)
+        shape = fittingShape()
         applyAudio()
         // The tiles go up first: a player only draws a frame it is asked for
         // once it is ready and has a layer to draw into.
@@ -124,6 +136,49 @@ final class TakePlayerModel: ObservableObject {
         // Open where the last camera to start has joined, so no tile is blank.
         position = min(schedule.angles.map(\.start).max() ?? 0, duration)
         await cue(at: position, still: true)
+    }
+
+    // MARK: - Arranging the frame
+
+    func setLayout(_ layout: StitchLayout) {
+        self.layout = layout
+        if !shapeIsPicked { shape = fittingShape() }
+    }
+
+    func setShape(_ shape: StitchShape) {
+        shapeIsPicked = true
+        self.shape = shape
+    }
+
+    /// Puts angle `tile` in `place`. The angle that was there takes the
+    /// place `tile` left, so every angle stays on screen once.
+    func show(_ tile: Int, inPlace place: Int) {
+        guard order.indices.contains(place), let current = order.firstIndex(of: tile) else { return }
+        order.swapAt(current, place)
+    }
+
+    /// Makes the angle in `place` the large one.
+    func makeHero(place: Int) {
+        guard order.indices.contains(place) else { return }
+        order.swapAt(0, place)
+        setLayout(.hero)
+    }
+
+    /// Each angle's frame inside a canvas of `size`, by angle.
+    func frames(in size: CGSize) -> [Int: CGRect] {
+        let frames = StitchFrames.frames(aspects: order.map { tiles[$0].aspect }, layout: layout, in: size)
+        return Dictionary(uniqueKeysWithValues: zip(order, frames))
+    }
+
+    /// Stitches the take as it is arranged on screen into one video at `url`.
+    func export(to url: URL) async throws {
+        try await TakeExporter.export(
+            angles: order.map { TakeExporter.Angle(asset: tiles[$0].asset, timing: schedule.angles[$0]) },
+            layout: layout, shape: shape, audible: order.firstIndex(of: audibleIndex) ?? 0, to: url)
+    }
+
+    private func fittingShape() -> StitchShape {
+        StitchFrames.shape(for: order.map { tiles[$0].aspect }, layout: layout)
     }
 
     /// Whether angle `index` has picture at the position on screen.

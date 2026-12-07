@@ -439,3 +439,12 @@
 "Not synced" = "未同步";
 "Play" = "播放";
 "Pause" = "暂停";
+"Wide" = "横向";
+"Tall" = "纵向";
+"Square" = "正方形";
+"Grid" = "网格";
+"Hero" = "主画面";
+"Show here" = "显示在这里";
+"Use this sound" = "使用此声音";
+"Make hero" = "设为主画面";
+"The video could not be made." = "无法生成视频。";

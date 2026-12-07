@@ -333,3 +333,12 @@
 "Not synced" = "Non synchronisé";
 "Play" = "Lire";
 "Pause" = "Pause";
+"Wide" = "Paysage";
+"Tall" = "Portrait";
+"Square" = "Carré";
+"Grid" = "Grille";
+"Hero" = "Principal";
+"Show here" = "Afficher ici";
+"Use this sound" = "Utiliser ce son";
+"Make hero" = "Mettre en principal";
+"The video could not be made." = "Impossible de créer la vidéo.";

@@ -318,3 +318,12 @@
 "Not synced" = "Non sincronizzato";
 "Play" = "Riproduci";
 "Pause" = "Pausa";
+"Wide" = "Orizzontale";
+"Tall" = "Verticale";
+"Square" = "Quadrato";
+"Grid" = "Griglia";
+"Hero" = "Principale";
+"Show here" = "Mostra qui";
+"Use this sound" = "Usa questo audio";
+"Make hero" = "Rendi principale";
+"The video could not be made." = "Impossibile creare il video.";

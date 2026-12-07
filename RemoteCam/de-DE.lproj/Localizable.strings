@@ -439,3 +439,12 @@
 "Not synced" = "Nicht synchronisiert";
 "Play" = "Wiedergabe";
 "Pause" = "Pause";
+"Wide" = "Quer";
+"Tall" = "Hoch";
+"Square" = "Quadrat";
+"Grid" = "Raster";
+"Hero" = "Hauptbild";
+"Show here" = "Hier zeigen";
+"Use this sound" = "Diesen Ton verwenden";
+"Make hero" = "Als Hauptbild";
+"The video could not be made." = "Das Video konnte nicht erstellt werden.";

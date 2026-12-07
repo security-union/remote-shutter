@@ -99,7 +99,7 @@ When adding new remote commands, add a table to `FlatBufferSchemas.fbs`, regener
 Every screen is a SwiftUI view hosted by a thin UIKit shell (no storyboards or xibs; the window is built programmatically in `SceneDelegate`):
 - **WelcomeViewController** — entry point (root of the nav controller), hosts `WelcomeView`
 - **RolePickerController** — role selection, hosts `RolePickerView`
-- **TakesViewController** — the multi-angle player: hosts `TakesView` (takes read from the "Remote Shutter" Photos album) and pushes `TakePlayerView`; Photos is the only storage, see `Docs/multicam.md`
+- **TakesViewController** — the multi-angle player: hosts `TakesView` (takes read from the "Remote Shutter" Photos album) and pushes `TakePlayerViewController`, the player and the stitcher (system toolbar menus for layout and shape, `StitchFrames` + `TakeExporter` in TakeStitch.swift, system share sheet); Photos is the only storage, see `Docs/multicam.md`
 - **DeviceScannerViewController** — peer discovery, hosts `DeviceScannerView`; owns the `SessionCoordinator` + `FrameSender` lifecycle
 - **CameraHostController** — hosts `CameraScreenView` (preview + chrome) and owns a `CameraRig`, which holds the capture stack (`CaptureEngine` + `RecordingPipeline` + `FrameStreamingCoordinator`)
 - **WatchRemoteCameraController** — Watch-remote mode, embeds the camera screen and bridges `WCSession` commands into the coordinator

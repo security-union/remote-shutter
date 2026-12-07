@@ -207,6 +207,7 @@
 		CAFEBABE0132000000000001 /* ClockOffsetEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0132000000000002 /* ClockOffsetEstimator.swift */; };
 		CAFEBABE0190000000000001 /* ClipSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0190000000000002 /* ClipSync.swift */; };
 		CAFEBABE0194000000000001 /* TakesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0194000000000002 /* TakesView.swift */; };
+		CAFEBABE0196000000000001 /* TakeStitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0196000000000002 /* TakeStitch.swift */; };
 		CAFEBABE0193000000000001 /* TakePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0193000000000002 /* TakePlayer.swift */; };
 		CAFEBABE0192000000000001 /* TakeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0192000000000002 /* TakeLibrary.swift */; };
 		CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */; };
@@ -478,6 +479,7 @@
 		CAFEBABE0132000000000002 /* ClockOffsetEstimator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClockOffsetEstimator.swift; sourceTree = "<group>"; };
 		CAFEBABE0190000000000002 /* ClipSync.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClipSync.swift; sourceTree = "<group>"; };
 		CAFEBABE0194000000000002 /* TakesView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakesView.swift; sourceTree = "<group>"; };
+		CAFEBABE0196000000000002 /* TakeStitch.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakeStitch.swift; sourceTree = "<group>"; };
 		CAFEBABE0193000000000002 /* TakePlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakePlayer.swift; sourceTree = "<group>"; };
 		CAFEBABE0192000000000002 /* TakeLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakeLibrary.swift; sourceTree = "<group>"; };
 		CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZoomScaleSeed.swift; sourceTree = "<group>"; };
@@ -752,6 +754,7 @@
 				CAFEBABE0132000000000002 /* ClockOffsetEstimator.swift */,
 				CAFEBABE0190000000000002 /* ClipSync.swift */,
 				CAFEBABE0194000000000002 /* TakesView.swift */,
+				CAFEBABE0196000000000002 /* TakeStitch.swift */,
 				CAFEBABE0193000000000002 /* TakePlayer.swift */,
 				CAFEBABE0192000000000002 /* TakeLibrary.swift */,
 				CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */,
@@ -1270,6 +1273,7 @@
 				CAFEBABE0132000000000001 /* ClockOffsetEstimator.swift in Sources */,
 				CAFEBABE0190000000000001 /* ClipSync.swift in Sources */,
 				CAFEBABE0194000000000001 /* TakesView.swift in Sources */,
+				CAFEBABE0196000000000001 /* TakeStitch.swift in Sources */,
 				CAFEBABE0193000000000001 /* TakePlayer.swift in Sources */,
 				CAFEBABE0192000000000001 /* TakeLibrary.swift in Sources */,
 				CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */,

@@ -326,6 +326,23 @@ lane settles at stop time (the stop is still sent, so its clip ends on
 reconnect), and a lane dying inside any ack window settles on the spot
 instead of running out the timeout.
 
+
+## Stitching: one video from every angle
+
+The player screen is also where a take becomes one video to share. Two system
+menus in the toolbar pick the layout (grid, or a hero with the other angles in
+a strip) and the shape (wide, tall, square); tapping an angle opens a menu to
+swap cameras, pick whose sound plays, or make it the hero. `StitchFrames`
+(TakeStitch.swift) decides where each angle goes, and both the screen and
+`TakeExporter` ask it, so the video matches what the screen shows. Angles keep
+their own shape: nothing is cropped. The shape starts on the one that leaves
+the least of the frame empty.
+
+The exporter lines the clips up from their sync points, at the take's pace,
+and writes the stretch every camera was rolling for. The video is saved to
+Photos and the album as `RS_Take_<stamp>`, a name with no camera in it, so the
+takes list does not read it as an angle. Then the system share sheet opens.
+
 ## Resilient camera — a drop mid-recording
 
 The one behavior a camera changes in a director session: if the director drops

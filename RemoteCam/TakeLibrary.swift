@@ -110,6 +110,17 @@ enum TakeLibrary {
         }
     }
 
+    /// Keeps a stitched video: into Photos and the album, under the file's own name.
+    static func save(stitched url: URL) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            let request = PHAssetCreationRequest.forAsset()
+            let options = PHAssetResourceCreationOptions()
+            options.originalFilename = url.lastPathComponent
+            request.addResource(with: .video, fileURL: url, options: options)
+            RemoteShutterAlbum.add(request)
+        }
+    }
+
     /// A still of the clip for a list row.
     static func thumbnail(assetIdentifier: String, side: CGFloat) async -> UIImage? {
         guard let asset = asset(assetIdentifier) else { return nil }

@@ -439,3 +439,12 @@
 "Not synced" = "Eşzamanlı değil";
 "Play" = "Oynat";
 "Pause" = "Duraklat";
+"Wide" = "Yatay";
+"Tall" = "Dikey";
+"Square" = "Kare";
+"Grid" = "Izgara";
+"Hero" = "Ana";
+"Show here" = "Burada göster";
+"Use this sound" = "Bu sesi kullan";
+"Make hero" = "Ana yap";
+"The video could not be made." = "Video oluşturulamadı.";

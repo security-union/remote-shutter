@@ -6,6 +6,7 @@
 //  Copyright © 2026 Security Union. All rights reserved.
 //
 
+import AVFoundation
 import XCTest
 @testable import RemoteShutter
 
@@ -56,15 +57,121 @@ final class TakesTests: XCTestCase {
 
     // MARK: - Laying angles out
 
-    func testWideClipsStackOnAnUprightPhoneAndUprightClipsSitSideBySide() {
-        let phone = CGSize(width: 390, height: 600)
-        XCTAssertEqual(TakeGrid.columns(for: 2, in: phone, tileAspect: 16.0 / 9.0), 1)
-        XCTAssertEqual(TakeGrid.columns(for: 2, in: phone, tileAspect: 9.0 / 16.0), 2)
+    private let upright: CGFloat = 9.0 / 16.0, sideways: CGFloat = 16.0 / 9.0
+
+    /// Every frame keeps its angle's shape, stays inside the video, and no two overlap.
+    private func assertSound(_ frames: [CGRect], _ aspects: [CGFloat], in size: CGSize,
+                             file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(frames.count, aspects.count, file: file, line: line)
+        let video = CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01)
+        for (index, frame) in frames.enumerated() {
+            XCTAssertEqual(frame.width / frame.height, aspects[index], accuracy: 0.001, file: file, line: line)
+            XCTAssertTrue(video.contains(frame), "\(frame) leaves the video", file: file, line: line)
+            for other in frames[(index + 1)...] {
+                XCTAssertFalse(frame.insetBy(dx: 0.01, dy: 0.01).intersects(other), file: file, line: line)
+            }
+        }
     }
 
-    func testEightWideAnglesOnAPhoneOnItsSide() {
-        XCTAssertEqual(TakeGrid.columns(for: 8, in: CGSize(width: 900, height: 340), tileAspect: 16.0 / 9.0), 4)
-        XCTAssertEqual(TakeGrid.columns(for: 1, in: CGSize(width: 800, height: 340), tileAspect: 16.0 / 9.0), 1)
+    func testTwoUprightAnglesSitSideBySideAndTwoSidewaysOnesStack() {
+        let square = CGSize(width: 1080, height: 1080)
+        let sideBySide = StitchFrames.frames(aspects: [upright, upright], layout: .grid, in: square)
+        assertSound(sideBySide, [upright, upright], in: square)
+        XCTAssertEqual(sideBySide[0].minY, sideBySide[1].minY, accuracy: 0.01)
+
+        let stacked = StitchFrames.frames(aspects: [sideways, sideways], layout: .grid, in: square)
+        assertSound(stacked, [sideways, sideways], in: square)
+        XCTAssertEqual(stacked[0].minX, stacked[1].minX, accuracy: 0.01)
+    }
+
+    func testEightAnglesOfMixedShapesAllFitInEveryShapeAndLayout() {
+        let aspects = [sideways, upright, sideways, sideways, upright, 1, sideways, upright]
+        for shape in StitchShape.allCases {
+            for layout in StitchLayout.allCases {
+                assertSound(StitchFrames.frames(aspects: aspects, layout: layout, in: shape.renderSize),
+                            aspects, in: shape.renderSize)
+            }
+        }
+    }
+
+    func testTheHeroIsTheLargestAndTheStripGoesWhereItLeavesTheHeroBigger() {
+        let tall = StitchShape.tall.renderSize
+        let under = StitchFrames.frames(aspects: [upright, upright, upright], layout: .hero, in: tall)
+        assertSound(under, [upright, upright, upright], in: tall)
+        XCTAssertGreaterThan(under[0].width, under[1].width * 3)
+        XCTAssertGreaterThanOrEqual(under[1].minY, under[0].maxY, "an upright hero in a tall video has its strip under it")
+
+        let wide = StitchShape.wide.renderSize
+        let beside = StitchFrames.frames(aspects: [upright, sideways, sideways], layout: .hero, in: wide)
+        XCTAssertGreaterThanOrEqual(beside[1].minX, beside[0].maxX, "an upright hero in a wide video has its strip beside it")
+    }
+
+    func testTheShapeFollowsTheAngles() {
+        XCTAssertEqual(StitchFrames.shape(for: [sideways], layout: .grid), .wide)
+        XCTAssertEqual(StitchFrames.shape(for: [upright], layout: .grid), .tall)
+        XCTAssertEqual(StitchFrames.shape(for: [upright, upright], layout: .grid), .square)
+        XCTAssertEqual(StitchFrames.shape(for: [upright, upright], layout: .hero), .tall)
+    }
+
+    func testAStitchedVideoIsNotAnAngleOfItsTake() {
+        let name = CaptureFileName.stitched(stamp: "20261206-192333")
+        XCTAssertTrue(TakeGrouping.takes(from: [file(name)]).isEmpty)
+    }
+
+    // MARK: - Stitching
+
+    /// Two real clips, the second camera rolling 0.2 s after the first:
+    /// the stitched video has the chosen shape and lasts as long as both were rolling.
+    func testStitchingWritesOneVideoOfTheStretchEveryAngleWasRolling() async throws {
+        let first = try await Self.movie(width: 128, height: 72, frames: 30)
+        let second = try await Self.movie(width: 72, height: 128, frames: 30)
+        let stitched = FileManager.default.temporaryDirectory.appendingPathComponent("TakesTests-\(UUID().uuidString).mov")
+        addTeardownBlock { [first, second, stitched] in
+            for url in [first, second, stitched] { try? FileManager.default.removeItem(at: url) }
+        }
+        let schedule = TakeSchedule(clips: [
+            (ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: 5_000)]), 1),
+            (ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: 5_200)]), 1),
+        ])
+        try await TakeExporter.export(
+            angles: [TakeExporter.Angle(asset: AVURLAsset(url: first), timing: schedule.angles[0]),
+                     TakeExporter.Angle(asset: AVURLAsset(url: second), timing: schedule.angles[1])],
+            layout: .hero, shape: .tall, audible: 0, to: stitched)
+
+        let asset = AVURLAsset(url: stitched)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        XCTAssertEqual(tracks.count, 1)
+        let size = try await XCTUnwrap(tracks.first).load(.naturalSize)
+        XCTAssertEqual(size, StitchShape.tall.renderSize)
+        let length = try await asset.load(.duration).seconds
+        XCTAssertEqual(length, 0.8, accuracy: 0.05)
+    }
+
+    /// A small real movie of `frames` frames at 30 a second.
+    private static func movie(width: Int, height: Int, frames: Int) async throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TakesTests-\(UUID().uuidString).mov")
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height,
+        ])
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: video, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height,
+        ])
+        writer.add(video)
+        XCTAssertTrue(writer.startWriting(), "\(String(describing: writer.error))")
+        writer.startSession(atSourceTime: .zero)
+        for index in 0..<frames {
+            while !video.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 2_000_000) }
+            var buffer: CVPixelBuffer?
+            CVPixelBufferPoolCreatePixelBuffer(nil, try XCTUnwrap(adaptor.pixelBufferPool), &buffer)
+            XCTAssertTrue(adaptor.append(try XCTUnwrap(buffer), withPresentationTime: CMTime(value: CMTimeValue(index), timescale: 30)))
+        }
+        video.markAsFinished()
+        writer.endSession(atSourceTime: CMTime(value: CMTimeValue(frames), timescale: 30))
+        await writer.finishWriting()
+        XCTAssertEqual(writer.status, .completed, "\(String(describing: writer.error))")
+        return url
     }
 
     func testATakeKnowsItsDate() {
