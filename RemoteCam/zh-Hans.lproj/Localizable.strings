@@ -195,43 +195,21 @@
 "help_title" = "Remote Shutter 使用方法";
 "help_subtitle" = "使用两台设备拍摄完美的照片和视频";
 "help_got_it" = "知道了！";
-"help_done" = "完成";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. 连接设备";
 "help_connect_description" = "相机设备上线并等待。在遥控设备上，搜索相机并点击相机名称进行连接。";
-"help_quick_setup_title" = "快速设置";
-"help_quick_setup_description" = "使用二维码从 App Store 在第二台设备上下载 Remote Shutter";
 "help_same_network_title" = "点对点连接";
 "help_same_network_description" = "设备通过 Wi-Fi 和蓝牙直接相互连接，就像 AirDrop 一样 - 无需互联网";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. 选择角色";
 "help_roles_description" = "首先，选择此设备是作为相机还是遥控器。相机设备拍摄照片和视频，而遥控器控制它。";
-"help_camera_device_title" = "相机设备";
-"help_camera_device_description" = "拍摄照片和视频，显示相机预览";
-"help_remote_device_title" = "遥控设备";
-"help_remote_device_description" = "控制相机，显示实时预览，调整设置";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. 捕捉完美瞬间";
 "help_capture_description" = "使用遥控设备控制相机、调整设置，远程拍摄照片或视频。";
-"help_remote_shutter_title" = "远程快门";
-"help_remote_shutter_description" = "无需触碰相机设备即可拍照";
-"help_video_recording_title" = "视频录制";
-"help_video_recording_description" = "远程开始和停止视频录制";
-"help_camera_controls_title" = "相机控制";
-"help_camera_controls_description" = "调整闪光灯、手电筒、定时器和相机设置";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "提示与技巧";
-"help_tips_description" = "通过这些实用提示充分利用 Remote Shutter";
-"help_group_photos_title" = "合影";
-"help_group_photos_description" = "非常适合团体自拍 - 设置好相机，用遥控器捕捉所有人";
-"help_timer_feature_title" = "定时器功能";
-"help_timer_feature_description" = "使用遥控设备上的定时器，在拍照前做好准备";
-"help_switch_cameras_title" = "切换相机";
-"help_switch_cameras_description" = "直接从遥控设备切换前置和后置相机";
 "help_auto_save_title" = "自动保存";
 "help_auto_save_description" = "照片和视频自动保存到两台设备的照片库";
 

@@ -195,43 +195,21 @@
 "help_title" = "So funktioniert Remote Shutter";
 "help_subtitle" = "Perfekte Fotos und Videos mit zwei Geräten aufnehmen";
 "help_got_it" = "Verstanden!";
-"help_done" = "Fertig";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Geräte verbinden";
 "help_connect_description" = "Das Kameragerät geht online und wartet. Suchen Sie auf dem Fernbedienungsgerät nach Kameras und tippen Sie auf den Kameranamen, um eine Verbindung herzustellen.";
-"help_quick_setup_title" = "Schnelle Einrichtung";
-"help_quick_setup_description" = "Verwenden Sie den QR-Code, um Remote Shutter auf Ihrem zweiten Gerät aus dem App Store herunterzuladen";
 "help_same_network_title" = "Peer-to-Peer-Verbindung";
 "help_same_network_description" = "Geräte verbinden sich direkt miteinander über WLAN und Bluetooth, genau wie AirDrop - kein Internet erforderlich";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Wählen Sie Ihre Rolle";
 "help_roles_description" = "Wählen Sie zunächst, ob dieses Gerät die Kamera oder die Fernbedienung sein soll. Das Kameragerät nimmt Fotos und Videos auf, während die Fernbedienung es steuert.";
-"help_camera_device_title" = "Kameragerät";
-"help_camera_device_description" = "Nimmt Fotos und Videos auf, zeigt Kameravorschau";
-"help_remote_device_title" = "Fernbedienungsgerät";
-"help_remote_device_description" = "Steuert die Kamera, zeigt Live-Vorschau, passt Einstellungen an";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Perfekte Momente einfangen";
 "help_capture_description" = "Verwenden Sie das Fernbedienungsgerät, um die Kamera zu steuern, Einstellungen anzupassen und Fotos oder Videos aus der Ferne aufzunehmen.";
-"help_remote_shutter_title" = "Fernauslöser";
-"help_remote_shutter_description" = "Machen Sie Fotos, ohne das Kameragerät zu berühren";
-"help_video_recording_title" = "Videoaufnahme";
-"help_video_recording_description" = "Starten und stoppen Sie die Videoaufnahme aus der Ferne";
-"help_camera_controls_title" = "Kamerasteuerung";
-"help_camera_controls_description" = "Passen Sie Blitz, Taschenlampe, Timer und Kameraeinstellungen an";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Tipps und Tricks";
-"help_tips_description" = "Holen Sie das Beste aus Remote Shutter mit diesen hilfreichen Tipps heraus";
-"help_group_photos_title" = "Gruppenfotos";
-"help_group_photos_description" = "Perfekt für Gruppen-Selfies - stellen Sie die Kamera auf und verwenden Sie die Fernbedienung, um alle im Bild festzuhalten";
-"help_timer_feature_title" = "Timer-Funktion";
-"help_timer_feature_description" = "Verwenden Sie den Timer auf dem Fernbedienungsgerät, um sich vor der Aufnahme vorzubereiten";
-"help_switch_cameras_title" = "Kameras wechseln";
-"help_switch_cameras_description" = "Wechseln Sie direkt vom Fernbedienungsgerät aus zwischen Front- und Rückkamera";
 "help_auto_save_title" = "Automatisches Speichern";
 "help_auto_save_description" = "Fotos und Videos werden automatisch in den Fotobibliotheken beider Geräte gespeichert";
 

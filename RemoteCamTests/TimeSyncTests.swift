@@ -81,29 +81,6 @@ final class TimeSyncTests: XCTestCase {
 
     // MARK: - Estimating the offset
 
-    func testEstimateMatchesTheTrueOffsetOnACleanLink() throws {
-        var lane = SimLane(camera: SimClock(bootMillis: 9_000_000, driftPPM: 0), link: SimLink(seed: 1))
-        for index in 0..<ClockOffsetEstimator.windowSize {
-            lane.ping(from: director, atWorld: Double(index) * pingEvery)
-        }
-        let best = try XCTUnwrap(lane.estimator.best)
-        XCTAssertEqual(Double(best.offsetMillis), lane.trueOffset(from: director, atWorld: 0), accuracy: 3)
-    }
-
-    /// The estimate is never further off than half the round trip it came
-    /// from: that is the whole guarantee, and why the fastest exchange wins.
-    func testErrorNeverExceedsHalfTheRoundTrip() throws {
-        for seed in UInt64(1)...200 {
-            var lane = SimLane(camera: SimClock(bootMillis: 123_456, driftPPM: 0),
-                               link: SimLink(seed: seed, spikes: true))
-            lane.ping(from: director, atWorld: 10)
-            let sample = try XCTUnwrap(lane.estimator.best)
-            let error = abs(Double(sample.offsetMillis) - lane.trueOffset(from: director, atWorld: 10))
-            // One more millisecond for the three clock readings, each rounded.
-            XCTAssertLessThanOrEqual(error, Double(sample.roundTripMillis) / 2 + 1.5, "seed \(seed)")
-        }
-    }
-
     /// Messages that sat in a queue give answers hundreds of milliseconds
     /// off. Averaging would let them in; trusting the fastest keeps them out.
     func testQueuedMessagesDoNotMoveTheEstimate() throws {

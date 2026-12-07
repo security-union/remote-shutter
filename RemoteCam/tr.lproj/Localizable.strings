@@ -195,43 +195,21 @@
 "help_title" = "Remote Shutter Nasıl Çalışır";
 "help_subtitle" = "İki cihazla kusursuz fotoğraf ve video çekin";
 "help_got_it" = "Anladım!";
-"help_done" = "Bitti";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Cihazları Bağlayın";
 "help_connect_description" = "Kamera cihazı çevrimiçi olup bekler. Kumanda cihazında kameraları arayın ve bağlanmak için kameranın adına dokunun.";
-"help_quick_setup_title" = "Hızlı Kurulum";
-"help_quick_setup_description" = "İkinci cihazınıza Remote Shutter'ı App Store'dan indirmek için QR kodunu kullanın";
 "help_same_network_title" = "Eşler Arası Bağlantı";
 "help_same_network_description" = "Cihazlar tıpkı AirDrop gibi Wi-Fi ve Bluetooth kullanarak birbirine doğrudan bağlanır — internet gerekmez";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Rolünüzü Seçin";
 "help_roles_description" = "Önce bu cihazın Kamera mı yoksa Kumanda mı olacağını seçin. Kamera cihazı fotoğraf ve video çeker, kumanda ise onu kontrol eder.";
-"help_camera_device_title" = "Kamera Cihazı";
-"help_camera_device_description" = "Fotoğraf ve video çeker, kamera önizlemesini gösterir";
-"help_remote_device_title" = "Kumanda Cihazı";
-"help_remote_device_description" = "Kamerayı kontrol eder, canlı önizleme gösterir, ayarları yapar";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Kusursuz Anları Yakalayın";
 "help_capture_description" = "Kamerayı kontrol etmek, ayarları yapmak ve uzaktan fotoğraf veya video çekmek için kumanda cihazını kullanın.";
-"help_remote_shutter_title" = "Uzaktan Deklanşör";
-"help_remote_shutter_description" = "Kamera cihazına dokunmadan fotoğraf çekin";
-"help_video_recording_title" = "Video Kaydı";
-"help_video_recording_description" = "Video kaydını uzaktan başlatın ve durdurun";
-"help_camera_controls_title" = "Kamera Kontrolleri";
-"help_camera_controls_description" = "Flaş, el feneri, zamanlayıcı ve kamera ayarlarını yapın";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "İpuçları ve Püf Noktaları";
-"help_tips_description" = "Bu yararlı ipuçlarıyla Remote Shutter'dan en iyi şekilde yararlanın";
-"help_group_photos_title" = "Grup Fotoğrafları";
-"help_group_photos_description" = "Grup selfie'leri için mükemmel — kamerayı kurun ve herkesi kareye almak için kumandayı kullanın";
-"help_timer_feature_title" = "Zamanlayıcı Özelliği";
-"help_timer_feature_description" = "Fotoğraf çekilmeden önce hazırlanmak için kumanda cihazındaki zamanlayıcıyı kullanın";
-"help_switch_cameras_title" = "Kameraları Değiştir";
-"help_switch_cameras_description" = "Doğrudan kumanda cihazından ön ve arka kamera arasında geçiş yapın";
 "help_auto_save_title" = "Otomatik Kaydetme";
 "help_auto_save_description" = "Fotoğraflar ve videolar her iki cihazın fotoğraf kitaplığına otomatik olarak kaydedilir";
 

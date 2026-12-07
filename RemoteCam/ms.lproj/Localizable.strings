@@ -195,43 +195,21 @@
 "help_title" = "Cara Remote Shutter Berfungsi";
 "help_subtitle" = "Ambil foto dan video yang sempurna menggunakan dua peranti";
 "help_got_it" = "Faham!";
-"help_done" = "Selesai";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Sambungkan Peranti";
 "help_connect_description" = "Peranti Kamera masuk dalam talian dan menunggu. Pada peranti Kawalan Jauh, imbas untuk mencari kamera dan ketik nama kamera untuk menyambung.";
-"help_quick_setup_title" = "Persediaan Pantas";
-"help_quick_setup_description" = "Gunakan kod QR untuk memuat turun Remote Shutter pada peranti kedua anda dari App Store";
 "help_same_network_title" = "Sambungan Peer-to-Peer";
 "help_same_network_description" = "Peranti menyambung terus antara satu sama lain menggunakan Wi-Fi dan Bluetooth, sama seperti AirDrop - tanpa internet";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Pilih Peranan Anda";
 "help_roles_description" = "Mula-mula, pilih sama ada peranti ini akan menjadi Kamera atau Kawalan Jauh. Peranti kamera menangkap foto dan video, manakala kawalan jauh mengawalnya.";
-"help_camera_device_title" = "Peranti Kamera";
-"help_camera_device_description" = "Mengambil foto dan video, menunjukkan pratonton kamera";
-"help_remote_device_title" = "Peranti Kawalan Jauh";
-"help_remote_device_description" = "Mengawal kamera, menunjukkan pratonton langsung, melaraskan tetapan";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Tangkap Detik Sempurna";
 "help_capture_description" = "Gunakan peranti kawalan jauh untuk mengawal kamera, melaraskan tetapan, dan menangkap foto atau video dari jauh.";
-"help_remote_shutter_title" = "Pengatup Jauh";
-"help_remote_shutter_description" = "Ambil foto tanpa menyentuh peranti kamera";
-"help_video_recording_title" = "Rakaman Video";
-"help_video_recording_description" = "Mula dan hentikan rakaman video dari jauh";
-"help_camera_controls_title" = "Kawalan Kamera";
-"help_camera_controls_description" = "Laraskan denyar, lampu suluh, pemasa dan tetapan kamera";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Petua & Tip";
-"help_tips_description" = "Manfaatkan sepenuhnya Remote Shutter dengan petua berguna ini";
-"help_group_photos_title" = "Foto Berkumpulan";
-"help_group_photos_description" = "Sesuai untuk swafoto berkumpulan - sediakan kamera dan gunakan kawalan jauh untuk menangkap semua orang dalam gambar";
-"help_timer_feature_title" = "Ciri Pemasa";
-"help_timer_feature_description" = "Gunakan pemasa pada peranti kawalan jauh untuk bersiap sedia sebelum foto diambil";
-"help_switch_cameras_title" = "Tukar Kamera";
-"help_switch_cameras_description" = "Tukar antara kamera hadapan dan belakang terus dari peranti kawalan jauh";
 "help_auto_save_title" = "Simpan Automatik";
 "help_auto_save_description" = "Foto dan video disimpan secara automatik ke pustaka foto kedua-dua peranti";
 

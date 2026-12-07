@@ -195,43 +195,21 @@
 "help_title" = "Remote Shutterの使い方";
 "help_subtitle" = "2台のデバイスで完璧な写真やビデオを撮影";
 "help_got_it" = "了解！";
-"help_done" = "完了";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. デバイスを接続";
 "help_connect_description" = "カメラデバイスがオンラインになり待機します。リモートデバイスでカメラをスキャンし、カメラの名前をタップして接続します。";
-"help_quick_setup_title" = "クイックセットアップ";
-"help_quick_setup_description" = "QRコードを使用して、App Storeから2台目のデバイスにRemote Shutterをダウンロード";
 "help_same_network_title" = "ピアツーピア接続";
 "help_same_network_description" = "デバイスはAirDropのようにWi-FiとBluetoothを使用して直接接続します - インターネット不要";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. 役割を選択";
 "help_roles_description" = "まず、このデバイスをカメラにするかリモートにするかを選択します。カメラデバイスが写真やビデオを撮影し、リモートがそれを操作します。";
-"help_camera_device_title" = "カメラデバイス";
-"help_camera_device_description" = "写真やビデオを撮影し、カメラプレビューを表示";
-"help_remote_device_title" = "リモートデバイス";
-"help_remote_device_description" = "カメラを操作、ライブプレビューを表示、設定を調整";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. 完璧な瞬間を撮影";
 "help_capture_description" = "リモートデバイスを使用して、カメラを操作し、設定を調整し、離れた場所から写真やビデオを撮影します。";
-"help_remote_shutter_title" = "リモートシャッター";
-"help_remote_shutter_description" = "カメラデバイスに触れずに写真を撮影";
-"help_video_recording_title" = "ビデオ録画";
-"help_video_recording_description" = "リモートでビデオ録画の開始と停止";
-"help_camera_controls_title" = "カメラコントロール";
-"help_camera_controls_description" = "フラッシュ、懐中電灯、タイマー、カメラ設定を調整";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "ヒントとコツ";
-"help_tips_description" = "これらの便利なヒントでRemote Shutterを最大限に活用";
-"help_group_photos_title" = "グループ写真";
-"help_group_photos_description" = "グループセルフィーに最適 - カメラをセットアップし、リモートで全員を撮影";
-"help_timer_feature_title" = "タイマー機能";
-"help_timer_feature_description" = "リモートデバイスのタイマーを使用して、写真撮影前に準備";
-"help_switch_cameras_title" = "カメラ切替";
-"help_switch_cameras_description" = "リモートデバイスから直接フロントカメラとバックカメラを切り替え";
 "help_auto_save_title" = "自動保存";
 "help_auto_save_description" = "写真とビデオは両方のデバイスのフォトライブラリに自動保存";
 

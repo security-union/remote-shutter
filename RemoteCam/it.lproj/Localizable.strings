@@ -71,46 +71,24 @@
 "help_title" = "Come Funziona Remote Shutter";
 "help_subtitle" = "Scatta foto e video perfetti usando due dispositivi";
 "help_got_it" = "Capito!";
-"help_done" = "Fatto";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Connetti i Dispositivi";
 "help_connect_description" = "Il dispositivo Fotocamera va online e aspetta. Sul dispositivo Telecomando, cerca le fotocamere e tocca il nome della fotocamera per connetterti.";
-"help_quick_setup_title" = "Configurazione Rapida";
-"help_quick_setup_description" = "Usa il codice QR per scaricare Remote Shutter sul tuo secondo dispositivo dall'App Store";
 "help_same_network_title" = "Connessione Diretta";
 "help_same_network_description" = "I dispositivi si connettono direttamente tra loro usando Wi-Fi e Bluetooth, come AirDrop - nessuna connessione internet richiesta";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Scegli il Tuo Ruolo";
 "help_roles_description" = "Prima, scegli se questo dispositivo sarà la Fotocamera o il Telecomando. Il dispositivo fotocamera cattura foto e video, mentre il telecomando lo controlla.";
-"help_camera_device_title" = "Dispositivo Fotocamera";
-"help_camera_device_description" = "Scatta foto e video, mostra anteprima fotocamera";
-"help_remote_device_title" = "Dispositivo Telecomando";
-"help_remote_device_description" = "Controlla la fotocamera, mostra anteprima live, regola impostazioni";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Cattura Momenti Perfetti";
 "help_capture_description" = "Usa il dispositivo telecomando per controllare la fotocamera, regolare le impostazioni e catturare foto o video a distanza.";
-"help_remote_shutter_title" = "Scatto Remoto";
-"help_remote_shutter_description" = "Scatta foto senza toccare il dispositivo fotocamera";
-"help_video_recording_title" = "Registrazione Video";
-"help_video_recording_description" = "Avvia e ferma la registrazione video da remoto";
 
 /* Video Transfer Progress */
 "video_transfer_progress_title" = "Trasferimento Video";
-"help_camera_controls_title" = "Controlli Fotocamera";
-"help_camera_controls_description" = "Regola flash, torcia, timer e impostazioni fotocamera";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Suggerimenti e Trucchi";
-"help_tips_description" = "Ottieni il massimo da Remote Shutter con questi suggerimenti utili";
-"help_group_photos_title" = "Foto di Gruppo";
-"help_group_photos_description" = "Perfetto per selfie di gruppo - imposta la fotocamera e usa il telecomando per catturare tutti nella foto";
-"help_timer_feature_title" = "Funzione Timer";
-"help_timer_feature_description" = "Usa il timer sul dispositivo telecomando per prepararti prima che la foto venga scattata";
-"help_switch_cameras_title" = "Cambia Fotocamere";
-"help_switch_cameras_description" = "Alterna tra fotocamere frontale e posteriore direttamente dal dispositivo telecomando";
 "help_auto_save_title" = "Salvataggio Automatico";
 "help_auto_save_description" = "Foto e video vengono salvati automaticamente nelle librerie foto di entrambi i dispositivi";
 

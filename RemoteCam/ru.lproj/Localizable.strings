@@ -195,43 +195,21 @@
 "help_title" = "Как работает Remote Shutter";
 "help_subtitle" = "Делайте идеальные фото и видео с помощью двух устройств";
 "help_got_it" = "Понятно!";
-"help_done" = "Готово";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Подключите устройства";
 "help_connect_description" = "Устройство-камера выходит в сеть и ждёт. На устройстве-пульте найдите камеры и коснитесь имени камеры, чтобы подключиться.";
-"help_quick_setup_title" = "Быстрая настройка";
-"help_quick_setup_description" = "Используйте QR-код, чтобы скачать Remote Shutter на второе устройство из App Store";
 "help_same_network_title" = "Соединение peer-to-peer";
 "help_same_network_description" = "Устройства подключаются напрямую друг к другу по Wi-Fi и Bluetooth, как AirDrop — интернет не нужен";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Выберите роль";
 "help_roles_description" = "Сначала выберите, чем будет это устройство — камерой или пультом. Камера снимает фото и видео, а пульт ею управляет.";
-"help_camera_device_title" = "Устройство-камера";
-"help_camera_device_description" = "Снимает фото и видео, показывает изображение с камеры";
-"help_remote_device_title" = "Устройство-пульт";
-"help_remote_device_description" = "Управляет камерой, показывает живое изображение, меняет настройки";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Ловите идеальные моменты";
 "help_capture_description" = "Используйте пульт, чтобы управлять камерой, менять настройки и снимать фото или видео на расстоянии.";
-"help_remote_shutter_title" = "Дистанционный спуск";
-"help_remote_shutter_description" = "Снимайте фото, не касаясь устройства-камеры";
-"help_video_recording_title" = "Запись видео";
-"help_video_recording_description" = "Начинайте и останавливайте запись видео удалённо";
-"help_camera_controls_title" = "Управление камерой";
-"help_camera_controls_description" = "Настраивайте вспышку, фонарик, таймер и параметры камеры";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Советы и хитрости";
-"help_tips_description" = "Получите максимум от Remote Shutter с помощью этих полезных советов";
-"help_group_photos_title" = "Групповые фото";
-"help_group_photos_description" = "Идеально для групповых селфи: установите камеру и снимите всех с помощью пульта";
-"help_timer_feature_title" = "Таймер";
-"help_timer_feature_description" = "Используйте таймер на пульте, чтобы успеть подготовиться до съёмки";
-"help_switch_cameras_title" = "Переключение камер";
-"help_switch_cameras_description" = "Переключайтесь между фронтальной и основной камерами прямо с пульта";
 "help_auto_save_title" = "Автосохранение";
 "help_auto_save_description" = "Фото и видео автоматически сохраняются в медиатеки обоих устройств";
 

@@ -195,43 +195,21 @@
 "help_title" = "Como Funciona o Remote Shutter";
 "help_subtitle" = "Tire fotos e vídeos perfeitos usando dois dispositivos";
 "help_got_it" = "Entendi!";
-"help_done" = "Pronto";
 
-/* Help Page 1 - Connect Devices */
+/* Help - Connect Devices */
 "help_connect_title" = "2. Conectar Dispositivos";
 "help_connect_description" = "O dispositivo Câmera fica online e aguarda. No dispositivo Remoto, procure câmeras e toque no nome da câmera para conectar.";
-"help_quick_setup_title" = "Configuração Rápida";
-"help_quick_setup_description" = "Use o código QR para baixar o Remote Shutter no seu segundo dispositivo da App Store";
 "help_same_network_title" = "Conexão Peer-to-Peer";
 "help_same_network_description" = "Os dispositivos se conectam diretamente entre si usando Wi-Fi e Bluetooth, assim como o AirDrop - sem necessidade de internet";
 
-/* Help Page 2 - Choose Roles */
+/* Help - Choose Roles */
 "help_roles_title" = "1. Escolha Seu Papel";
 "help_roles_description" = "Primeiro, escolha se este dispositivo será a Câmera ou o Remoto. O dispositivo câmera captura fotos e vídeos, enquanto o remoto o controla.";
-"help_camera_device_title" = "Dispositivo Câmera";
-"help_camera_device_description" = "Tira fotos e vídeos, mostra pré-visualização da câmera";
-"help_remote_device_title" = "Dispositivo Remoto";
-"help_remote_device_description" = "Controla a câmera, mostra pré-visualização ao vivo, ajusta configurações";
 
-/* Help Page 3 - Capture Media */
+/* Help - Capture Media */
 "help_capture_title" = "3. Capture Momentos Perfeitos";
 "help_capture_description" = "Use o dispositivo remoto para controlar a câmera, ajustar configurações e capturar fotos ou vídeos à distância.";
-"help_remote_shutter_title" = "Obturador Remoto";
-"help_remote_shutter_description" = "Tire fotos sem tocar no dispositivo câmera";
-"help_video_recording_title" = "Gravação de Vídeo";
-"help_video_recording_description" = "Inicie e pare a gravação de vídeo remotamente";
-"help_camera_controls_title" = "Controles da Câmera";
-"help_camera_controls_description" = "Ajuste flash, lanterna, temporizador e configurações da câmera";
 
-/* Help Page 4 - Tips & Tricks */
-"help_tips_title" = "Dicas e Truques";
-"help_tips_description" = "Aproveite ao máximo o Remote Shutter com estas dicas úteis";
-"help_group_photos_title" = "Fotos em Grupo";
-"help_group_photos_description" = "Perfeito para selfies em grupo - posicione a câmera e use o remoto para capturar todos na foto";
-"help_timer_feature_title" = "Função Temporizador";
-"help_timer_feature_description" = "Use o temporizador no dispositivo remoto para se preparar antes da foto ser tirada";
-"help_switch_cameras_title" = "Trocar Câmeras";
-"help_switch_cameras_description" = "Alterne entre câmeras frontal e traseira diretamente do dispositivo remoto";
 "help_auto_save_title" = "Salvamento Automático";
 "help_auto_save_description" = "Fotos e vídeos são salvos automaticamente nas bibliotecas de fotos de ambos os dispositivos";
 
