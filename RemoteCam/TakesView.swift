@@ -174,50 +174,24 @@ struct TakesWelcomeView: View {
     let onContinue: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    Text(NSLocalizedString("Takes", comment: ""))
-                        .font(.largeTitle.bold())
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 48)
-                        .padding(.bottom, 12)
-                    point("square.grid.2x2.fill",
-                          NSLocalizedString("Every angle, in sync", comment: ""),
-                          NSLocalizedString("One press records on every camera. Each take shows up here with all its angles.", comment: ""))
-                    point("play.rectangle.fill",
-                          NSLocalizedString("Watch them together", comment: ""),
-                          NSLocalizedString("Tap an angle to swap it, hear it or make it the hero.", comment: ""))
-                    point("square.and.arrow.up.fill",
-                          NSLocalizedString("Share one video", comment: ""),
-                          NSLocalizedString("All the angles in one video.", comment: ""))
-                    point("photo.on.rectangle.angled",
-                          NSLocalizedString("Kept in Photos", comment: ""),
-                          NSLocalizedString("Everything you shoot and every video you share is saved to the Remote Shutter album.", comment: ""))
-                }
-                .padding(.horizontal, 32)
-            }
-            Button(action: onContinue, label: {
-                Text(NSLocalizedString("Continue", comment: "")).frame(maxWidth: .infinity)
-            })
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .padding(.horizontal, 32)
-            .padding(.vertical, 20)
-        }
-    }
-
-    private func point(_ icon: String, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: icon)
-                .font(.title)
-                .foregroundColor(.accentColor)
-                .frame(width: 44)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundColor(.secondary)
-            }
-        }
+        WelcomeSheet(
+            title: NSLocalizedString("Takes", comment: ""),
+            points: [
+                .init(icon: "square.grid.2x2.fill",
+                      title: NSLocalizedString("Every angle, in sync", comment: ""),
+                      detail: NSLocalizedString("One press records on every camera. Each take shows up here with all its angles.", comment: "")),
+                .init(icon: "play.rectangle.fill",
+                      title: NSLocalizedString("Watch them together", comment: ""),
+                      detail: NSLocalizedString("Tap an angle to swap it, hear it or make it the hero.", comment: "")),
+                .init(icon: "square.and.arrow.up.fill",
+                      title: NSLocalizedString("Share one video", comment: ""),
+                      detail: NSLocalizedString("All the angles in one video.", comment: "")),
+                .init(icon: "photo.on.rectangle.angled",
+                      title: NSLocalizedString("Kept in Photos", comment: ""),
+                      detail: NSLocalizedString("Everything you shoot and every video you share is saved to the Remote Shutter album.", comment: "")),
+            ],
+            buttonTitle: NSLocalizedString("Continue", comment: ""),
+            onContinue: onContinue)
     }
 }
 
