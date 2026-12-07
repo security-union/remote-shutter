@@ -870,6 +870,14 @@ final class CaptureIntegrationTests: XCTestCase {
         XCTAssertEqual(Double(lastFrame), Double(stopAsked), accuracy: 1_000, "the last pin is where the take stopped")
         XCTAssertEqual(Double(lastFrame - firstFrame) / 1000, timeline.last.clipSeconds, accuracy: 0.003,
                        "the two pins are as far apart as the clip is long")
+
+        // The same take carries timecode for editors: the first frame's time
+        // of day on the director's wall clock, here the moment the test named.
+        let label = try await TimeSyncTests.firstTimecode(of: asset)
+        let length = try await asset.load(.duration).seconds
+        print("🎞 timecode: first frame is frame \(label) of the day, clip \(length) s")
+        XCTAssertGreaterThan(label, 0)
+        XCTAssertEqual(length, movie.seconds, accuracy: 0.1, "the clip is as long as its picture")
         XCTAssertEqual(timeline.last.clipSeconds, movie.seconds, accuracy: 0.1, "and the clip ends at its last pin")
     }
 

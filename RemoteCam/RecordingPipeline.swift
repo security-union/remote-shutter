@@ -122,6 +122,7 @@ class RecordingPipeline {
     /// Synced take only: where the take's sync points are written, and the
     /// last video frame that went into the file. Data queue only.
     private var syncWriter: ClipSyncWriter?
+    private var timecodeWriter: ClipTimecodeWriter?
     private var lastVideoFrameTime: CMTime = .invalid
 
     private let videoCropContext = CIContext(options: [.useSoftwareRenderer: false])
@@ -337,6 +338,7 @@ class RecordingPipeline {
             }
             if let clockOffsetMillis, self.lastVideoFrameTime.isValid {
                 self.markSyncPoint(at: self.lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis, endsTheTake: true)
+                self.markTimecode(at: self.lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis, endsTheTake: true)
             }
             SessionDebug.pipelinePhase("stop: finalizing")
             self.finalizeWriter(writer) { [weak self] in
@@ -386,6 +388,7 @@ class RecordingPipeline {
         readyToRecordAudio = false
         assetWriter = nil
         syncWriter = nil
+        timecodeWriter = nil
         lastVideoFrameTime = .invalid
         pixelBufferAdaptor = nil
         cachedVideoCropRect = nil
@@ -625,6 +628,12 @@ class RecordingPipeline {
                 if let formatDescription = CMSampleBufferGetFormatDescription(sampleBuffer), !readyToRecordVideo {
                     readyToRecordVideo = self.setupAssetWriterVideoInput(formatDescription, assetWriter: assetWriter)
                     if readyToRecordVideo { SessionDebug.pipelinePhase("start: video leg ready (first video frame)") }
+                    // A synced take also carries timecode, for editors.
+                    if readyToRecordVideo, syncWriter != nil {
+                        timecodeWriter = ClipTimecodeWriter(
+                            writer: assetWriter, video: videoInput,
+                            framesPerSecond: Self.framesPerSecond(of: sampleBuffer))
+                    }
                 }
 
                 if readyToRecordVideo && readyToRecordAudio {
@@ -701,6 +710,11 @@ class RecordingPipeline {
                 lastVideoFrameTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
             }
         }
+        // Timecode labels the picture, so it starts with the first frame written.
+        if mediaType == .video, lastVideoFrameTime.isValid, timecodeWriter?.hasStarted == false,
+           let clockOffsetMillis = pendingSyncMetadata?.clockOffsetMillis {
+            markTimecode(at: lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis)
+        }
 
         // Disk-full and other write failures surface HERE, not as thrown
         // errors: appends silently no-op once the writer is `.failed`, so
@@ -720,6 +734,28 @@ class RecordingPipeline {
         if !syncWriter.mark(at: time, directorMillis: directorMillis, endsTheTake: endsTheTake) {
             logWarning("recording: sync point at \(time.seconds)s was not written")
         }
+    }
+
+    /// Writes the timecode of the frame at `time`: its time of day on the
+    /// director's wall clock.
+    private func markTimecode(at time: CMTime, clockOffsetMillis: Int64, endsTheTake: Bool = false) {
+        guard let timecodeWriter, let metadata = pendingSyncMetadata else { return }
+        let directorMillis = SyncClock.directorMillis(
+            atCamera: SyncClock.millis(of: time, on: frameClock), offsetMillis: clockOffsetMillis)
+        let frame = ClipTimecode.frameNumber(
+            fileName: metadata.fileName, firedAtUnixMillis: metadata.firedAtUnixMillis,
+            anchorMillis: metadata.anchorMillis, directorMillis: directorMillis,
+            framesPerSecond: timecodeWriter.framesPerSecond)
+        if frame.map({ timecodeWriter.mark(at: time, frameNumber: $0, endsTheTake: endsTheTake) }) != true {
+            logWarning("recording: timecode at \(time.seconds)s was not written")
+        }
+    }
+
+    /// The rate the camera is shooting at, from one of its frames. 30 when
+    /// the frame does not say how long it lasts.
+    private static func framesPerSecond(of sampleBuffer: CMSampleBuffer) -> Int {
+        let seconds = CMSampleBufferGetDuration(sampleBuffer).seconds
+        return seconds.isFinite && seconds > 0 ? max(Int((1 / seconds).rounded()), 1) : 30
     }
 
     /// The clock the capture session stamps its frames on.

@@ -348,6 +348,101 @@ final class TimeSyncTests: XCTestCase {
         XCTAssertEqual(length, Double(lastFrame + 1) / 30, accuracy: 0.05)
     }
 
+    // MARK: - Timecode, for editors
+
+    /// 19:23:33 and 100 ms on the director's wall clock when the shot fired.
+    private func timecode(atDirector directorMillis: UInt64, framesPerSecond: Int = 30) -> Int32? {
+        ClipTimecode.frameNumber(fileName: "RS_Drums_20261206-192333_d4d40562", firedAtUnixMillis: 1_796_613_813_100,
+                                 anchorMillis: 767_233_000, directorMillis: directorMillis,
+                                 framesPerSecond: framesPerSecond)
+    }
+
+    func testTimecodeIsTheDirectorsTimeOfDayInFrames() {
+        // 19:23:33.100 is 69_813.1 s after midnight: frame 2_094_393 at 30 a second.
+        XCTAssertEqual(timecode(atDirector: 767_233_000), 2_094_393)
+        XCTAssertEqual(timecode(atDirector: 767_233_000, framesPerSecond: 60), 4_188_786)
+    }
+
+    /// Two cameras, first frames 148 ms apart: four frames apart on the label.
+    func testTwoAnglesOfATakeAreLabelledOnOneClock() throws {
+        let first = try XCTUnwrap(timecode(atDirector: 767_233_268))
+        let second = try XCTUnwrap(timecode(atDirector: 767_233_416))
+        XCTAssertEqual(second - first, 4)
+    }
+
+    func testTimecodeWrapsAtMidnightAndNeedsANameWithATimeInIt() {
+        // 4 h 36 min 27 s after 19:23:33.100 is 00:00:00.100 the next day.
+        XCTAssertEqual(timecode(atDirector: 767_233_000 + 16_587_000), 3)
+        XCTAssertNil(ClipTimecode.frameNumber(fileName: "IMG_0042", firedAtUnixMillis: 0, anchorMillis: 0,
+                                              directorMillis: 0, framesPerSecond: 30))
+    }
+
+    /// Through a real QuickTime file, the way the recorder writes it: the
+    /// label of the first frame comes back, the track belongs to the video,
+    /// and the clip is no longer than its picture.
+    func testTimecodeSurvivesARealMovieFile() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("TimeSyncTests-\(UUID().uuidString).mov")
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 128, AVVideoHeightKey: 128,
+        ])
+        let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: video, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: 128, kCVPixelBufferHeightKey as String: 128,
+        ])
+        writer.add(video)
+        writer.movieFragmentInterval = CMTime(seconds: 5, preferredTimescale: 600)
+        let timecode = try XCTUnwrap(ClipTimecodeWriter(writer: writer, video: video, framesPerSecond: 30))
+
+        func time(ofFrame index: Int) -> CMTime {
+            CMTime(value: CMTimeValue(9_000_000_000_000 + index * 33_333_333), timescale: 1_000_000_000)
+        }
+        let lastFrame = 30 * 17
+        XCTAssertTrue(writer.startWriting(), "\(String(describing: writer.error))")
+        writer.startSession(atSourceTime: time(ofFrame: 0))
+        for index in 0...lastFrame {
+            while !video.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 2_000_000) }
+            var buffer: CVPixelBuffer?
+            CVPixelBufferPoolCreatePixelBuffer(nil, try XCTUnwrap(frames.pixelBufferPool), &buffer)
+            XCTAssertTrue(frames.append(try XCTUnwrap(buffer), withPresentationTime: time(ofFrame: index)))
+            if index == 0 { XCTAssertTrue(timecode.mark(at: time(ofFrame: 0), frameNumber: 2_094_393)) }
+        }
+        XCTAssertTrue(timecode.mark(at: time(ofFrame: lastFrame), frameNumber: 2_094_393 + Int32(lastFrame),
+                                    endsTheTake: true))
+        video.markAsFinished()
+        await writer.finishWriting()
+        XCTAssertEqual(writer.status, .completed, "\(String(describing: writer.error))")
+
+        let asset = AVURLAsset(url: url)
+        let label = try await Self.firstTimecode(of: asset)
+        XCTAssertEqual(label, 2_094_393)
+        let length = try await asset.load(.duration).seconds
+        XCTAssertEqual(length, Double(lastFrame + 1) / 30, accuracy: 0.05)
+    }
+
+    /// The label of a movie's first frame, read the way an editor does: from
+    /// the timecode track tied to its video. Fails if there is none.
+    static func firstTimecode(of asset: AVAsset) async throws -> Int32 {
+        let videoTracks = try await asset.loadTracks(withMediaType: .video)
+        let picture = try XCTUnwrap(videoTracks.first)
+        let labelled = try await picture.loadAssociatedTracks(ofType: .timecode)
+        let track = try XCTUnwrap(labelled.first, "no timecode track tied to the video")
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
+        reader.add(output)
+        XCTAssertTrue(reader.startReading())
+        // The reader opens with an empty buffer; the label is in the first one that holds data.
+        var sample = output.copyNextSampleBuffer()
+        while let buffer = sample, CMSampleBufferGetDataBuffer(buffer) == nil { sample = output.copyNextSampleBuffer() }
+        var label: Int32 = 0
+        CMBlockBufferCopyDataBytes(try XCTUnwrap(sample.flatMap(CMSampleBufferGetDataBuffer)), atOffset: 0,
+                                   dataLength: MemoryLayout<Int32>.size, destination: &label)
+        return Int32(bigEndian: label)
+    }
+
     func testAMovieWithoutSyncPointsHasNoTimeline() async throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("TimeSyncTests-\(UUID().uuidString).mov")

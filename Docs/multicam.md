@@ -231,7 +231,17 @@ stamped inside each file: the `com.remoteshutter.firedAtUnixMs` QuickTime key
 for a clip, the EXIF `UserComment` JSON for a photo. It is identical on every
 camera in a shot, so the angles can be matched after a file is renamed.
 
-### Takes: watching the angles back
+### Timecode: handing a take to an editor
+
+A synced take also carries a standard timecode track (`ClipTimecodeWriter` in
+ClipSync.swift): the time of day, on the director's wall clock, of the clip's
+first frame, counted in frames. Every camera of the take counts from that one
+clock, so "sync by timecode" in Final Cut, Premiere, Resolve or Avid lines
+the angles up without listening to them. It is good to one frame and pins the
+start only. The app's own player keeps going by the sync points, which are
+good to a millisecond and cover drift.
+
+## Takes: watching the angles back
 
 Photos is the only place footage lives. The app keeps no copy and no database.
 

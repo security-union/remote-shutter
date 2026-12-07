@@ -1125,8 +1125,9 @@ public actor MulticamController {
 
         if lanes.allSatisfy({ $0.latestOffset != nil }) {
             let fireAt = SyncClock.nowMillis() + captureLeadMillis
-            // One wall-clock instant names the shot on every camera.
-            let firedAt = Date()
+            // One wall-clock instant names the shot on every camera: the
+            // one it fires at, `fireAt` on the wall clock.
+            let firedAt = Date().addingTimeInterval(Double(captureLeadMillis) / 1000)
             for (index, link) in lanes.enumerated() {
                 let offset = link.latestOffset?.offsetMillis ?? 0
                 let shot = LaneShot(

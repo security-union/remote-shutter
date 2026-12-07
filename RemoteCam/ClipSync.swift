@@ -91,23 +91,28 @@ enum ClipSyncTrack {
     }
 }
 
-/// Writes one take's sync points into its movie. Made when the writer is
-/// armed, because a writer takes no new tracks once it has started.
-final class ClipSyncWriter {
-    private let input: AVAssetWriterInput
-    private let adaptor: AVAssetWriterInputMetadataAdaptor
-
-    /// The track's time unit: a tenth of a millisecond. The track takes its
+/// Timing shared by the tracks that hold a sample at the start of a take and
+/// one at its end, with nothing in between.
+private enum SparseTrack {
+    /// The track's time unit: a tenth of a millisecond. A track takes its
     /// unit from its first sample, and a movie file counts the gap between
     /// two samples in 32 bits. Camera frames are stamped in nanoseconds, where
     /// that is 4.3 s: a take longer than that could not be closed.
-    private static let timescale: CMTimeScale = 10_000
+    static let timescale: CMTimeScale = 10_000
+
     /// How long the take's last sample lasts: 10 ms, a fraction of a frame.
     /// A sample lasts until the next one, and the last has no next. Left
     /// open it borrows the length of the one before it, a whole take, and
     /// the clip reports twice its length. Much shorter than this and it
     /// falls below what the movie's own clock can count, and is lost.
-    private static let lastSampleDuration = CMTime(value: 100, timescale: timescale)
+    static let lastSampleDuration = CMTime(value: 100, timescale: timescale)
+}
+
+/// Writes one take's sync points into its movie. Made when the writer is
+/// armed, because a writer takes no new tracks once it has started.
+final class ClipSyncWriter {
+    private let input: AVAssetWriterInput
+    private let adaptor: AVAssetWriterInputMetadataAdaptor
 
     /// Adds the sync track to `writer`. Nil if the writer will not take it.
     init?(writer: AVAssetWriter) {
@@ -140,8 +145,94 @@ final class ClipSyncWriter {
         item.identifier = ClipSyncTrack.identifier
         item.dataType = kCMMetadataBaseDataType_SInt64 as String
         item.value = NSNumber(value: Int64(clamping: directorMillis))
-        let start = CMTimeConvertScale(time, timescale: Self.timescale, method: .default)
+        let start = CMTimeConvertScale(time, timescale: SparseTrack.timescale, method: .default)
         return adaptor.append(AVTimedMetadataGroup(
-            items: [item], timeRange: CMTimeRange(start: start, duration: endsTheTake ? Self.lastSampleDuration : .invalid)))
+            items: [item], timeRange: CMTimeRange(start: start, duration: endsTheTake ? SparseTrack.lastSampleDuration : .invalid)))
+    }
+}
+
+/// Timecode: the label editors line clips up by. Hours, minutes, seconds and
+/// frames, counted from midnight on the director's wall clock. Every camera
+/// of a take counts from that one clock, so the same instant carries the same
+/// label on every angle and "sync by timecode" in Final Cut, Premiere,
+/// Resolve or Avid lines them up. It is good to a frame; the sync points
+/// above are what the app itself goes by.
+enum ClipTimecode {
+    /// The label, as frames since midnight, of the frame shot at
+    /// `directorMillis` on the director's clock. The take's file name holds
+    /// the director's time of day when the shot fired, `firedAtUnixMillis`
+    /// its milliseconds, and `anchorMillis` is that same instant on the
+    /// director's clock. Nil for a name that holds no time.
+    static func frameNumber(fileName: String, firedAtUnixMillis: UInt64, anchorMillis: UInt64,
+                            directorMillis: UInt64, framesPerSecond: Int) -> Int32? {
+        guard let stamp = CaptureFileName.parts(of: fileName)?.stamp,
+              let clock = Int(stamp.suffix(6)), framesPerSecond > 0 else { return nil }
+        let firedAt = ((clock / 10_000) * 3_600 + (clock / 100 % 100) * 60 + clock % 100) * 1_000
+            + Int(firedAtUnixMillis % 1_000)
+        let day = 86_400_000
+        let sinceMidnight = ((firedAt + Int(Int64(directorMillis) - Int64(anchorMillis))) % day + day) % day
+        return Int32(sinceMidnight * framesPerSecond / 1_000)
+    }
+}
+
+/// Writes a take's timecode track: the label of its first frame, and of its
+/// last so the track ends with the picture.
+final class ClipTimecodeWriter {
+    private let input: AVAssetWriterInput
+    private let format: CMTimeCodeFormatDescription
+    /// The rate the labels count frames at.
+    let framesPerSecond: Int
+    /// True once the first frame has its label.
+    private(set) var hasStarted = false
+
+    /// Adds the timecode track to `writer` and ties it to `video`, before the
+    /// writer starts. Nil if the writer will not take it.
+    init?(writer: AVAssetWriter, video: AVAssetWriterInput, framesPerSecond: Int) {
+        var format: CMTimeCodeFormatDescription?
+        CMTimeCodeFormatDescriptionCreate(
+            allocator: kCFAllocatorDefault, timeCodeFormatType: kCMTimeCodeFormatType_TimeCode32,
+            frameDuration: CMTime(value: 1, timescale: CMTimeScale(framesPerSecond)),
+            frameQuanta: UInt32(framesPerSecond), flags: kCMTimeCodeFlag_24HourMax,
+            extensions: nil, formatDescriptionOut: &format)
+        guard let format else { return nil }
+        self.format = format
+        self.framesPerSecond = framesPerSecond
+        input = AVAssetWriterInput(mediaType: .timecode, outputSettings: nil, sourceFormatHint: format)
+        input.expectsMediaDataInRealTime = true
+        let association = AVAssetTrack.AssociationType.timecode.rawValue
+        guard writer.canAdd(input), video.canAddTrackAssociation(withTrackOf: input, type: association) else { return nil }
+        writer.add(input)
+        video.addTrackAssociation(withTrackOf: input, type: association)
+    }
+
+    /// Labels the frame shown at `time` (on the writer's timeline) as
+    /// `frameNumber`. Returns false if the label could not be written.
+    @discardableResult
+    func mark(at time: CMTime, frameNumber: Int32, endsTheTake: Bool = false) -> Bool {
+        guard input.isReadyForMoreMediaData else { return false }
+        // A timecode sample is the frame number, four bytes, big end first.
+        var bytes = frameNumber.bigEndian
+        let length = MemoryLayout<Int32>.size
+        var block: CMBlockBuffer?
+        CMBlockBufferCreateWithMemoryBlock(
+            allocator: kCFAllocatorDefault, memoryBlock: nil, blockLength: length,
+            blockAllocator: kCFAllocatorDefault, customBlockSource: nil, offsetToData: 0,
+            dataLength: length, flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+        guard let block,
+              CMBlockBufferReplaceDataBytes(with: &bytes, blockBuffer: block,
+                                            offsetIntoDestination: 0, dataLength: length) == noErr else { return false }
+        var timing = CMSampleTimingInfo(
+            duration: endsTheTake ? SparseTrack.lastSampleDuration : .invalid,
+            presentationTimeStamp: CMTimeConvertScale(time, timescale: SparseTrack.timescale, method: .default),
+            decodeTimeStamp: .invalid)
+        var size = length
+        var sample: CMSampleBuffer?
+        CMSampleBufferCreate(
+            allocator: kCFAllocatorDefault, dataBuffer: block, dataReady: true, makeDataReadyCallback: nil,
+            refcon: nil, formatDescription: format, sampleCount: 1, sampleTimingEntryCount: 1,
+            sampleTimingArray: &timing, sampleSizeEntryCount: 1, sampleSizeArray: &size, sampleBufferOut: &sample)
+        guard let sample, input.append(sample) else { return false }
+        hasStarted = true
+        return true
     }
 }
