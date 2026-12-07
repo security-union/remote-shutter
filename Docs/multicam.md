@@ -231,6 +231,36 @@ stamped inside each file: the `com.remoteshutter.firedAtUnixMs` QuickTime key
 for a clip, the EXIF `UserComment` JSON for a photo. It is identical on every
 camera in a shot, so the angles can be matched after a file is renamed.
 
+### Takes: watching the angles back
+
+Photos is the only place footage lives. The app keeps no copy and no database.
+
+Everything the app saves, on a camera or on the director, also goes into a
+"Remote Shutter" album (`RemoteShutterAlbum`). An album is a list of pointers,
+so nothing is stored twice. The album is the app's whole index: the Takes
+screen reads it and nothing else.
+
+A take is found by name. Every angle of a take carries the same date and time
+in its file name, so `TakeGrouping` sorts the album's clips into takes with no
+bookkeeping. Two files with the same full name are one clip: a camera and a
+director signed into one iCloud account both keep it, and the player shows it
+once.
+
+Playing a take is the clip sync section above, run backwards. `TakeSchedule`
+puts every angle on one timeline that starts at the first frame any camera
+shot. Each angle has its own `AVPlayer`. On play, `TakePlayerModel` gives them
+all the same tick of the host clock to start on, each at the clip time its
+sync points give for that instant, and at a rate a few millionths off 1 to
+follow that camera's clock. An angle whose camera started late stays blank
+until the take reaches its first frame.
+
+A clip without sync points still plays. It starts with the take and runs at
+its own pace, marked "Not synced".
+
+The player comes with the max-cameras pack and with Pro
+(`StoreManager.hasMaxCamerasFeature`). It opens from the role picker and from
+the director's tray.
+
 ### Broadcast is locked-target; recording is all-or-nothing
 
 Two rules keep a rig shot deterministic:

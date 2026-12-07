@@ -64,6 +64,10 @@ final class TakePlayerModel: ObservableObject {
         let player: AVPlayer
         /// False for a clip without sync points.
         let isSynced: Bool
+        /// The picture's width over its height, as it is shown.
+        let aspect: CGFloat
+        /// Clip time at which the first video frame shows.
+        let firstFrame: CMTime
     }
 
     @Published private(set) var tiles: [Tile] = []
@@ -103,14 +107,23 @@ final class TakePlayerModel: ObservableObject {
             player.automaticallyWaitsToMinimizeStalling = false
             player.actionAtItemEnd = .pause
             clips.append((timeline, duration))
+            let picture = await Self.picture(of: movie)
             loaded.append(Tile(id: clip.fileName, cameraName: clip.cameraName, player: player,
-                               isSynced: timeline != nil))
+                               isSynced: timeline != nil, aspect: picture.aspect,
+                               firstFrame: picture.firstFrame))
         }
         schedule = TakeSchedule(clips: clips)
         tiles = loaded
         applyAudio()
-        await cue(at: 0)
+        // The tiles go up first: a player only draws a frame it is asked for
+        // once it is ready and has a layer to draw into.
         isLoading = false
+        while loaded.contains(where: { $0.player.currentItem?.status == .unknown }) {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        // Open where the last camera to start has joined, so no tile is blank.
+        position = min(schedule.angles.map(\.start).max() ?? 0, duration)
+        await cue(at: position, still: true)
     }
 
     /// Whether angle `index` has picture at the position on screen.
@@ -157,7 +170,7 @@ final class TakePlayerModel: ObservableObject {
         stop()
         position = min(max(takeSeconds, 0), duration)
         let target = position
-        Task { await cue(at: target) }
+        Task { await cue(at: target, still: true) }
     }
 
     private func stop() {
@@ -181,14 +194,19 @@ final class TakePlayerModel: ObservableObject {
         return anchor.takeSeconds + max(elapsed, 0)
     }
 
-    /// Parks every player on the frame it shows at `takeSeconds`.
-    private func cue(at takeSeconds: Double) async {
+    /// Parks every player on the frame it shows at `takeSeconds`. `still` is
+    /// for a paused picture: a clip's first video frame sits a few hundredths
+    /// of a second in, behind its first sound, and a player parked before it
+    /// draws nothing. A still waits on that frame instead.
+    private func cue(at takeSeconds: Double, still: Bool = false) async {
         await withTaskGroup(of: Void.self) { group in
             for (index, tile) in tiles.enumerated() {
                 let clipSeconds = schedule.clipSeconds(ofAngle: index, atTakeSeconds: takeSeconds) ?? 0
+                let exact = Self.time(clipSeconds)
+                let target = still ? CMTimeMaximum(exact, tile.firstFrame) : exact
                 let player = tile.player
                 group.addTask {
-                    _ = await player.seek(to: Self.time(clipSeconds), toleranceBefore: .zero, toleranceAfter: .zero)
+                    _ = await player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
                 }
             }
         }
@@ -196,6 +214,19 @@ final class TakePlayerModel: ObservableObject {
 
     private func applyAudio() {
         for (index, tile) in tiles.enumerated() { tile.player.isMuted = index != audibleIndex }
+    }
+
+    /// The shape of the clip's picture and when its first frame shows.
+    /// 16:9 from the start when the clip will not say.
+    private nonisolated static func picture(of movie: AVAsset) async -> (aspect: CGFloat, firstFrame: CMTime) {
+        guard let track = try? await movie.loadTracks(withMediaType: .video).first,
+              let (size, transform, segments) = try? await track.load(.naturalSize, .preferredTransform, .segments)
+        else { return (16.0 / 9.0, .zero) }
+        let shown = CGRect(origin: .zero, size: size).applying(transform)
+        // A track whose first frame comes after its first sound opens with an
+        // empty stretch; the picture starts where that ends.
+        let start = segments.first { !$0.isEmpty }?.timeMapping.target.start ?? .zero
+        return (shown.height > 0 ? abs(shown.width / shown.height) : 16.0 / 9.0, start.isNumeric ? start : .zero)
     }
 
     private nonisolated static func time(_ seconds: Double) -> CMTime {

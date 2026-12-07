@@ -170,10 +170,11 @@ enum CaptureFileName {
     }
 
     /// The camera name and the date-and-time stamp of a name `make` built.
-    /// The stamp is what every angle of a take shares.
+    /// The stamp is what every angle of a take shares. Nil for any other
+    /// name, including the ones older versions of the app wrote.
     static func parts(of name: String) -> (cameraName: String, stamp: String)? {
         let fields = name.split(separator: "_", omittingEmptySubsequences: false)
-        guard isValid(name), fields.count == 4 else { return nil }
+        guard isValid(name), fields.count == 4, date(ofStamp: String(fields[2])) != nil else { return nil }
         return (String(fields[1]), String(fields[2]))
     }
 

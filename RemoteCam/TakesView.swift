@@ -164,7 +164,9 @@ struct TakePlayerView: View {
 
     private func grid(in size: CGSize) -> some View {
         let shown = model.tiles.indices.filter { enlarged == nil || model.tiles[$0].id == enlarged }
-        let columns = TakeGrid.columns(for: shown.count, in: size)
+        // Laid out for the shape the clips have: phones held upright sit side by side.
+        let aspect = shown.map { model.tiles[$0].aspect }.reduce(0, +) / CGFloat(max(shown.count, 1))
+        let columns = TakeGrid.columns(for: shown.count, in: size, tileAspect: aspect)
         let rows = Int((Double(shown.count) / Double(columns)).rounded(.up))
         let spacing: CGFloat = 2
         let tile = CGSize(width: (size.width - spacing * CGFloat(columns - 1)) / CGFloat(columns),
@@ -180,7 +182,7 @@ struct TakePlayerView: View {
     private func tileView(_ index: Int) -> some View {
         let tile = model.tiles[index]
         return ZStack(alignment: .bottomLeading) {
-            Color(white: 0.08)
+            Color.black
             PlayerLayerView(player: tile.player)
                 .opacity(model.hasPicture(index) ? 1 : 0)
             HStack(spacing: 6) {
@@ -244,8 +246,8 @@ struct TakePlayerView: View {
 
 /// How many columns show `count` angles largest in a given space.
 enum TakeGrid {
-    static func columns(for count: Int, in size: CGSize, tileAspect: CGFloat = 16.0 / 9.0) -> Int {
-        guard count > 1, size.width > 0, size.height > 0 else { return 1 }
+    static func columns(for count: Int, in size: CGSize, tileAspect: CGFloat) -> Int {
+        guard count > 1, size.width > 0, size.height > 0, tileAspect > 0 else { return 1 }
         func pictureWidth(_ columns: Int) -> CGFloat {
             let rows = (CGFloat(count) / CGFloat(columns)).rounded(.up)
             return min(size.width / CGFloat(columns), size.height / rows * tileAspect)

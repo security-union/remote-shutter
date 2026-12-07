@@ -46,8 +46,25 @@ final class TakesTests: XCTestCase {
     }
 
     func testFilesTheAppDidNotNameAreLeftOut() {
-        let takes = TakeGrouping.takes(from: [file("IMG_0042"), file("RS_only-two_parts"), file("holiday")])
+        let takes = TakeGrouping.takes(from: [
+            file("IMG_0042"), file("RS_only-two_parts"), file("holiday"),
+            // An older version's name: four fields, no date in the third.
+            file("RS_26d149b8_9f89874b_1"),
+        ])
         XCTAssertTrue(takes.isEmpty)
+    }
+
+    // MARK: - Laying angles out
+
+    func testWideClipsStackOnAnUprightPhoneAndUprightClipsSitSideBySide() {
+        let phone = CGSize(width: 390, height: 600)
+        XCTAssertEqual(TakeGrid.columns(for: 2, in: phone, tileAspect: 16.0 / 9.0), 1)
+        XCTAssertEqual(TakeGrid.columns(for: 2, in: phone, tileAspect: 9.0 / 16.0), 2)
+    }
+
+    func testEightWideAnglesOnAPhoneOnItsSide() {
+        XCTAssertEqual(TakeGrid.columns(for: 8, in: CGSize(width: 900, height: 340), tileAspect: 16.0 / 9.0), 4)
+        XCTAssertEqual(TakeGrid.columns(for: 1, in: CGSize(width: 800, height: 340), tileAspect: 16.0 / 9.0), 1)
     }
 
     func testATakeKnowsItsDate() {
