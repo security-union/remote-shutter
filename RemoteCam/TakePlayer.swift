@@ -68,6 +68,8 @@ final class TakePlayerModel: ObservableObject {
         let isSynced: Bool
         /// The picture's width over its height, as it is shown.
         let aspect: CGFloat
+        /// The picture's longer side, in pixels.
+        let longSide: CGFloat
         /// Clip time at which the first video frame shows.
         let firstFrame: CMTime
     }
@@ -119,7 +121,7 @@ final class TakePlayerModel: ObservableObject {
             clips.append((timeline, duration))
             let picture = await Self.picture(of: movie)
             loaded.append(Tile(id: clip.fileName, cameraName: clip.cameraName, asset: movie, player: player,
-                               isSynced: timeline != nil, aspect: picture.aspect,
+                               isSynced: timeline != nil, aspect: picture.aspect, longSide: picture.longSide,
                                firstFrame: picture.firstFrame))
         }
         schedule = TakeSchedule(clips: clips)
@@ -170,11 +172,42 @@ final class TakePlayerModel: ObservableObject {
         return (video.size, Dictionary(uniqueKeysWithValues: zip(order, video.frames)))
     }
 
+    /// Everything that decides what a stitched video of this take looks and
+    /// sounds like. Two equal ones give the same video.
+    struct Stitch: Hashable {
+        let order: [Int]
+        let layout: StitchLayout
+        let shape: StitchShape
+        let audible: Int
+        let quality: StitchQuality
+    }
+
+    func stitch(quality: StitchQuality) -> Stitch {
+        Stitch(order: order, layout: layout, shape: shape, audible: audibleIndex, quality: quality)
+    }
+
+    /// The stitched video's size in pixels at `quality`.
+    func videoSize(quality: StitchQuality) -> CGSize {
+        StitchFrames.video(aspects: order.map { tiles[$0].aspect }, layout: layout, shape: shape,
+                           quality: quality, longSides: order.map { tiles[$0].longSide }).size
+    }
+
+    /// How long the stitched video is: the stretch every angle was rolling for.
+    var stitchedSeconds: Double {
+        let stretch = TakeExporter.stretch(of: schedule.angles)
+        return max(stretch.until - stretch.from, 0)
+    }
+
+    /// Whether any angle is sharper than 1080p, so a 4K video has something to show.
+    var hasDetailBeyond1080p: Bool { tiles.contains { $0.longSide > 1920 } }
+
     /// Stitches the take as it is arranged on screen into one video at `url`.
-    func export(to url: URL) async throws {
+    func export(to url: URL, quality: StitchQuality,
+                progress: @escaping @Sendable (Double) -> Void) async throws {
         try await TakeExporter.export(
             angles: order.map { TakeExporter.Angle(asset: tiles[$0].asset, timing: schedule.angles[$0]) },
-            layout: layout, shape: shape, audible: order.firstIndex(of: audibleIndex) ?? 0, to: url)
+            layout: layout, shape: shape, quality: quality,
+            audible: order.firstIndex(of: audibleIndex) ?? 0, to: url, progress: progress)
     }
 
     private func fittingShape() -> StitchShape {
@@ -273,15 +306,16 @@ final class TakePlayerModel: ObservableObject {
 
     /// The shape of the clip's picture and when its first frame shows.
     /// 16:9 from the start when the clip will not say.
-    private nonisolated static func picture(of movie: AVAsset) async -> (aspect: CGFloat, firstFrame: CMTime) {
+    private nonisolated static func picture(of movie: AVAsset) async -> (aspect: CGFloat, longSide: CGFloat, firstFrame: CMTime) {
         guard let track = try? await movie.loadTracks(withMediaType: .video).first,
               let (size, transform, segments) = try? await track.load(.naturalSize, .preferredTransform, .segments)
-        else { return (16.0 / 9.0, .zero) }
+        else { return (16.0 / 9.0, 1920, .zero) }
         let shown = CGRect(origin: .zero, size: size).applying(transform)
         // A track whose first frame comes after its first sound opens with an
         // empty stretch; the picture starts where that ends.
         let start = segments.first { !$0.isEmpty }?.timeMapping.target.start ?? .zero
-        return (shown.height > 0 ? abs(shown.width / shown.height) : 16.0 / 9.0, start.isNumeric ? start : .zero)
+        return (shown.height > 0 ? abs(shown.width / shown.height) : 16.0 / 9.0,
+                max(abs(shown.width), abs(shown.height)), start.isNumeric ? start : .zero)
     }
 
     private nonisolated static func time(_ seconds: Double) -> CMTime {

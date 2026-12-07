@@ -450,3 +450,10 @@
 "The video could not be made." = "无法生成视频。";
 "Layout" = "布局";
 "Shape" = "画幅";
+"Share video" = "分享视频";
+"Make video" = "生成视频";
+"Making video…" = "正在生成视频…";
+"Keep Remote Shutter open." = "请保持 Remote Shutter 打开。";
+"About %@" = "约 %@";
+"Share" = "分享";
+"Original" = "原始";

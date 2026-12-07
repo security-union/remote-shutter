@@ -130,6 +130,41 @@ final class TakesTests: XCTestCase {
         XCTAssertEqual(pair.size, CGSize(width: 1080, height: 954))
     }
 
+    func testQualitySizesTheSameVideo() {
+        let standard = StitchFrames.video(aspects: [upright, upright], layout: .grid, shape: .square)
+        let small = StitchFrames.video(aspects: [upright, upright], layout: .grid, shape: .square, quality: .small)
+        let high = StitchFrames.video(aspects: [upright, upright], layout: .grid, shape: .square, quality: .high)
+        XCTAssertEqual(small.size, CGSize(width: 720, height: 636))
+        XCTAssertEqual(high.size, CGSize(width: 2160, height: 1906))
+        XCTAssertEqual(small.frames[1].minX / small.size.width, standard.frames[1].minX / standard.size.width, accuracy: 0.001)
+        XCTAssertGreaterThan(StitchFrames.estimatedBytes(size: high.size, seconds: 10),
+                             3 * StitchFrames.estimatedBytes(size: standard.size, seconds: 10))
+    }
+
+    /// Original: the biggest angle in the frame keeps every pixel, none is enlarged.
+    func testOriginalKeepsTheBiggestAngleAtItsOwnSize() {
+        let pair = StitchFrames.video(aspects: [upright, upright], layout: .grid, shape: .square,
+                                      quality: .original, longSides: [1920, 1920])
+        XCTAssertEqual(pair.frames[0].height, 1920, accuracy: 1)
+        XCTAssertEqual(pair.size.height, 1920)
+
+        let hero = StitchFrames.video(aspects: [upright, upright], layout: .hero, shape: .tall,
+                                      quality: .original, longSides: [3840, 1920])
+        XCTAssertEqual(hero.frames[0].height, 3840, accuracy: 1, "the hero is the biggest: it sets the size")
+        XCTAssertLessThan(hero.frames[1].height, 1920, "and the small angle is not enlarged")
+
+        let eight = StitchFrames.video(aspects: Array(repeating: sideways, count: 8), layout: .grid, shape: .wide,
+                                       quality: .original, longSides: Array(repeating: 3840, count: 8))
+        XCTAssertLessThanOrEqual(max(eight.size.width, eight.size.height), 7680, "held to what an encoder takes")
+    }
+
+    func testTimeLeftComesFromThePaceOfTheRenderSoFar() throws {
+        XCTAssertNil(StitchFrames.secondsLeft(elapsed: 1, progress: 0.5), "too early to know the pace")
+        XCTAssertNil(StitchFrames.secondsLeft(elapsed: 10, progress: 0.01))
+        XCTAssertEqual(try XCTUnwrap(StitchFrames.secondsLeft(elapsed: 10, progress: 0.25)), 30, accuracy: 0.001)
+        XCTAssertNil(StitchFrames.secondsLeft(elapsed: 10, progress: 1))
+    }
+
     func testAStitchedVideoIsNotAnAngleOfItsTake() {
         let name = CaptureFileName.stitched(stamp: "20261206-192333")
         XCTAssertTrue(TakeGrouping.takes(from: [file(name)]).isEmpty)
@@ -150,16 +185,20 @@ final class TakesTests: XCTestCase {
             (ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: 5_000)]), 1),
             (ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: 5_200)]), 1),
         ])
+        let heard = Locked<Double>(-1)
         try await TakeExporter.export(
             angles: [TakeExporter.Angle(asset: AVURLAsset(url: first), timing: schedule.angles[0]),
                      TakeExporter.Angle(asset: AVURLAsset(url: second), timing: schedule.angles[1])],
-            layout: .hero, shape: .tall, audible: 0, to: stitched)
+            layout: .hero, shape: .tall, quality: .small, audible: 0, to: stitched,
+            progress: { heard.value = $0 })
+        XCTAssertEqual(heard.value, 1, accuracy: 0.001, "the last thing the render reports is that it is done")
 
         let asset = AVURLAsset(url: stitched)
         let tracks = try await asset.loadTracks(withMediaType: .video)
         XCTAssertEqual(tracks.count, 1)
         let size = try await XCTUnwrap(tracks.first).load(.naturalSize)
-        XCTAssertEqual(size, StitchFrames.video(aspects: [128.0 / 72.0, 72.0 / 128.0], layout: .hero, shape: .tall).size)
+        XCTAssertEqual(size, StitchFrames.video(aspects: [128.0 / 72.0, 72.0 / 128.0], layout: .hero, shape: .tall,
+                                              quality: .small).size)
         let length = try await asset.load(.duration).seconds
         XCTAssertEqual(length, 0.8, accuracy: 0.05)
     }

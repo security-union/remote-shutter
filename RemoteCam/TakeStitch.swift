@@ -32,6 +32,34 @@ enum StitchShape: CaseIterable {
     }
 }
 
+/// How sharp the stitched video is.
+enum StitchQuality: CaseIterable {
+    case small, standard, high
+    /// As large as it takes for the biggest angle in the frame to keep every
+    /// pixel it was shot with. No angle is enlarged.
+    case original
+
+    /// The length, in pixels, of the short side of the frame the angles are
+    /// arranged in. Nil for `original`, which goes by the clips.
+    var shortSide: CGFloat? {
+        switch self {
+        case .small: return 720
+        case .standard: return 1080
+        case .high: return 2160
+        case .original: return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .small: return "720p"
+        case .standard: return "1080p"
+        case .high: return "4K"
+        case .original: return NSLocalizedString("Original", comment: "a video at the size it was shot")
+        }
+    }
+}
+
 /// How the angles share the frame.
 enum StitchLayout: CaseIterable {
     /// Every angle as large as the others allow.
@@ -51,6 +79,8 @@ enum StitchLayout: CaseIterable {
 /// video both ask here, which is what makes the export match the screen.
 /// Every angle keeps its own shape: nothing is cropped or stretched.
 enum StitchFrames {
+    /// The longest side a video encoder takes: 8K.
+    private static let largestSide: CGFloat = 7680
     /// The share of the frame's short side left between two angles.
     private static let gapShare: CGFloat = 0.0075
     /// The share of the frame the strip of small angles takes in `hero`.
@@ -72,13 +102,40 @@ enum StitchFrames {
     /// The stitched video: its size in pixels and each angle's frame in it.
     /// The angles are arranged for `shape`, then the video is trimmed to
     /// them, so it has no empty band along any edge.
-    static func video(aspects: [CGFloat], layout: StitchLayout, shape: StitchShape) -> (size: CGSize, frames: [CGRect]) {
+    /// `longSides` are the angles' longer sides in pixels, which `original` goes by.
+    static func video(aspects: [CGFloat], layout: StitchLayout, shape: StitchShape,
+                      quality: StitchQuality = .standard,
+                      longSides: [CGFloat] = []) -> (size: CGSize, frames: [CGRect]) {
         let frames = frames(aspects: aspects, layout: layout, in: shape.renderSize)
         guard let first = frames.first else { return (shape.renderSize, []) }
         let all = frames.reduce(first) { $0.union($1) }
-        // Encoders want even sizes.
-        let size = CGSize(width: (all.width / 2).rounded(.up) * 2, height: (all.height / 2).rounded(.up) * 2)
-        return (size, frames.map { $0.offsetBy(dx: -all.minX, dy: -all.minY) })
+        var scale = (quality.shortSide ?? 1080) / min(shape.renderSize.width, shape.renderSize.height)
+        if quality == .original, longSides.count == frames.count {
+            // The scale at which an angle is shown pixel for pixel; the
+            // smallest of them enlarges none. Held to what an encoder takes.
+            let native = zip(frames, longSides).map { frame, longSide in longSide / max(frame.width, frame.height) }
+            scale = min(native.min() ?? scale, largestSide / max(all.width, all.height))
+        }
+        let sized = CGAffineTransform(translationX: -all.minX, y: -all.minY)
+            .concatenating(CGAffineTransform(scaleX: scale, y: scale))
+        // Encoders want even sizes: up to the next one, so no row of picture is cut.
+        func even(_ length: CGFloat) -> CGFloat { ((length - 0.01) / 2).rounded(.up) * 2 }
+        let size = CGSize(width: even(all.width * scale), height: even(all.height * scale))
+        return (size, frames.map { $0.applying(sized) })
+    }
+
+    /// Roughly how many bytes a stitched video of `size` and `seconds` takes.
+    /// From what the exporter wrote for two 1080p takes on an iPhone, which
+    /// came to 3.3 and 6.4 bits for each pixel of the frame, each second.
+    static func estimatedBytes(size: CGSize, seconds: Double) -> Int64 {
+        Int64(size.width * size.height * CGFloat(seconds) * 4.8 / 8)
+    }
+
+    /// Seconds a render has left, from how far it got in the time it has
+    /// run. Nil until it has run long enough for its pace to mean something.
+    static func secondsLeft(elapsed: Double, progress: Double) -> Double? {
+        guard elapsed >= 2, progress >= 0.05, progress < 1 else { return nil }
+        return elapsed * (1 - progress) / progress
     }
 
     /// The shape that leaves the least of the frame empty for these angles.
@@ -213,10 +270,11 @@ enum TakeExporter {
     /// Writes the video to `url`. `angles` are in frame order (the hero
     /// first); `audible` is the place in that order of the angle to hear.
     /// The video covers the stretch of the take every angle was rolling for.
+    /// `progress` hears how far the render is, from 0 to 1, as it goes.
     static func export(angles: [Angle], layout: StitchLayout, shape: StitchShape,
-                       audible: Int, to url: URL) async throws {
-        let from = angles.map(\.timing.start).max() ?? 0
-        let until = angles.map(\.timing.end).min() ?? 0
+                       quality: StitchQuality = .standard, audible: Int, to url: URL,
+                       progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws {
+        let (from, until) = stretch(of: angles.map(\.timing))
         guard until > from else { throw Failure.noCommonStretch }
         let length = time(until - from)
 
@@ -248,8 +306,9 @@ enum TakeExporter {
             _ = try add(sound, of: angles[audible])
         }
 
-        let (size, frames) = StitchFrames.video(aspects: pictures.map { $0.shown.width / $0.shown.height },
-                                                layout: layout, shape: shape)
+        let (size, frames) = StitchFrames.video(
+            aspects: pictures.map { $0.shown.width / $0.shown.height }, layout: layout, shape: shape,
+            quality: quality, longSides: pictures.map { max($0.shown.width, $0.shown.height) })
         let instruction = AVMutableVideoCompositionInstruction()
         instruction.timeRange = CMTimeRange(start: .zero, duration: length)
         instruction.layerInstructions = zip(pictures, frames).map { picture, frame in
@@ -278,16 +337,29 @@ enum TakeExporter {
         session.videoComposition = video
         session.outputURL = url
         session.outputFileType = .mov
+        let watcher = Task {
+            while !Task.isCancelled {
+                progress(Double(session.progress))
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
         await withTaskCancellationHandler {
             await withCheckedContinuation { done in session.exportAsynchronously { done.resume() } }
         } onCancel: {
             session.cancelExport()
         }
+        watcher.cancel()
         try Task.checkCancellation()
         guard session.status == .completed else {
             logWarning("takes: the stitched video was not written: \(String(describing: session.error))")
             throw Failure.exportFailed
         }
+        progress(1)
+    }
+
+    /// The stretch of the take, in take seconds, every angle was rolling for.
+    static func stretch(of angles: [TakeSchedule.Angle]) -> (from: Double, until: Double) {
+        (angles.map(\.start).max() ?? 0, angles.map(\.end).min() ?? 0)
     }
 
     private static func time(_ seconds: Double) -> CMTime {

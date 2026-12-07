@@ -450,3 +450,10 @@
 "The video could not be made." = "비디오를 만들 수 없습니다.";
 "Layout" = "레이아웃";
 "Shape" = "모양";
+"Share video" = "비디오 공유";
+"Make video" = "비디오 만들기";
+"Making video…" = "비디오 만드는 중…";
+"Keep Remote Shutter open." = "Remote Shutter를 열어 두세요.";
+"About %@" = "약 %@";
+"Share" = "공유";
+"Original" = "원본";

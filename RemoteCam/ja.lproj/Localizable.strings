@@ -450,3 +450,10 @@
 "The video could not be made." = "ビデオを作成できませんでした。";
 "Layout" = "レイアウト";
 "Shape" = "形";
+"Share video" = "ビデオを共有";
+"Make video" = "ビデオを作成";
+"Making video…" = "ビデオを作成中…";
+"Keep Remote Shutter open." = "Remote Shutterを開いたままにしてください。";
+"About %@" = "約%@";
+"Share" = "共有";
+"Original" = "オリジナル";

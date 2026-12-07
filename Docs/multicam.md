@@ -342,7 +342,17 @@ the least of the frame empty.
 The exporter lines the clips up from their sync points, at the take's pace,
 and writes the stretch every camera was rolling for. The video is saved to
 Photos and the album as `RS_Take_<stamp>`, a name with no camera in it, so the
-takes list does not read it as an angle. Then the system share sheet opens.
+takes list does not read it as an angle.
+
+Share opens a system sheet (`TakeShareController`) and renders nothing until
+asked. It offers 720p, 1080p, 4K (when a clip is sharper than 1080p) and
+Original, where the biggest angle in the frame keeps every pixel it was shot
+with and none is enlarged. While the video is made the sheet shows the
+exporter's own progress and a time left worked out from the render's pace so
+far, the screen stays on, and the render can be cancelled, which leaves
+nothing behind. A video already made with the same arrangement, sound and
+quality is shared as it is. When the video is ready the system share sheet
+opens.
 
 ## Resilient camera — a drop mid-recording
 

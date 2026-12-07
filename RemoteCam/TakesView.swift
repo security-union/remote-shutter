@@ -310,12 +310,14 @@ final class TakesViewController: UIViewController {
 
 /// Hosts one take's player. Everything around the picture is the system's
 /// own: the navigation bar's share button, the menu next to it for the
-/// layout and the shape, and the share sheet.
+/// layout and the shape, the sheet that makes the video and the share sheet.
 final class TakePlayerViewController: UIViewController {
     private let take: Take
     private let model = TakePlayerModel()
     private var watching: AnyCancellable?
-    private var stitching: Task<Void, Never>?
+    /// The videos made on this screen, by what went into them, so sharing
+    /// the same thing twice renders it once.
+    private var made: [TakePlayerModel.Stitch: URL] = [:]
 
     init(take: Take) {
         self.take = take
@@ -339,13 +341,8 @@ final class TakePlayerViewController: UIViewController {
             }
     }
 
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        stitching?.cancel()
-    }
-
     /// The navigation bar's two buttons: one menu holding the layout and the
-    /// shape, and share, which is a spinner while the video is being made.
+    /// shape, and share.
     private func showBars(layout: StitchLayout, shape: StitchShape, canShare: Bool) {
         let layouts = StitchLayout.allCases.map { choice in
             UIAction(title: choice.title, state: choice == layout ? .on : .off) { [weak self] _ in
@@ -364,55 +361,215 @@ final class TakePlayerViewController: UIViewController {
                 UIMenu(title: NSLocalizedString("Layout", comment: ""), options: .displayInline, children: layouts),
                 UIMenu(title: NSLocalizedString("Shape", comment: ""), options: .displayInline, children: shapes),
             ]))
-        arrange.isEnabled = canShare && stitching == nil
-
-        let share: UIBarButtonItem
-        if stitching != nil {
-            let spinner = UIActivityIndicatorView(style: .medium)
-            spinner.startAnimating()
-            share = UIBarButtonItem(customView: spinner)
-        } else {
-            share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
-            share.isEnabled = canShare
-        }
+        arrange.isEnabled = canShare
+        let share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
+        share.isEnabled = canShare
         // The first is the outermost: share sits at the edge.
         navigationItem.rightBarButtonItems = [share, arrange]
     }
 
-    private func showBars() {
-        showBars(layout: model.layout, shape: model.shape, canShare: !model.tiles.isEmpty)
+    /// Opens the sheet that makes the video. When it has one, the system
+    /// share sheet takes over.
+    @objc private func shareTapped() {
+        model.pause()
+        let sheet = TakeShareController(
+            model: model, stamp: take.stamp,
+            made: { [weak self] in self?.made[$0] },
+            onReady: { [weak self] stitch, url in
+                guard let self else { return }
+                self.made[stitch] = url
+                self.dismiss(animated: true) {
+                    let share = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+                    share.popoverPresentationController?.barButtonItem = self.navigationItem.rightBarButtonItems?.first
+                    self.present(share, animated: true)
+                }
+            })
+        let navigation = UINavigationController(rootViewController: sheet)
+        navigation.sheetPresentationController?.detents = [.medium()]
+        present(navigation, animated: true)
+    }
+}
+
+/// The sheet between "share" and the share sheet: pick how sharp the video
+/// is, start the render, watch it get there, or cancel it. All of it is the
+/// system's own controls.
+final class TakeShareController: UIViewController {
+    private let model: TakePlayerModel
+    private let stamp: String
+    private let made: (TakePlayerModel.Stitch) -> URL?
+    private let onReady: (TakePlayerModel.Stitch, URL) -> Void
+
+    private let qualities = StitchQuality.allCases
+    private lazy var quality = UISegmentedControl(items: qualities.map(\.title))
+    private let details = UILabel()
+    private lazy var start = UIButton(configuration: .filled(), primaryAction: UIAction { [weak self] _ in self?.make() })
+    private let bar = UIProgressView(progressViewStyle: .default)
+    private let percent = UILabel()
+    private let timeLeft = UILabel()
+    private let keepOpen = UILabel()
+
+    private var rendering: Task<Void, Never>?
+    private var began = Date()
+    private var background = UIBackgroundTaskIdentifier.invalid
+
+    init(model: TakePlayerModel, stamp: String,
+         made: @escaping (TakePlayerModel.Stitch) -> URL?,
+         onReady: @escaping (TakePlayerModel.Stitch, URL) -> Void) {
+        self.model = model
+        self.stamp = stamp
+        self.made = made
+        self.onReady = onReady
+        super.init(nibName: nil, bundle: nil)
     }
 
-    /// Stitches the take as arranged, keeps the video in Photos and hands it
-    /// to the system share sheet.
-    @objc private func shareTapped() {
-        guard stitching == nil else { return }
-        model.pause()
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(CaptureFileName.stitched(stamp: take.stamp) + ".mov")
-        stitching = Task { [weak self, model] in
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        navigationItem.title = NSLocalizedString("Share video", comment: "")
+        navigationItem.leftBarButtonItem = UIBarButtonItem(
+            systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.cancel() })
+
+        quality.selectedSegmentIndex = qualities.firstIndex(of: .standard) ?? 0
+        // 4K has nothing to add to clips that are 1080p or less.
+        if let high = qualities.firstIndex(of: .high) {
+            quality.setEnabled(model.hasDetailBeyond1080p, forSegmentAt: high)
+        }
+        quality.addAction(UIAction { [weak self] _ in self?.showChoice() }, for: .valueChanged)
+        for label in [details, percent, timeLeft, keepOpen] {
+            label.numberOfLines = 0
+            label.textAlignment = .center
+            label.font = .preferredFont(forTextStyle: .subheadline)
+            label.textColor = .secondaryLabel
+            label.adjustsFontForContentSizeCategory = true
+        }
+        percent.font = .monospacedDigitSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .title2).pointSize, weight: .semibold)
+        percent.textColor = .label
+        keepOpen.text = NSLocalizedString("Keep Remote Shutter open.", comment: "")
+        start.configuration?.buttonSize = .large
+
+        let stack = UIStackView(arrangedSubviews: [quality, details, start, percent, bar, timeLeft, keepOpen])
+        stack.axis = .vertical
+        stack.spacing = 16
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        let margins = view.layoutMarginsGuide
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
+            stack.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
+        ])
+        showMaking(false)
+        showChoice()
+    }
+
+    private var chosen: StitchQuality { qualities[max(quality.selectedSegmentIndex, 0)] }
+
+    /// What the chosen quality gives: the picture's size, the video's
+    /// length and roughly how big the file is.
+    private func showChoice() {
+        let size = model.videoSize(quality: chosen)
+        let seconds = model.stitchedSeconds
+        let length = String(format: "%d:%02d", Int(seconds) / 60, Int(seconds) % 60)
+        let bytes = ByteCountFormatter.string(
+            fromByteCount: StitchFrames.estimatedBytes(size: size, seconds: seconds), countStyle: .file)
+        details.text = "\(Int(size.width)) × \(Int(size.height)) · \(length)\n"
+            + String(format: NSLocalizedString("About %@", comment: "an approximate file size"), bytes)
+        // A video already made this way is shared as it is.
+        start.configuration?.title = made(model.stitch(quality: chosen)) != nil
+            ? NSLocalizedString("Share", comment: "") : NSLocalizedString("Make video", comment: "")
+    }
+
+    private func showMaking(_ making: Bool) {
+        for view in [quality, details, start] { view.isHidden = making }
+        for view in [percent, bar, timeLeft, keepOpen] { view.isHidden = !making }
+        navigationItem.title = NSLocalizedString(making ? "Making video…" : "Share video", comment: "")
+        // A render is not dropped by a stray swipe.
+        isModalInPresentation = making
+    }
+
+    private func make() {
+        let stitch = model.stitch(quality: chosen)
+        if let url = made(stitch) { return onReady(stitch, url) }
+        guard rendering == nil else { return }
+        // Its own folder: the file keeps the take's name whatever the quality.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent(CaptureFileName.stitched(stamp: stamp) + ".mov")
+
+        began = Date()
+        show(progress: 0)
+        showMaking(true)
+        // The screen stays on, and a render the user walks away from gets
+        // the time the system allows before it is stopped.
+        UIApplication.shared.isIdleTimerDisabled = true
+        background = UIApplication.shared.beginBackgroundTask(withName: "Stitch a take") { [weak self] in
+            self?.rendering?.cancel()
+        }
+        rendering = Task { [weak self, model] in
             var failed = false
             do {
-                try await model.export(to: url)
+                try await model.export(to: url, quality: stitch.quality) { progress in
+                    Task { @MainActor in self?.show(progress: progress) }
+                }
                 try await TakeLibrary.save(stitched: url)
             } catch {
-                failed = !(error is CancellationError)
+                failed = true
             }
-            guard let self, !Task.isCancelled else { return }
-            self.stitching = nil
-            self.showBars()
-            if failed {
-                let alert = UIAlertController(
-                    title: NSLocalizedString("The video could not be made.", comment: ""), message: nil,
-                    preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
-                self.present(alert, animated: true)
-            } else {
-                let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-                sheet.popoverPresentationController?.barButtonItem = self.navigationItem.rightBarButtonItems?.first
-                self.present(sheet, animated: true)
-            }
+            guard let self else { return }
+            let cancelled = Task.isCancelled
+            self.finish()
+            if cancelled { return }
+            if failed { self.showFailure() } else { self.onReady(stitch, url) }
         }
-        showBars()
+    }
+
+    private func show(progress: Double) {
+        guard rendering != nil || progress == 0 else { return }
+        bar.setProgress(Float(progress), animated: progress > 0)
+        percent.text = NumberFormatter.localizedString(from: NSNumber(value: progress), number: .percent)
+        let left = StitchFrames.secondsLeft(elapsed: Date().timeIntervalSince(began), progress: progress)
+        timeLeft.text = left.flatMap { Self.remaining.string(from: max($0.rounded(.up), 1)) } ?? " "
+    }
+
+    /// "About 20 seconds remaining", in the system's words.
+    private static let remaining: DateComponentsFormatter = {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = [.minute, .second]
+        formatter.maximumUnitCount = 1
+        formatter.includesApproximationPhrase = true
+        formatter.includesTimeRemainingPhrase = true
+        return formatter
+    }()
+
+    private func finish() {
+        rendering = nil
+        UIApplication.shared.isIdleTimerDisabled = false
+        UIApplication.shared.endBackgroundTask(background)
+        background = .invalid
+        showMaking(false)
+        showChoice()
+    }
+
+    private func showFailure() {
+        let alert = UIAlertController(
+            title: NSLocalizedString("The video could not be made.", comment: ""), message: nil,
+            preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default))
+        present(alert, animated: true)
+    }
+
+    /// Stops a render in progress, which leaves nothing behind, and closes the sheet.
+    private func cancel() {
+        rendering?.cancel()
+        presentingViewController?.dismiss(animated: true)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        rendering?.cancel()
     }
 }

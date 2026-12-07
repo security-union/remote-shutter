@@ -344,3 +344,10 @@
 "The video could not be made." = "Impossible de créer la vidéo.";
 "Layout" = "Disposition";
 "Shape" = "Format";
+"Share video" = "Partager la vidéo";
+"Make video" = "Créer la vidéo";
+"Making video…" = "Création de la vidéo…";
+"Keep Remote Shutter open." = "Gardez Remote Shutter ouvert.";
+"About %@" = "Environ %@";
+"Share" = "Partager";
+"Original" = "Original";
