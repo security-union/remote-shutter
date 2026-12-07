@@ -477,6 +477,7 @@ class RecordingPipeline {
                     if let syncMetadata { options.originalFilename = syncMetadata.videoFilename() }
                     let creationRequest = PHAssetCreationRequest.forAsset()
                     creationRequest.addResource(with: .video, fileURL: outputFileURL, options: options)
+                    RemoteShutterAlbum.add(creationRequest)
                 }, completionHandler: { [weak self] success, error in
                     if !success {
                         logWarning("AVCam couldn't save the movie to your photo library: \(String(describing: error))")

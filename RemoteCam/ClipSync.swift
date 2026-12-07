@@ -51,7 +51,7 @@ struct ClipTimeline: Equatable {
     }
 
     /// 1000 for a camera whose clock ticks exactly like the director's.
-    private var directorMillisPerClipSecond: Double {
+    var directorMillisPerClipSecond: Double {
         let seconds = last.clipSeconds - first.clipSeconds
         let millis = Double(last.directorMillis) - Double(first.directorMillis)
         guard seconds > 0, millis > 0 else { return 1000 }

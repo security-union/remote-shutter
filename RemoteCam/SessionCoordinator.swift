@@ -2493,6 +2493,7 @@ public actor SessionCoordinator {
             PHPhotoLibrary.shared().performChanges({
                 let creationRequest = PHAssetCreationRequest.forAsset()
                 creationRequest.addResource(with: .photo, data: data, options: nil)
+                RemoteShutterAlbum.add(creationRequest)
             }) { (success: Bool, _: Error?) in
                 if success {
                     logDebug("Saved photo!")
@@ -2524,8 +2525,9 @@ public actor SessionCoordinator {
             PHPhotoLibrary.shared().performChanges({
                 let options = PHAssetResourceCreationOptions()
                 options.originalFilename = metadata.photoFilename(isHEIC: isHEIC)
-                PHAssetCreationRequest.forAsset()
-                    .addResource(with: .photo, data: stamped, options: options)
+                let creationRequest = PHAssetCreationRequest.forAsset()
+                creationRequest.addResource(with: .photo, data: stamped, options: options)
+                RemoteShutterAlbum.add(creationRequest)
             }) { (success: Bool, _: Error?) in
                 print(success ? "Saved synced photo \(metadata.fileName)"
                               : "Failed to save synced photo!")

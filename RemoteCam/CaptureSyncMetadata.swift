@@ -165,12 +165,30 @@ enum CaptureFileName {
     static func make(cameraName: String, firedAt: Date, timeZone: TimeZone = .current,
                      nonce: String = CaptureFileName.nonce()) -> String {
         let name = component(cameraName)
+        let stamp = stampFormatter(timeZone).string(from: firedAt)
+        return "\(prefix)\(name.isEmpty ? unnamedCamera : name)_\(stamp)_\(nonce)"
+    }
+
+    /// The camera name and the date-and-time stamp of a name `make` built.
+    /// The stamp is what every angle of a take shares.
+    static func parts(of name: String) -> (cameraName: String, stamp: String)? {
+        let fields = name.split(separator: "_", omittingEmptySubsequences: false)
+        guard isValid(name), fields.count == 4 else { return nil }
+        return (String(fields[1]), String(fields[2]))
+    }
+
+    /// The instant a stamp names, read in `timeZone`.
+    static func date(ofStamp stamp: String, timeZone: TimeZone = .current) -> Date? {
+        stampFormatter(timeZone).date(from: stamp)
+    }
+
+    private static func stampFormatter(_ timeZone: TimeZone) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return "\(prefix)\(name.isEmpty ? unnamedCamera : name)_\(formatter.string(from: firedAt))_\(nonce)"
+        return formatter
     }
 
     /// Eight random hex characters. Two files only clash if they share a

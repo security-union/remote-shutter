@@ -1841,7 +1841,9 @@ public actor MulticamController {
             PHPhotoLibrary.shared().performChanges({
                 let options = PHAssetResourceCreationOptions()
                 options.originalFilename = originalFilename
-                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: options)
+                let request = PHAssetCreationRequest.forAsset()
+                request.addResource(with: .photo, data: data, options: options)
+                RemoteShutterAlbum.add(request)
             }, completionHandler: { ok, _ in
                 print(ok ? "Director collected photo \(originalFilename)" : "collect photo failed")
                 completion(ok)

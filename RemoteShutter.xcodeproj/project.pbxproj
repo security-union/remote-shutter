@@ -206,6 +206,9 @@
 		CAFEBABE0130000000000001 /* CaptureSyncMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0130000000000002 /* CaptureSyncMetadata.swift */; };
 		CAFEBABE0132000000000001 /* ClockOffsetEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0132000000000002 /* ClockOffsetEstimator.swift */; };
 		CAFEBABE0190000000000001 /* ClipSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0190000000000002 /* ClipSync.swift */; };
+		CAFEBABE0194000000000001 /* TakesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0194000000000002 /* TakesView.swift */; };
+		CAFEBABE0193000000000001 /* TakePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0193000000000002 /* TakePlayer.swift */; };
+		CAFEBABE0192000000000001 /* TakeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0192000000000002 /* TakeLibrary.swift */; };
 		CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */; };
 		CAFEBABE0172000000000001 /* PeerSessionCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0172000000000002 /* PeerSessionCore.swift */; };
 		CAFEBABE0173000000000001 /* DiscoveredPeers.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0173000000000002 /* DiscoveredPeers.swift */; };
@@ -228,6 +231,7 @@
 		CAFEBABE0146000000000002 /* MulticamViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0146000000000001 /* MulticamViewModelTests.swift */; };
 		CAFEBABE0133000000000002 /* ClockOffsetEstimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0133000000000001 /* ClockOffsetEstimatorTests.swift */; };
 		CAFEBABE0191000000000002 /* TimeSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0191000000000001 /* TimeSyncTests.swift */; };
+		CAFEBABE0195000000000002 /* TakesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0195000000000001 /* TakesTests.swift */; };
 		CAFEBABE0131000000000002 /* CaptureSyncMetadataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0131000000000001 /* CaptureSyncMetadataTests.swift */; };
 		FEEDFACE0000000000000001 /* StormoLoopbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEEDFACE0000000000000002 /* StormoLoopbackTests.swift */; };
 /* End PBXBuildFile section */
@@ -473,6 +477,9 @@
 		CAFEBABE0130000000000002 /* CaptureSyncMetadata.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CaptureSyncMetadata.swift; sourceTree = "<group>"; };
 		CAFEBABE0132000000000002 /* ClockOffsetEstimator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClockOffsetEstimator.swift; sourceTree = "<group>"; };
 		CAFEBABE0190000000000002 /* ClipSync.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClipSync.swift; sourceTree = "<group>"; };
+		CAFEBABE0194000000000002 /* TakesView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakesView.swift; sourceTree = "<group>"; };
+		CAFEBABE0193000000000002 /* TakePlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakePlayer.swift; sourceTree = "<group>"; };
+		CAFEBABE0192000000000002 /* TakeLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TakeLibrary.swift; sourceTree = "<group>"; };
 		CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZoomScaleSeed.swift; sourceTree = "<group>"; };
 		CAFEBABE0172000000000002 /* PeerSessionCore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PeerSessionCore.swift; sourceTree = "<group>"; };
 		CAFEBABE0173000000000002 /* DiscoveredPeers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DiscoveredPeers.swift; sourceTree = "<group>"; };
@@ -495,6 +502,7 @@
 		CAFEBABE0146000000000001 /* MulticamViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MulticamViewModelTests.swift; sourceTree = "<group>"; };
 		CAFEBABE0133000000000001 /* ClockOffsetEstimatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockOffsetEstimatorTests.swift; sourceTree = "<group>"; };
 		CAFEBABE0191000000000001 /* TimeSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeSyncTests.swift; sourceTree = "<group>"; };
+		CAFEBABE0195000000000001 /* TakesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakesTests.swift; sourceTree = "<group>"; };
 		CAFEBABE0131000000000001 /* CaptureSyncMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSyncMetadataTests.swift; sourceTree = "<group>"; };
 		FCB0F6BA2086BF9BB4242D66 /* Pods_RemoteShutterWatch.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RemoteShutterWatch.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FEEDFACE0000000000000002 /* StormoLoopbackTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StormoLoopbackTests.swift; sourceTree = "<group>"; };
@@ -640,6 +648,7 @@
 				CAFEBABE0131000000000001 /* CaptureSyncMetadataTests.swift */,
 				CAFEBABE0133000000000001 /* ClockOffsetEstimatorTests.swift */,
 				CAFEBABE0191000000000001 /* TimeSyncTests.swift */,
+				CAFEBABE0195000000000001 /* TakesTests.swift */,
 				CAFEBABE0161000000000001 /* RigQualityMenuTests.swift */,
 				CAFEBABE0151000000000001 /* MultiCamChromeTests.swift */,
 				CAFEBABE0145000000000001 /* MulticamControllerTests.swift */,
@@ -742,6 +751,9 @@
 				CAFEBABE0130000000000002 /* CaptureSyncMetadata.swift */,
 				CAFEBABE0132000000000002 /* ClockOffsetEstimator.swift */,
 				CAFEBABE0190000000000002 /* ClipSync.swift */,
+				CAFEBABE0194000000000002 /* TakesView.swift */,
+				CAFEBABE0193000000000002 /* TakePlayer.swift */,
+				CAFEBABE0192000000000002 /* TakeLibrary.swift */,
 				CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */,
 				CAFEBABE0172000000000002 /* PeerSessionCore.swift */,
 				CAFEBABE0173000000000002 /* DiscoveredPeers.swift */,
@@ -1257,6 +1269,9 @@
 				CAFEBABE0130000000000001 /* CaptureSyncMetadata.swift in Sources */,
 				CAFEBABE0132000000000001 /* ClockOffsetEstimator.swift in Sources */,
 				CAFEBABE0190000000000001 /* ClipSync.swift in Sources */,
+				CAFEBABE0194000000000001 /* TakesView.swift in Sources */,
+				CAFEBABE0193000000000001 /* TakePlayer.swift in Sources */,
+				CAFEBABE0192000000000001 /* TakeLibrary.swift in Sources */,
 				CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */,
 				CAFEBABE0172000000000001 /* PeerSessionCore.swift in Sources */,
 				CAFEBABE0173000000000001 /* DiscoveredPeers.swift in Sources */,
@@ -1342,6 +1357,7 @@
 				CAFEBABE0131000000000002 /* CaptureSyncMetadataTests.swift in Sources */,
 				CAFEBABE0133000000000002 /* ClockOffsetEstimatorTests.swift in Sources */,
 				CAFEBABE0191000000000002 /* TimeSyncTests.swift in Sources */,
+				CAFEBABE0195000000000002 /* TakesTests.swift in Sources */,
 				CAFEBABE0161000000000002 /* RigQualityMenuTests.swift in Sources */,
 				CAFEBABE0151000000000002 /* MultiCamChromeTests.swift in Sources */,
 				CAFEBABE0145000000000002 /* MulticamControllerTests.swift in Sources */,
