@@ -315,13 +315,15 @@ final class TimeSyncTests: XCTestCase {
             kCVPixelBufferWidthKey as String: 128, kCVPixelBufferHeightKey as String: 128,
         ])
         writer.add(video)
+        // As the recorder writes: in fragments, so a cut-short take still plays.
+        writer.movieFragmentInterval = CMTime(seconds: 5, preferredTimescale: 600)
         let sync = try XCTUnwrap(ClipSyncWriter(writer: writer))
 
-        // Capture timestamps are host time: a big number, not zero.
+        // As a camera stamps its frames: host time, in nanoseconds.
         func time(ofFrame index: Int) -> CMTime {
-            CMTime(value: CMTimeValue(9_000 * 600 + index * 20), timescale: 600)
+            CMTime(value: CMTimeValue(9_000_000_000_000 + index * 33_333_333), timescale: 1_000_000_000)
         }
-        let lastFrame = 59
+        let lastFrame = 30 * 17
         XCTAssertTrue(writer.startWriting(), "\(String(describing: writer.error))")
         writer.startSession(atSourceTime: time(ofFrame: 0))
         XCTAssertTrue(sync.mark(at: time(ofFrame: 0), directorMillis: 5_000_000))

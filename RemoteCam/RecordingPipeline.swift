@@ -421,6 +421,7 @@ class RecordingPipeline {
     /// generic recording failure carrying the system's description.
     private static func writerFailureError(_ writer: AVAssetWriter?) -> NSError {
         let underlying = writer?.error as NSError?
+        logWarning("recording: the writer failed: \(String(describing: underlying))")
         let diskFull = underlying?.domain == AVFoundationErrorDomain
             && underlying?.code == AVError.diskFull.rawValue
         return localizedRecordingError(

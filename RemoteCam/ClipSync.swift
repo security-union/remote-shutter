@@ -97,6 +97,12 @@ final class ClipSyncWriter {
     private let input: AVAssetWriterInput
     private let adaptor: AVAssetWriterInputMetadataAdaptor
 
+    /// The track's time unit: a tenth of a millisecond. The track takes its
+    /// unit from its first sample, and a movie file counts the gap between
+    /// two samples in 32 bits. Camera frames are stamped in nanoseconds, where
+    /// that is 4.3 s: a take longer than that could not be closed.
+    private static let timescale: CMTimeScale = 10_000
+
     /// Adds the sync track to `writer`. Nil if the writer will not take it.
     init?(writer: AVAssetWriter) {
         let specification: [String: Any] = [
@@ -127,7 +133,8 @@ final class ClipSyncWriter {
         item.identifier = ClipSyncTrack.identifier
         item.dataType = kCMMetadataBaseDataType_SInt64 as String
         item.value = NSNumber(value: Int64(clamping: directorMillis))
+        let start = CMTimeConvertScale(time, timescale: Self.timescale, method: .default)
         return adaptor.append(AVTimedMetadataGroup(
-            items: [item], timeRange: CMTimeRange(start: time, duration: .invalid)))
+            items: [item], timeRange: CMTimeRange(start: start, duration: .invalid)))
     }
 }
