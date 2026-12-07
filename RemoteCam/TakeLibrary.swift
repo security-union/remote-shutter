@@ -72,7 +72,11 @@ enum RemoteShutterAlbum {
     /// Puts the asset `request` is creating into the album, making the album
     /// on first use. Call it inside the same `performChanges` block.
     static func add(_ request: PHAssetCreationRequest) {
-        guard let placeholder = request.placeholderForCreatedAsset else { return }
+        // Albums take full access. With access to selected photos only, the
+        // asset is still saved; an album change in the same block could
+        // take the save down with it.
+        guard PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized,
+              let placeholder = request.placeholderForCreatedAsset else { return }
         let album = albums().first.flatMap { PHAssetCollectionChangeRequest(for: $0) }
             ?? PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
         album.addAssets([placeholder] as NSArray)
@@ -85,13 +89,20 @@ enum TakeLibrary {
     /// The takes in the album. Walks the library, so call it off the main thread.
     static func takes() -> [Take] {
         var files: [(fileName: String, assetIdentifier: String)] = []
-        let videos = PHFetchOptions()
-        videos.predicate = NSPredicate(format: "mediaType = %d", PHAssetMediaType.video.rawValue)
-        for album in RemoteShutterAlbum.albums() {
-            PHAsset.fetchAssets(in: album, options: videos).enumerateObjects { asset, _, _ in
+        func read(_ assets: PHFetchResult<PHAsset>) {
+            assets.enumerateObjects { asset, _, _ in
                 guard let name = PHAssetResource.assetResources(for: asset).first?.originalFilename else { return }
                 files.append(((name as NSString).deletingPathExtension, asset.localIdentifier))
             }
+        }
+        if PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited {
+            // No albums with access to selected photos only. What the app
+            // can see is what it saved and what the user picked: read it all.
+            read(PHAsset.fetchAssets(with: .video, options: nil))
+        } else {
+            let videos = PHFetchOptions()
+            videos.predicate = NSPredicate(format: "mediaType = %d", PHAssetMediaType.video.rawValue)
+            for album in RemoteShutterAlbum.albums() { read(PHAsset.fetchAssets(in: album, options: videos)) }
         }
         return TakeGrouping.takes(from: files)
     }

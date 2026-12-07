@@ -514,7 +514,12 @@ final class TakeShareController: UIViewController {
                 try await model.export(to: url, quality: stitch.quality) { progress in
                     Task { @MainActor in self?.show(progress: progress) }
                 }
-                try await TakeLibrary.save(stitched: url)
+                // The video exists either way: one Photos would not keep is still shared.
+                do {
+                    try await TakeLibrary.save(stitched: url)
+                } catch {
+                    logWarning("takes: the stitched video was not saved to Photos: \(error)")
+                }
             } catch {
                 failed = true
             }
