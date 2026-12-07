@@ -425,3 +425,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "리모트에 표시되는 이 카메라 이름";
 "rename_device" = "이름 변경";
+
+/* Takes: the multi-angle player */
+"Takes" = "테이크";
+"Watch every angle of a take, in sync" = "테이크의 모든 앵글을 동기화해서 보기";
+"Takes live in Photos" = "테이크는 사진 앱에 저장됩니다";
+"Allow access to Photos to watch them here." = "여기에서 보려면 사진 접근을 허용하세요.";
+"No takes yet" = "아직 테이크가 없습니다";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "디렉터와 카메라로 촬영하세요. 모든 앵글이 동기화되어 여기에 표시됩니다.";
+"1 angle" = "앵글 1개";
+"%d angles" = "앵글 %d개";
+"These clips are no longer in Photos." = "이 클립은 더 이상 사진 앱에 없습니다.";
+"Not synced" = "동기화 안 됨";
+"Play" = "재생";
+"Pause" = "일시 정지";

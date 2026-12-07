@@ -86,7 +86,7 @@ final class MulticamGridLayoutTests: SnapshotTestCase {
                      onSetPhotoFormat: { _ in }, onSetHDR: { _ in }, onSetAspectRatio: { _ in },
                      onSetStandby: { _ in }, onSetExposureControls: { _ in },
                      onExposureChange: { _, _, _ in }, onSetExposureMode: { _, _ in },
-                     onApertureChange: { _ in }, onOpenSettings: {}, onOpenHelp: {},
+                     onApertureChange: { _ in }, onOpenTakes: {}, onOpenSettings: {}, onOpenHelp: {},
                      onRetryCollection: { _ in }, onFlipCamera: { _ in },
                      onSelectCameraDevice: { _, _ in }, onToggleTorch: { _ in },
                      onToggleFlash: { _ in }, onDisconnectCamera: { _ in },

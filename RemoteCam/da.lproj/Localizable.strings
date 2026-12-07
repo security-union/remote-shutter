@@ -304,3 +304,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Fjernbetjeningen ser dette kamera som";
 "rename_device" = "Omdøb";
+
+/* Takes: the multi-angle player */
+"Takes" = "Optagelser";
+"Watch every angle of a take, in sync" = "Se alle vinkler af en optagelse, synkront";
+"Takes live in Photos" = "Optagelser ligger i Fotos";
+"Allow access to Photos to watch them here." = "Giv adgang til Fotos for at se dem her.";
+"No takes yet" = "Ingen optagelser endnu";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Optag med en instruktør og dens kameraer. Hver vinkel vises her, synkront.";
+"1 angle" = "1 vinkel";
+"%d angles" = "%d vinkler";
+"These clips are no longer in Photos." = "Disse klip er ikke længere i Fotos.";
+"Not synced" = "Ikke synkroniseret";
+"Play" = "Afspil";
+"Pause" = "Pause";

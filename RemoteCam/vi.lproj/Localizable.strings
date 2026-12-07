@@ -425,3 +425,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Điều khiển thấy camera này là";
 "rename_device" = "Đổi tên";
+
+/* Takes: the multi-angle player */
+"Takes" = "Cảnh quay";
+"Watch every angle of a take, in sync" = "Xem mọi góc của một cảnh quay, đồng bộ";
+"Takes live in Photos" = "Cảnh quay nằm trong Ảnh";
+"Allow access to Photos to watch them here." = "Cho phép truy cập Ảnh để xem tại đây.";
+"No takes yet" = "Chưa có cảnh quay nào";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Quay với một đạo diễn và các camera. Mọi góc quay sẽ hiện ở đây, đồng bộ.";
+"1 angle" = "1 góc quay";
+"%d angles" = "%d góc quay";
+"These clips are no longer in Photos." = "Các clip này không còn trong Ảnh.";
+"Not synced" = "Chưa đồng bộ";
+"Play" = "Phát";
+"Pause" = "Tạm dừng";

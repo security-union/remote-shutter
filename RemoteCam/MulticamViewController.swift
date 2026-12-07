@@ -103,6 +103,10 @@ public final class MulticamViewController: UIViewController {
                 self?.controller.setExposure(intent, on: lane.peerID)
             },
             onApertureChange: { [weak self] aperture in self?.apertureSender.submit(Double(aperture)) },
+            onOpenTakes: { [weak self] in
+                logInfo("director: takes opened")
+                self?.showTakes()
+            },
             onOpenSettings: { [weak self] in
                 logInfo("director: settings opened")
                 self?.showPaywall()
@@ -175,6 +179,18 @@ public final class MulticamViewController: UIViewController {
     }
 
     /// Reuse the existing Settings/paywall sheet — no bespoke multicam paywall.
+    /// The multi-angle player, over the director so the rig stays connected.
+    /// It comes with the max-cameras pack and with Pro.
+    private func showTakes() {
+        guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
+        let takes = TakesViewController()
+        takes.navigationItem.leftBarButtonItem = UIBarButtonItem(
+            systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
+        let navigation = UINavigationController(rootViewController: takes)
+        navigation.modalPresentationStyle = .fullScreen
+        present(navigation, animated: true)
+    }
+
     func showPaywall() {
         let ctrl = UIHostingController(rootView: SettingsView())
         ctrl.modalPresentationStyle = .pageSheet

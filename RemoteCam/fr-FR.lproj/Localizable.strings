@@ -319,3 +319,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "La télécommande voit cette caméra sous le nom";
 "rename_device" = "Renommer";
+
+/* Takes: the multi-angle player */
+"Takes" = "Prises";
+"Watch every angle of a take, in sync" = "Regardez tous les angles d’une prise, synchronisés";
+"Takes live in Photos" = "Les prises sont dans Photos";
+"Allow access to Photos to watch them here." = "Autorisez l’accès à Photos pour les regarder ici.";
+"No takes yet" = "Aucune prise pour l’instant";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Filmez avec un réalisateur et ses caméras. Chaque angle apparaît ici, synchronisé.";
+"1 angle" = "1 angle";
+"%d angles" = "%d angles";
+"These clips are no longer in Photos." = "Ces clips ne sont plus dans Photos.";
+"Not synced" = "Non synchronisé";
+"Play" = "Lire";
+"Pause" = "Pause";

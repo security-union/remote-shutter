@@ -47,6 +47,8 @@ struct MulticamView: View {
     /// A drag on Portrait's aperture ruler (a rig setting: every camera).
     let onApertureChange: (Float) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
+    /// Open the takes already shot.
+    let onOpenTakes: () -> Void
     let onOpenSettings: () -> Void
     /// Open the help sheet (the shared one every screen presents).
     let onOpenHelp: () -> Void
@@ -135,6 +137,7 @@ struct MulticamView: View {
                      onSetExposureControls: onSetExposureControls,
                      // Close the tray first, as the camera screen does — the
                      // sheet returns to a clean viewfinder.
+                     onOpenTakes: { viewModel.closeRigTray(then: onOpenTakes) },
                      onOpenSettings: { viewModel.closeRigTray(then: onOpenSettings) },
                      onOpenHelp: { viewModel.closeRigTray(then: onOpenHelp) })
     }
@@ -1022,6 +1025,8 @@ struct RigTrayPanel: View {
     /// The EXPOSURE tile: show the exposure readouts and rulers on the director.
     let onSetExposureControls: (Bool) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
+    /// Open the takes already shot.
+    let onOpenTakes: () -> Void
     let onOpenSettings: () -> Void
     /// Open the help sheet (the same one every screen presents).
     let onOpenHelp: () -> Void
@@ -1077,6 +1082,11 @@ struct RigTrayPanel: View {
                             isActive: settings.exposureControlsOn,
                             isEnabled: !isRecording,
                             action: { onSetExposureControls(!settings.exposureControlsOn) })
+        case .takes:
+            // Not while rolling: the director has to stay on its cameras.
+            MonitorTrayTile(item: .takes, value: nil,
+                            isActive: false, isEnabled: !isRecording,
+                            action: onOpenTakes)
         case .settings:
             MonitorTrayTile(item: .settings, value: nil,
                             isActive: false, isEnabled: !isRecording,

@@ -304,3 +304,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Il telecomando vede questa fotocamera come";
 "rename_device" = "Rinomina";
+
+/* Takes: the multi-angle player */
+"Takes" = "Riprese";
+"Watch every angle of a take, in sync" = "Guarda ogni angolazione di una ripresa, in sincronia";
+"Takes live in Photos" = "Le riprese sono in Foto";
+"Allow access to Photos to watch them here." = "Consenti l’accesso a Foto per guardarle qui.";
+"No takes yet" = "Ancora nessuna ripresa";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Registra con un regista e le sue fotocamere. Ogni angolazione appare qui, in sincronia.";
+"1 angle" = "1 angolazione";
+"%d angles" = "%d angolazioni";
+"These clips are no longer in Photos." = "Questi clip non sono più in Foto.";
+"Not synced" = "Non sincronizzato";
+"Play" = "Riproduci";
+"Pause" = "Pausa";

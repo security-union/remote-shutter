@@ -425,3 +425,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Alat kawalan jauh melihat kamera ini sebagai";
 "rename_device" = "Namakan semula";
+
+/* Takes: the multi-angle player */
+"Takes" = "Rakaman";
+"Watch every angle of a take, in sync" = "Tonton setiap sudut rakaman, secara segerak";
+"Takes live in Photos" = "Rakaman disimpan dalam Foto";
+"Allow access to Photos to watch them here." = "Benarkan akses ke Foto untuk menontonnya di sini.";
+"No takes yet" = "Belum ada rakaman";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Rakam dengan pengarah dan kameranya. Setiap sudut muncul di sini, secara segerak.";
+"1 angle" = "1 sudut";
+"%d angles" = "%d sudut";
+"These clips are no longer in Photos." = "Klip ini tiada lagi dalam Foto.";
+"Not synced" = "Tidak disegerakkan";
+"Play" = "Main";
+"Pause" = "Jeda";

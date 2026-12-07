@@ -425,3 +425,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "रिमोट पर इस कैमरे का नाम";
 "rename_device" = "नाम बदलें";
+
+/* Takes: the multi-angle player */
+"Takes" = "टेक";
+"Watch every angle of a take, in sync" = "एक टेक के सभी एंगल सिंक में देखें";
+"Takes live in Photos" = "टेक Photos में रहते हैं";
+"Allow access to Photos to watch them here." = "इन्हें यहाँ देखने के लिए Photos की अनुमति दें।";
+"No takes yet" = "अभी कोई टेक नहीं";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "डायरेक्टर और उसके कैमरों से रिकॉर्ड करें। हर एंगल यहाँ सिंक में दिखेगा।";
+"1 angle" = "1 एंगल";
+"%d angles" = "%d एंगल";
+"These clips are no longer in Photos." = "ये क्लिप अब Photos में नहीं हैं।";
+"Not synced" = "सिंक नहीं है";
+"Play" = "चलाएँ";
+"Pause" = "रोकें";

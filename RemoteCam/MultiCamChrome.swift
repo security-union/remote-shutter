@@ -101,6 +101,7 @@ enum RigTray {
 
         if exposureAvailable { items.append(.exposure) }
         if standbyAvailable { items.append(.cameraStandby) }
+        items.append(.takes)
         items.append(.settings)
         items.append(.help)
         return items

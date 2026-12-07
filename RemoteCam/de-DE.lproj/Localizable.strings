@@ -425,3 +425,17 @@
 /* Camera waiting screen: the name the remote sees, and a link to Settings to change it */
 "remote_sees_camera_as" = "Die Fernbedienung sieht diese Kamera als";
 "rename_device" = "Umbenennen";
+
+/* Takes: the multi-angle player */
+"Takes" = "Takes";
+"Watch every angle of a take, in sync" = "Alle Blickwinkel eines Takes synchron ansehen";
+"Takes live in Photos" = "Takes liegen in Fotos";
+"Allow access to Photos to watch them here." = "Erlaube den Zugriff auf Fotos, um sie hier anzusehen.";
+"No takes yet" = "Noch keine Takes";
+"Record with a director and its cameras. Every angle shows up here, in sync." = "Nimm mit einem Regisseur und seinen Kameras auf. Jeder Blickwinkel erscheint hier, synchron.";
+"1 angle" = "1 Blickwinkel";
+"%d angles" = "%d Blickwinkel";
+"These clips are no longer in Photos." = "Diese Clips sind nicht mehr in Fotos.";
+"Not synced" = "Nicht synchronisiert";
+"Play" = "Wiedergabe";
+"Pause" = "Pause";

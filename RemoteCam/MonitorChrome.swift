@@ -61,6 +61,8 @@ enum MonitorTrayItem: Equatable {
     /// default, remembered). Offered only when the focused camera reports
     /// an exposure block.
     case exposure
+    /// Opens the takes already shot, every angle in sync.
+    case takes
     case settings
     case help
 }
