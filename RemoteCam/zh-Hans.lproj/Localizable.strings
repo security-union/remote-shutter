@@ -457,3 +457,16 @@
 "About %@" = "约 %@";
 "Share" = "分享";
 "Original" = "原始";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter 只能看到你选择的视频。";
+"Manage" = "管理";
+"Every angle, in sync" = "所有机位，同步播放";
+"One press records on every camera. Each take shows up here with all its angles." = "按一下，所有相机同时录制。每个镜次及其所有机位都会显示在这里。";
+"Watch them together" = "一起观看";
+"Tap an angle to swap it, hear it or make it the hero." = "轻点一个机位即可交换、听它的声音或设为主画面。";
+"Share one video" = "分享一个视频";
+"Continue" = "继续";
+"Tap an angle" = "轻点一个机位";
+"Swap it with another camera, use its sound or make it the hero." = "与其他相机交换、使用它的声音或设为主画面。";
+"All the angles in one video." = "所有机位合成一个视频。";
+"Kept in Photos" = "保存在“照片”中";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "你拍摄的所有内容和分享的每个视频都会保存到 Remote Shutter 相簿。";

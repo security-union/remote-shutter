@@ -457,3 +457,16 @@
 "About %@" = "약 %@";
 "Share" = "공유";
 "Original" = "원본";
+"Remote Shutter can only see the videos you selected." = "Remote Shutter는 선택한 비디오만 볼 수 있습니다.";
+"Manage" = "관리";
+"Every angle, in sync" = "모든 앵글을 동기화";
+"One press records on every camera. Each take shows up here with all its angles." = "한 번 누르면 모든 카메라가 녹화합니다. 각 테이크가 모든 앵글과 함께 여기에 표시됩니다.";
+"Watch them together" = "함께 보기";
+"Tap an angle to swap it, hear it or make it the hero." = "앵글을 탭하여 바꾸거나, 소리를 듣거나, 메인으로 설정하세요.";
+"Share one video" = "하나의 비디오로 공유";
+"Continue" = "계속";
+"Tap an angle" = "앵글을 탭하세요";
+"Swap it with another camera, use its sound or make it the hero." = "다른 카메라와 바꾸거나, 이 소리를 사용하거나, 메인으로 설정하세요.";
+"All the angles in one video." = "모든 앵글을 하나의 비디오로.";
+"Kept in Photos" = "사진 앱에 보관";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "촬영한 모든 것과 공유한 모든 비디오는 Remote Shutter 앨범에 저장됩니다.";

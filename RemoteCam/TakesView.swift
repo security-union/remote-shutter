@@ -8,8 +8,10 @@
 
 import AVFoundation
 import Photos
+import PhotosUI
 import Combine
 import SwiftUI
+import TipKit
 import UIKit
 
 // MARK: - The list of takes
@@ -17,14 +19,46 @@ import UIKit
 /// Every take in the "Remote Shutter" album, newest first.
 struct TakesView: View {
     let onOpen: (Take) -> Void
+    /// Opens the system's picker for which photos the app may see, then
+    /// calls back when it closes.
+    let onManageAccess: (@escaping () -> Void) -> Void
 
     /// Nil until the library has been read.
     @State private var takes: [Take]?
     @State private var canReadPhotos = true
+    /// The app may see only the photos the user selected.
+    @State private var seesSelectedOnly = false
 
     var body: some View {
         ZStack {
             AppTheme.backgroundGradient.ignoresSafeArea()
+            VStack(spacing: 0) {
+                if seesSelectedOnly { selectedOnlyNotice }
+                content.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .task { await reload() }
+    }
+
+    /// Says why takes may be missing and offers the system's picker to add more.
+    private var selectedOnlyNotice: some View {
+        HStack(spacing: 12) {
+            Text(NSLocalizedString("Remote Shutter can only see the videos you selected.", comment: ""))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(NSLocalizedString("Manage", comment: "")) {
+                onManageAccess { Task { await reload() } }
+            }
+            .font(.footnote.weight(.semibold))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.regularMaterial)
+    }
+
+    @ViewBuilder private var content: some View {
+        Group {
             if !canReadPhotos {
                 message(icon: "photo.on.rectangle.angled",
                         title: NSLocalizedString("Takes live in Photos", comment: ""),
@@ -51,12 +85,12 @@ struct TakesView: View {
                 ProgressView()
             }
         }
-        .task { await reload() }
     }
 
     private func reload() async {
         let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
         canReadPhotos = status == .authorized || status == .limited
+        seesSelectedOnly = status == .limited
         guard canReadPhotos else { return }
         takes = await Task.detached { TakeLibrary.takes() }.value
     }
@@ -129,6 +163,98 @@ private struct TakeRow: View {
         take.clips.count == 1
             ? NSLocalizedString("1 angle", comment: "")
             : String(format: NSLocalizedString("%d angles", comment: ""), take.clips.count)
+    }
+}
+
+// MARK: - What Takes is, shown once
+
+/// The sheet a first visit to Takes opens with: what the feature is, in
+/// three lines and one button. The "?" on the list brings it back.
+struct TakesWelcomeView: View {
+    let onContinue: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    Text(NSLocalizedString("Takes", comment: ""))
+                        .font(.largeTitle.bold())
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 48)
+                        .padding(.bottom, 12)
+                    point("square.grid.2x2.fill",
+                          NSLocalizedString("Every angle, in sync", comment: ""),
+                          NSLocalizedString("One press records on every camera. Each take shows up here with all its angles.", comment: ""))
+                    point("play.rectangle.fill",
+                          NSLocalizedString("Watch them together", comment: ""),
+                          NSLocalizedString("Tap an angle to swap it, hear it or make it the hero.", comment: ""))
+                    point("square.and.arrow.up.fill",
+                          NSLocalizedString("Share one video", comment: ""),
+                          NSLocalizedString("All the angles in one video.", comment: ""))
+                    point("photo.on.rectangle.angled",
+                          NSLocalizedString("Kept in Photos", comment: ""),
+                          NSLocalizedString("Everything you shoot and every video you share is saved to the Remote Shutter album.", comment: ""))
+                }
+                .padding(.horizontal, 32)
+            }
+            Button(action: onContinue, label: {
+                Text(NSLocalizedString("Continue", comment: "")).frame(maxWidth: .infinity)
+            })
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .padding(.horizontal, 32)
+            .padding(.vertical, 20)
+        }
+    }
+
+    private func point(_ icon: String, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: icon)
+                .font(.title)
+                .foregroundColor(.accentColor)
+                .frame(width: 44)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline)
+                Text(detail).font(.subheadline).foregroundColor(.secondary)
+            }
+        }
+    }
+}
+
+// MARK: - The tip on the player
+
+/// The system's tips, where the phone has them (iOS 17).
+enum TakesTips {
+    static func configure() {
+        if #available(iOS 17.0, *) { try? Tips.configure() }
+    }
+
+    /// The angle menu has been used: its tip has done its job.
+    static func angleMenuUsed() {
+        if #available(iOS 17.0, *) { AngleTip().invalidate(reason: .actionPerformed) }
+    }
+}
+
+/// Shown once, pointing at an angle: the one thing on the player that is not visible.
+@available(iOS 17.0, *)
+private struct AngleTip: Tip {
+    var title: Text { Text(NSLocalizedString("Tap an angle", comment: "")) }
+    var message: Text? {
+        Text(NSLocalizedString("Swap it with another camera, use its sound or make it the hero.", comment: ""))
+    }
+    var image: Image? { Image(systemName: "hand.tap") }
+    var options: [TipOption] { Tips.MaxDisplayCount(1) }
+}
+
+private struct AngleTipModifier: ViewModifier {
+    let shows: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *), shows {
+            content.popoverTip(AngleTip())
+        } else {
+            content
+        }
     }
 }
 
@@ -205,6 +331,8 @@ struct TakePlayerView: View {
         }
         .clipped()
         .overlay(tileMenu(index))
+        // The tip points at the first angle, where there is more than one to arrange.
+        .modifier(AngleTipModifier(shows: model.tiles.count > 1 && model.order.first == index))
     }
 
     /// Tapping an angle opens the system menu for its place in the frame.
@@ -214,7 +342,7 @@ struct TakePlayerView: View {
             if model.tiles.count > 1 {
                 Section(NSLocalizedString("Show here", comment: "")) {
                     ForEach(model.tiles.indices, id: \.self) { other in
-                        Button(action: { model.show(other, inPlace: place) }, label: {
+                        Button(action: { TakesTips.angleMenuUsed(); model.show(other, inPlace: place) }, label: {
                             if other == index {
                                 Label(model.tiles[other].cameraName, systemImage: "checkmark")
                             } else {
@@ -224,11 +352,11 @@ struct TakePlayerView: View {
                     }
                 }
             }
-            Button(action: { model.audibleIndex = index }, label: {
+            Button(action: { TakesTips.angleMenuUsed(); model.audibleIndex = index }, label: {
                 Label(NSLocalizedString("Use this sound", comment: ""), systemImage: "speaker.wave.2")
             })
             if model.tiles.count > 1 {
-                Button(action: { model.makeHero(place: place) }, label: {
+                Button(action: { TakesTips.angleMenuUsed(); model.makeHero(place: place) }, label: {
                     Label(NSLocalizedString("Make hero", comment: ""), systemImage: "star")
                 })
             }
@@ -296,11 +424,40 @@ private struct PlayerLayerView: UIViewRepresentable {
 // MARK: - UIKit shell
 
 /// Hosts the takes list and pushes the player for the take that is picked.
+/// A first visit opens with what Takes is; the "?" brings that back.
 final class TakesViewController: UIViewController {
+    private static let welcomedKey = "takes.welcomed"
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        TakesTips.configure()
         navigationItem.title = NSLocalizedString("Takes", comment: "")
-        embedSwiftUIView(TakesView(onOpen: { [weak self] take in self?.open(take) }))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            image: UIImage(systemName: "questionmark.circle"), style: .plain,
+            target: self, action: #selector(showWelcome))
+        embedSwiftUIView(TakesView(
+            onOpen: { [weak self] take in self?.open(take) },
+            onManageAccess: { [weak self] done in
+                guard let self else { return }
+                PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: self) { _ in
+                    DispatchQueue.main.async(execute: done)
+                }
+            }))
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !UserDefaults.standard.bool(forKey: Self.welcomedKey) else { return }
+        UserDefaults.standard.set(true, forKey: Self.welcomedKey)
+        showWelcome()
+    }
+
+    @objc private func showWelcome() {
+        let welcome = UIHostingController(rootView: TakesWelcomeView(onContinue: { [weak self] in
+            self?.dismiss(animated: true)
+        }))
+        welcome.modalPresentationStyle = .pageSheet
+        present(welcome, animated: true)
     }
 
     private func open(_ take: Take) {

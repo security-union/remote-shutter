@@ -457,3 +457,16 @@
 "About %@" = "約%@";
 "Share" = "共有";
 "Original" = "オリジナル";
+"Remote Shutter can only see the videos you selected." = "Remote Shutterは選択したビデオのみ表示できます。";
+"Manage" = "管理";
+"Every angle, in sync" = "すべてのアングルを同期";
+"One press records on every camera. Each take shows up here with all its angles." = "1回押すだけですべてのカメラで録画。各テイクがすべてのアングルと一緒にここに表示されます。";
+"Watch them together" = "一緒に見る";
+"Tap an angle to swap it, hear it or make it the hero." = "アングルをタップして、入れ替え、音声の選択、メインへの設定ができます。";
+"Share one video" = "1本のビデオで共有";
+"Continue" = "続ける";
+"Tap an angle" = "アングルをタップ";
+"Swap it with another camera, use its sound or make it the hero." = "別のカメラと入れ替える、この音声を使う、メインにする、が選べます。";
+"All the angles in one video." = "すべてのアングルを1本のビデオに。";
+"Kept in Photos" = "「写真」に保存";
+"Everything you shoot and every video you share is saved to the Remote Shutter album." = "撮影したものと共有したビデオはすべて「Remote Shutter」アルバムに保存されます。";

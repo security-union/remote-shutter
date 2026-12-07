@@ -327,6 +327,12 @@ reconnect), and a lane dying inside any ack window settles on the spot
 instead of running out the timeout.
 
 
+A first visit to Takes opens with one sheet saying what it is (`TakesWelcomeView`);
+the "?" on the list brings it back. On the player a system tip (TipKit, iOS 17
+and later) points at an angle once. With access to selected photos only, the
+list says so and offers the system's picker; albums need full access, so the
+list then reads every video the app can see and saves skip the album.
+
 ## Stitching: one video from every angle
 
 The player screen is also where a take becomes one video to share. One system
