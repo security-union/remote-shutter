@@ -333,7 +333,7 @@ final class TimeSyncTests: XCTestCase {
             CVPixelBufferPoolCreatePixelBuffer(nil, try XCTUnwrap(frames.pixelBufferPool), &buffer)
             XCTAssertTrue(frames.append(try XCTUnwrap(buffer), withPresentationTime: time(ofFrame: index)))
         }
-        XCTAssertTrue(sync.mark(at: time(ofFrame: lastFrame), directorMillis: 5_001_967))
+        XCTAssertTrue(sync.mark(at: time(ofFrame: lastFrame), directorMillis: 5_001_967, endsTheTake: true))
         video.markAsFinished()
         await writer.finishWriting()
         XCTAssertEqual(writer.status, .completed, "\(String(describing: writer.error))")
@@ -343,6 +343,9 @@ final class TimeSyncTests: XCTestCase {
         XCTAssertEqual(timeline.first, ClipSyncPoint(clipSeconds: 0, directorMillis: 5_000_000))
         XCTAssertEqual(timeline.last.directorMillis, 5_001_967)
         XCTAssertEqual(timeline.last.clipSeconds, Double(lastFrame) / 30, accuracy: 0.001)
+        // The sync track must not make the clip any longer than its picture.
+        let length = try await AVURLAsset(url: url).load(.duration).seconds
+        XCTAssertEqual(length, Double(lastFrame + 1) / 30, accuracy: 0.05)
     }
 
     func testAMovieWithoutSyncPointsHasNoTimeline() async throws {

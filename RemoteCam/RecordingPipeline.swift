@@ -336,7 +336,7 @@ class RecordingPipeline {
                                    hasClip: true)
             }
             if let clockOffsetMillis, self.lastVideoFrameTime.isValid {
-                self.markSyncPoint(at: self.lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis)
+                self.markSyncPoint(at: self.lastVideoFrameTime, clockOffsetMillis: clockOffsetMillis, endsTheTake: true)
             }
             SessionDebug.pipelinePhase("stop: finalizing")
             self.finalizeWriter(writer) { [weak self] in
@@ -712,11 +712,11 @@ class RecordingPipeline {
     /// Writes a sync point: the frame at `time` (on the capture session's
     /// clock) pinned to the director's clock, `clockOffsetMillis` away from
     /// this camera's.
-    private func markSyncPoint(at time: CMTime, clockOffsetMillis: Int64) {
+    private func markSyncPoint(at time: CMTime, clockOffsetMillis: Int64, endsTheTake: Bool = false) {
         guard let syncWriter else { return }
         let cameraMillis = SyncClock.millis(of: time, on: frameClock)
         let directorMillis = SyncClock.directorMillis(atCamera: cameraMillis, offsetMillis: clockOffsetMillis)
-        if !syncWriter.mark(at: time, directorMillis: directorMillis) {
+        if !syncWriter.mark(at: time, directorMillis: directorMillis, endsTheTake: endsTheTake) {
             logWarning("recording: sync point at \(time.seconds)s was not written")
         }
     }

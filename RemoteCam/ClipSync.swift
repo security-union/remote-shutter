@@ -102,6 +102,12 @@ final class ClipSyncWriter {
     /// two samples in 32 bits. Camera frames are stamped in nanoseconds, where
     /// that is 4.3 s: a take longer than that could not be closed.
     private static let timescale: CMTimeScale = 10_000
+    /// How long the take's last sample lasts: 10 ms, a fraction of a frame.
+    /// A sample lasts until the next one, and the last has no next. Left
+    /// open it borrows the length of the one before it, a whole take, and
+    /// the clip reports twice its length. Much shorter than this and it
+    /// falls below what the movie's own clock can count, and is lost.
+    private static let lastSampleDuration = CMTime(value: 100, timescale: timescale)
 
     /// Adds the sync track to `writer`. Nil if the writer will not take it.
     init?(writer: AVAssetWriter) {
@@ -125,9 +131,10 @@ final class ClipSyncWriter {
     }
 
     /// Pins the frame shown at `time` (on the writer's timeline) to
-    /// `directorMillis`. Returns false if the point could not be written.
+    /// `directorMillis`. `endsTheTake` marks the take's last point. Returns
+    /// false if the point could not be written.
     @discardableResult
-    func mark(at time: CMTime, directorMillis: UInt64) -> Bool {
+    func mark(at time: CMTime, directorMillis: UInt64, endsTheTake: Bool = false) -> Bool {
         guard input.isReadyForMoreMediaData else { return false }
         let item = AVMutableMetadataItem()
         item.identifier = ClipSyncTrack.identifier
@@ -135,6 +142,6 @@ final class ClipSyncWriter {
         item.value = NSNumber(value: Int64(clamping: directorMillis))
         let start = CMTimeConvertScale(time, timescale: Self.timescale, method: .default)
         return adaptor.append(AVTimedMetadataGroup(
-            items: [item], timeRange: CMTimeRange(start: start, duration: .invalid)))
+            items: [item], timeRange: CMTimeRange(start: start, duration: endsTheTake ? Self.lastSampleDuration : .invalid)))
     }
 }
