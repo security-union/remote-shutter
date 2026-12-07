@@ -164,10 +164,10 @@ final class TakePlayerModel: ObservableObject {
         setLayout(.hero)
     }
 
-    /// Each angle's frame inside a canvas of `size`, by angle.
-    func frames(in size: CGSize) -> [Int: CGRect] {
-        let frames = StitchFrames.frames(aspects: order.map { tiles[$0].aspect }, layout: layout, in: size)
-        return Dictionary(uniqueKeysWithValues: zip(order, frames))
+    /// The stitched video as arranged: its size in pixels and each angle's frame in it, by angle.
+    var video: (size: CGSize, frames: [Int: CGRect]) {
+        let video = StitchFrames.video(aspects: order.map { tiles[$0].aspect }, layout: layout, shape: shape)
+        return (video.size, Dictionary(uniqueKeysWithValues: zip(order, video.frames)))
     }
 
     /// Stitches the take as it is arranged on screen into one video at `url`.

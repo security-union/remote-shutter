@@ -164,11 +164,12 @@ struct TakePlayerView: View {
     /// The stitched video's frame, as large as fits, with every angle where
     /// the video will have it.
     private func canvas(in size: CGSize) -> some View {
-        let canvas = AVMakeRect(aspectRatio: model.shape.renderSize, insideRect: CGRect(origin: .zero, size: size)).size
-        let frames = model.frames(in: canvas)
+        let video = model.video
+        let canvas = AVMakeRect(aspectRatio: video.size, insideRect: CGRect(origin: .zero, size: size)).size
+        let scale = canvas.width / max(video.size.width, 1)
         return ZStack(alignment: .topLeading) {
             ForEach(model.tiles.indices, id: \.self) { index in
-                let frame = frames[index] ?? .zero
+                let frame = (video.frames[index] ?? .zero).applying(CGAffineTransform(scaleX: scale, y: scale))
                 tileView(index)
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)

@@ -13,7 +13,8 @@ import CoreGraphics
 enum StitchShape: CaseIterable {
     case wide, tall, square
 
-    /// The stitched video's size in pixels.
+    /// The frame the angles are arranged in, in pixels. The stitched video
+    /// is this trimmed to the angles (`StitchFrames.video`).
     var renderSize: CGSize {
         switch self {
         case .wide: return CGSize(width: 1920, height: 1080)
@@ -66,6 +67,18 @@ enum StitchFrames {
         case .grid: return grid(aspects, in: frame, gap: gap)
         case .hero: return hero(aspects, in: frame, gap: gap)
         }
+    }
+
+    /// The stitched video: its size in pixels and each angle's frame in it.
+    /// The angles are arranged for `shape`, then the video is trimmed to
+    /// them, so it has no empty band along any edge.
+    static func video(aspects: [CGFloat], layout: StitchLayout, shape: StitchShape) -> (size: CGSize, frames: [CGRect]) {
+        let frames = frames(aspects: aspects, layout: layout, in: shape.renderSize)
+        guard let first = frames.first else { return (shape.renderSize, []) }
+        let all = frames.reduce(first) { $0.union($1) }
+        // Encoders want even sizes.
+        let size = CGSize(width: (all.width / 2).rounded(.up) * 2, height: (all.height / 2).rounded(.up) * 2)
+        return (size, frames.map { $0.offsetBy(dx: -all.minX, dy: -all.minY) })
     }
 
     /// The shape that leaves the least of the frame empty for these angles.
@@ -235,8 +248,8 @@ enum TakeExporter {
             _ = try add(sound, of: angles[audible])
         }
 
-        let frames = StitchFrames.frames(aspects: pictures.map { $0.shown.width / $0.shown.height },
-                                         layout: layout, in: shape.renderSize)
+        let (size, frames) = StitchFrames.video(aspects: pictures.map { $0.shown.width / $0.shown.height },
+                                                layout: layout, shape: shape)
         let instruction = AVMutableVideoCompositionInstruction()
         instruction.timeRange = CMTimeRange(start: .zero, duration: length)
         instruction.layerInstructions = zip(pictures, frames).map { picture, frame in
@@ -251,7 +264,7 @@ enum TakeExporter {
         }
         let video = AVMutableVideoComposition()
         video.instructions = [instruction]
-        video.renderSize = shape.renderSize
+        video.renderSize = size
         video.frameDuration = CMTime(value: 1, timescale: 30)
 
         // HEVC where the device can write it; older phones cannot.

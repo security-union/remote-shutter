@@ -113,6 +113,23 @@ final class TakesTests: XCTestCase {
         XCTAssertEqual(StitchFrames.shape(for: [upright, upright], layout: .hero), .tall)
     }
 
+    /// Two upright angles side by side are a little wider than a square:
+    /// the video is trimmed to them and has no band above or below.
+    func testTheVideoIsTrimmedToItsAngles() {
+        for shape in StitchShape.allCases {
+            for layout in StitchLayout.allCases {
+                let video = StitchFrames.video(aspects: [upright, upright, sideways], layout: layout, shape: shape)
+                let all = video.frames.dropFirst().reduce(video.frames[0]) { $0.union($1) }
+                XCTAssertEqual(all.minX, 0, accuracy: 0.01)
+                XCTAssertEqual(all.minY, 0, accuracy: 0.01)
+                XCTAssertEqual(all.width, video.size.width, accuracy: 2)
+                XCTAssertEqual(all.height, video.size.height, accuracy: 2)
+            }
+        }
+        let pair = StitchFrames.video(aspects: [upright, upright], layout: .grid, shape: .square)
+        XCTAssertEqual(pair.size, CGSize(width: 1080, height: 954))
+    }
+
     func testAStitchedVideoIsNotAnAngleOfItsTake() {
         let name = CaptureFileName.stitched(stamp: "20261206-192333")
         XCTAssertTrue(TakeGrouping.takes(from: [file(name)]).isEmpty)
@@ -142,7 +159,7 @@ final class TakesTests: XCTestCase {
         let tracks = try await asset.loadTracks(withMediaType: .video)
         XCTAssertEqual(tracks.count, 1)
         let size = try await XCTUnwrap(tracks.first).load(.naturalSize)
-        XCTAssertEqual(size, StitchShape.tall.renderSize)
+        XCTAssertEqual(size, StitchFrames.video(aspects: [128.0 / 72.0, 72.0 / 128.0], layout: .hero, shape: .tall).size)
         let length = try await asset.load(.duration).seconds
         XCTAssertEqual(length, 0.8, accuracy: 0.05)
     }

@@ -335,7 +335,8 @@ a strip) and the shape (wide, tall, square); tapping an angle opens a menu to
 swap cameras, pick whose sound plays, or make it the hero. `StitchFrames`
 (TakeStitch.swift) decides where each angle goes, and both the screen and
 `TakeExporter` ask it, so the video matches what the screen shows. Angles keep
-their own shape: nothing is cropped. The shape starts on the one that leaves
+their own shape: nothing is cropped. The video is trimmed to the angles, so
+it has no empty band along an edge. The shape starts on the one that leaves
 the least of the frame empty.
 
 The exporter lines the clips up from their sync points, at the take's pace,
