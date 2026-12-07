@@ -308,8 +308,8 @@ final class TakesViewController: UIViewController {
 }
 
 /// Hosts one take's player. Everything around the picture is the system's
-/// own: the navigation bar's share button, a toolbar with a menu for the
-/// layout and one for the shape, and the share sheet.
+/// own: the navigation bar's share button, the menu next to it for the
+/// layout and the shape, and the share sheet.
 final class TakePlayerViewController: UIViewController {
     private let take: Take
     private let model = TakePlayerModel()
@@ -338,17 +338,13 @@ final class TakePlayerViewController: UIViewController {
             }
     }
 
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        navigationController?.setToolbarHidden(false, animated: animated)
-    }
-
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        navigationController?.setToolbarHidden(true, animated: animated)
         stitching?.cancel()
     }
 
+    /// The navigation bar's two buttons: one menu holding the layout and the
+    /// shape, and share, which is a spinner while the video is being made.
     private func showBars(layout: StitchLayout, shape: StitchShape, canShare: Bool) {
         let layouts = StitchLayout.allCases.map { choice in
             UIAction(title: choice.title, state: choice == layout ? .on : .off) { [weak self] _ in
@@ -360,23 +356,26 @@ final class TakePlayerViewController: UIViewController {
                 self?.model.setShape(choice)
             }
         }
-        let items = [
-            UIBarButtonItem(title: layout.title, image: nil, primaryAction: nil, menu: UIMenu(children: layouts)),
-            UIBarButtonItem.flexibleSpace(),
-            UIBarButtonItem(title: shape.title, image: nil, primaryAction: nil, menu: UIMenu(children: shapes)),
-        ]
-        items.forEach { $0.isEnabled = canShare && stitching == nil }
-        toolbarItems = items
+        let arrange = UIBarButtonItem(
+            title: NSLocalizedString("Layout", comment: ""), image: UIImage(systemName: "square.grid.2x2"),
+            primaryAction: nil,
+            menu: UIMenu(children: [
+                UIMenu(title: NSLocalizedString("Layout", comment: ""), options: .displayInline, children: layouts),
+                UIMenu(title: NSLocalizedString("Shape", comment: ""), options: .displayInline, children: shapes),
+            ]))
+        arrange.isEnabled = canShare && stitching == nil
 
+        let share: UIBarButtonItem
         if stitching != nil {
             let spinner = UIActivityIndicatorView(style: .medium)
             spinner.startAnimating()
-            navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
+            share = UIBarButtonItem(customView: spinner)
         } else {
-            let share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
+            share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
             share.isEnabled = canShare
-            navigationItem.rightBarButtonItem = share
         }
+        // The first is the outermost: share sits at the edge.
+        navigationItem.rightBarButtonItems = [share, arrange]
     }
 
     private func showBars() {
@@ -409,7 +408,7 @@ final class TakePlayerViewController: UIViewController {
                 self.present(alert, animated: true)
             } else {
                 let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-                sheet.popoverPresentationController?.barButtonItem = self.navigationItem.rightBarButtonItem
+                sheet.popoverPresentationController?.barButtonItem = self.navigationItem.rightBarButtonItems?.first
                 self.present(sheet, animated: true)
             }
         }

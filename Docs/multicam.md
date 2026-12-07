@@ -329,8 +329,8 @@ instead of running out the timeout.
 
 ## Stitching: one video from every angle
 
-The player screen is also where a take becomes one video to share. Two system
-menus in the toolbar pick the layout (grid, or a hero with the other angles in
+The player screen is also where a take becomes one video to share. One system
+menu in the navigation bar picks the layout (grid, or a hero with the other angles in
 a strip) and the shape (wide, tall, square); tapping an angle opens a menu to
 swap cameras, pick whose sound plays, or make it the hero. `StitchFrames`
 (TakeStitch.swift) decides where each angle goes, and both the screen and
