@@ -51,6 +51,7 @@ struct TakesView: View {
                 onManageAccess { Task { await reload() } }
             }
             .font(.footnote.weight(.semibold))
+            .fixedSize()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -101,7 +102,7 @@ struct TakesView: View {
             Image(systemName: icon)
                 .font(.system(size: 44, weight: .light))
                 .foregroundColor(AppTheme.accent)
-            Text(title).font(.headline)
+            Text(title).font(.headline).multilineTextAlignment(.center)
             Text(detail)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
@@ -286,21 +287,26 @@ struct TakePlayerView: View {
             Color.black
             PlayerLayerView(player: tile.player)
                 .opacity(model.hasPicture(index) ? 1 : 0)
-            HStack(spacing: 6) {
-                if model.audibleIndex == index {
-                    Image(systemName: "speaker.wave.2.fill")
+            // The note sits under the name, so a long one never squeezes it.
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    if model.audibleIndex == index {
+                        Image(systemName: "speaker.wave.2.fill")
+                    }
+                    Text(tile.cameraName)
                 }
-                Text(tile.cameraName).lineLimit(1)
                 if !tile.isSynced {
-                    Text(NSLocalizedString("Not synced", comment: "")).lineLimit(1)
+                    Text(NSLocalizedString("Not synced", comment: ""))
                         .foregroundColor(AppTheme.accent)
                 }
             }
+            .lineLimit(1)
             .font(.caption.weight(.semibold))
+            .minimumScaleFactor(0.7)
             .foregroundColor(.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Capsule().fill(Color.black.opacity(0.55)))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
             .padding(6)
         }
         .clipped()
@@ -568,6 +574,7 @@ final class TakeShareController: UIViewController {
         if let high = qualities.firstIndex(of: .high) {
             quality.setEnabled(model.hasDetailBeyond1080p, forSegmentAt: high)
         }
+        quality.apportionsSegmentWidthsByContent = true
         quality.addAction(UIAction { [weak self] _ in self?.showChoice() }, for: .valueChanged)
         for label in [details, percent, timeLeft, keepOpen] {
             label.numberOfLines = 0
@@ -580,6 +587,8 @@ final class TakeShareController: UIViewController {
         percent.textColor = .label
         keepOpen.text = NSLocalizedString("Keep Remote Shutter open.", comment: "")
         start.configuration?.buttonSize = .large
+        start.configuration?.titleLineBreakMode = .byWordWrapping
+        start.configuration?.titleAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [quality, details, start, percent, bar, timeLeft, keepOpen])
         stack.axis = .vertical

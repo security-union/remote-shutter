@@ -25,6 +25,7 @@ struct WelcomeSheet: View {
                         Text(title)
                             .font(.largeTitle.bold())
                             .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.6)
                         if let subtitle {
                             Text(subtitle)
                                 .font(.body)
@@ -45,6 +46,7 @@ struct WelcomeSheet: View {
                                 Text(point.title).font(.headline)
                                 Text(point.detail).font(.subheadline).foregroundColor(.secondary)
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -52,7 +54,7 @@ struct WelcomeSheet: View {
                 .padding(.bottom, 16)
             }
             Button(action: onContinue, label: {
-                Text(buttonTitle).frame(maxWidth: .infinity)
+                Text(buttonTitle).multilineTextAlignment(.center).frame(maxWidth: .infinity)
             })
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
