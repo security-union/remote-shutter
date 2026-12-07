@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Ambil gambar menggunakan pengatup jauh";
+"NSMicrophoneUsageDescription" = "Tambah audio pada video yang dirakam dengan Remote Shutter";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter menyimpan foto dan video anda ke Foto dan memainkan rakaman anda dari situ.";
+"NSBluetoothAlwaysUsageDescription" = "Benarkan kamera bersambung dengan pengatup jauh";
+"NSBluetoothPeripheralUsageDescription" = "Benarkan kamera bersambung dengan pengatup jauh";
+"NSLocalNetworkUsageDescription" = "Benarkan kamera bersambung dengan pengatup jauh";

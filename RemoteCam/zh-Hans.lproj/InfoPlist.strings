@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "使用遥控快门拍照";
+"NSMicrophoneUsageDescription" = "为使用 Remote Shutter 拍摄的视频添加声音";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter 会将你的照片和视频保存到“照片”，并从那里播放你的镜次。";
+"NSBluetoothAlwaysUsageDescription" = "允许相机连接到遥控快门";
+"NSBluetoothPeripheralUsageDescription" = "允许相机连接到遥控快门";
+"NSLocalNetworkUsageDescription" = "允许相机连接到遥控快门";

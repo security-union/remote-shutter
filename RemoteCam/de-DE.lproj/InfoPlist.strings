@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "RShutter";
+"NSCameraUsageDescription" = "Fotos mit einem Fernauslöser aufnehmen";
+"NSMicrophoneUsageDescription" = "Ton zu Videos hinzufügen, die mit Remote Shutter aufgenommen werden";
+"NSPhotoLibraryUsageDescription" = "Remote Shutter sichert deine Fotos und Videos in Fotos und spielt deine Takes von dort ab.";
+"NSBluetoothAlwaysUsageDescription" = "Der Kamera erlauben, sich mit dem Fernauslöser zu verbinden";
+"NSBluetoothPeripheralUsageDescription" = "Der Kamera erlauben, sich mit dem Fernauslöser zu verbinden";
+"NSLocalNetworkUsageDescription" = "Der Kamera erlauben, sich mit dem Fernauslöser zu verbinden";
