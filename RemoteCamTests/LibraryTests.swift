@@ -119,6 +119,31 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(ShotSearch.days(days, matching: "").count, 2)
     }
 
+    func testAPeriodCountsWholeDaysBackFromToday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let now = try XCTUnwrap(CaptureFileName.date(ofStamp: "20261210-150000"))
+        let thisMorning = shot("20261210-000500"), sixDaysAgo = shot("20261204-000500")
+        let sevenDaysAgo = shot("20261203-235900"), lastMonth = shot("20261105-120000")
+        func kept(_ period: ShotPeriod) -> [String] {
+            [thisMorning, sixDaysAgo, sevenDaysAgo, lastMonth]
+                .filter { period.keeps($0, now: now, calendar: calendar) }.map(\.stamp)
+        }
+        XCTAssertEqual(kept(.today), [thisMorning.stamp])
+        XCTAssertEqual(kept(.week), [thisMorning.stamp, sixDaysAgo.stamp])
+        XCTAssertEqual(kept(.month), [thisMorning.stamp, sixDaysAgo.stamp, sevenDaysAgo.stamp])
+        XCTAssertEqual(kept(.all).count, 4)
+    }
+
+    func testTheSpanIsOneDateForOneDayAndARangeForMore() throws {
+        XCTAssertNil(ShotSearch.span(of: []))
+        let oneDay = ShotSearch.days(of: [shot("20261209-220000"), shot("20261209-080000")])
+        let twoDays = ShotSearch.days(of: [shot("20261209-220000"), shot("20261201-080000")])
+        let single = try XCTUnwrap(ShotSearch.span(of: oneDay)), range = try XCTUnwrap(ShotSearch.span(of: twoDays))
+        XCTAssertNotEqual(single, range)
+        XCTAssertTrue(range.contains("1") && range.contains("9"))
+    }
+
     // MARK: - Arranging a shot, clips or stills
 
     func testAnArrangementStartsInOrderInTheShapeThatFitsItsAngles() {

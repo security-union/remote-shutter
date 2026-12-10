@@ -446,6 +446,10 @@
 "No Photos" = "कोई फ़ोटो नहीं";
 "No Videos" = "कोई वीडियो नहीं";
 "No Results" = "कोई परिणाम नहीं";
+"All Time" = "पूरा समय";
+"Today" = "आज";
+"Last 7 Days" = "पिछले 7 दिन";
+"Last 30 Days" = "पिछले 30 दिन";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutter केवल वही फ़ोटो और वीडियो देख सकता है जो आपने चुने हैं।";
 "These photos are no longer in Photos." = "ये फ़ोटो अब Photos में नहीं हैं।";
 "Manage" = "प्रबंधित करें";

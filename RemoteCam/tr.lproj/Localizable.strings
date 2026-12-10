@@ -446,6 +446,10 @@
 "No Photos" = "Fotoğraf Yok";
 "No Videos" = "Video Yok";
 "No Results" = "Sonuç Yok";
+"All Time" = "Tüm Zamanlar";
+"Today" = "Bugün";
+"Last 7 Days" = "Son 7 Gün";
+"Last 30 Days" = "Son 30 Gün";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutter yalnızca seçtiğiniz fotoğrafları ve videoları görebilir.";
 "These photos are no longer in Photos." = "Bu fotoğraflar artık Fotoğraflar'da değil.";
 "Manage" = "Yönet";

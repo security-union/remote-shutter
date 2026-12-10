@@ -446,6 +446,10 @@
 "No Photos" = "Нет фото";
 "No Videos" = "Нет видео";
 "No Results" = "Нет результатов";
+"All Time" = "За всё время";
+"Today" = "Сегодня";
+"Last 7 Days" = "Последние 7 дней";
+"Last 30 Days" = "Последние 30 дней";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutter видит только выбранные вами фото и видео.";
 "These photos are no longer in Photos." = "Этих фото больше нет в «Фото».";
 "Manage" = "Управлять";

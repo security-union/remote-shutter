@@ -290,8 +290,14 @@ stitcher and sharing are for everyone.
 The grid is in days, newest first, under a heading that says "Today",
 "Yesterday" or the date and stays at the top while its day scrolls
 (`ShotSearch.days`). The navigation bar has the system's search field. It
-finds a shot by a camera's name or by its day, so "guitar", "today" and
-"December" all work.
+finds a shot by a camera's name or by its day, so a camera called "Guitar",
+"today" and "December" all work. It reads names and dates, never what is in the
+picture.
+
+The filter menu has two groups: the kind of shot (All Items, Photos, Videos)
+and how far back to go (All Time, Today, Last 7 Days, Last 30 Days,
+`ShotPeriod`). On iOS 26 and later the navigation bar's subtitle says which
+dates are on the page, "Dec 1 – 9, 2026" (`ShotSearch.span`).
 
 Playing a shot is the clip sync section above, run backwards. `ShotSchedule`
 puts every angle on one timeline that starts at the first frame any camera

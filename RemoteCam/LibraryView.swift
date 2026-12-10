@@ -20,6 +20,7 @@ import UIKit
 /// set it and the grid reads it.
 final class LibraryFilterModel: ObservableObject {
     @Published var filter = ShotFilter.all
+    @Published var period = ShotPeriod.all
     /// What is typed in the search field.
     @Published var query = ""
 }
@@ -29,6 +30,8 @@ final class LibraryFilterModel: ObservableObject {
 struct LibraryView: View {
     @ObservedObject var filtering: LibraryFilterModel
     let onOpen: (Shot) -> Void
+    /// Hears which dates are on the page, for the navigation bar's subtitle. Nil when there are none.
+    let onSpan: (String?) -> Void
     /// Opens the system's picker for which photos the app may see, then
     /// calls back when it closes.
     let onManageAccess: (@escaping () -> Void) -> Void
@@ -53,6 +56,17 @@ struct LibraryView: View {
             }
         }
         .task { await reload() }
+        .onChange(of: ShotSearch.span(of: shownDays)) { onSpan($0) }
+    }
+
+    /// The shots of the kind and the period picked.
+    private var picked: [Shot] {
+        (shots ?? []).filter { filtering.filter.keeps($0) && filtering.period.keeps($0) }
+    }
+
+    /// What is on the page: the picked shots the search keeps, in days.
+    private var shownDays: [ShotDay] {
+        ShotSearch.days(ShotSearch.days(of: picked), matching: filtering.query)
     }
 
     /// Says why shots may be missing and offers the system's picker to add more.
@@ -80,22 +94,17 @@ struct LibraryView: View {
                     detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
                     action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
         } else if let shots {
-            let kind = shots.filter(filtering.filter.keeps)
-            let shown = ShotSearch.days(ShotSearch.days(of: kind), matching: filtering.query)
+            let shown = shownDays
             if shots.isEmpty {
                 message(icon: "square.grid.2x2",
                         title: NSLocalizedString("No shots yet", comment: ""),
                         detail: NSLocalizedString("Shoot with a director and its cameras. Every angle shows up here.", comment: ""),
                         action: nil)
-            } else if kind.isEmpty {
-                // There are shots, and the filter leaves none of them.
-                message(icon: filtering.filter == .photos ? "photo" : "video",
-                        title: NSLocalizedString(filtering.filter == .photos ? "No Photos" : "No Videos", comment: ""),
-                        detail: nil, action: nil)
             } else if shown.isEmpty {
-                message(icon: "magnifyingglass",
-                        title: NSLocalizedString("No Results", comment: "a search found nothing"),
-                        detail: nil, action: nil)
+                // There are shots, and what was picked or typed leaves none of them.
+                let nothing = Self.nothingFound(filter: filtering.filter, isNarrowedFurther:
+                    filtering.period != .all || !filtering.query.trimmingCharacters(in: .whitespaces).isEmpty)
+                message(icon: nothing.icon, title: nothing.title, detail: nil, action: nil)
             } else {
                 ScrollView {
                     LazyVGrid(columns: Self.columns, spacing: Self.gap, pinnedViews: [.sectionHeaders]) {
@@ -112,6 +121,16 @@ struct LibraryView: View {
             }
         } else {
             ProgressView()
+        }
+    }
+
+    /// What an empty page says. Only the kind filter in the way: there are
+    /// none of that kind. Anything more: nothing was found.
+    private static func nothingFound(filter: ShotFilter, isNarrowedFurther: Bool) -> (icon: String, title: String) {
+        switch (filter, isNarrowedFurther) {
+        case (.photos, false): return ("photo", NSLocalizedString("No Photos", comment: ""))
+        case (.videos, false): return ("video", NSLocalizedString("No Videos", comment: ""))
+        default: return ("magnifyingglass", NSLocalizedString("No Results", comment: "a search found nothing"))
         }
     }
 
@@ -402,7 +421,8 @@ final class LibraryViewController: UIViewController, UISearchResultsUpdating {
         super.viewDidLoad()
         LibraryTips.configure()
         navigationItem.title = NSLocalizedString("Library", comment: "")
-        watching = filtering.$filter.sink { [weak self] in self?.showBar(filter: $0) }
+        watching = Publishers.CombineLatest(filtering.$filter, filtering.$period)
+            .sink { [weak self] filter, period in self?.showBar(filter: filter, period: period) }
         search.searchResultsUpdater = self
         // The grid itself shows what was found.
         search.obscuresBackgroundDuringPresentation = false
@@ -410,6 +430,10 @@ final class LibraryViewController: UIViewController, UISearchResultsUpdating {
         embedSwiftUIView(LibraryView(
             filtering: filtering,
             onOpen: { [weak self] shot in self?.open(shot) },
+            onSpan: { [weak self] span in
+                // The dates on the page, under the title, where the system puts a subtitle.
+                if #available(iOS 26.0, *) { self?.navigationItem.subtitle = span }
+            },
             onManageAccess: { [weak self] done in
                 guard let self else { return }
                 PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: self) { _ in
@@ -434,18 +458,30 @@ final class LibraryViewController: UIViewController, UISearchResultsUpdating {
     }
 
     /// The navigation bar's two buttons: the filter menu, as Photos has it
-    /// on an album, and the "?". The filter's mark fills in while it hides anything.
-    private func showBar(filter: ShotFilter) {
-        let choices = ShotFilter.allCases.map { choice in
+    /// on an album, and the "?". The menu picks the kind of shot and how far
+    /// back to go. Its mark fills in while it hides anything.
+    private func showBar(filter: ShotFilter, period: ShotPeriod) {
+        let kinds = ShotFilter.allCases.map { choice in
             UIAction(title: choice.title, state: choice == filter ? .on : .off) { [weak self] _ in
                 logInfo("library: filter → \(choice)")
                 self?.filtering.filter = choice
             }
         }
-        let mark = filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
+        let periods = ShotPeriod.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == period ? .on : .off) { [weak self] _ in
+                logInfo("library: period → \(choice)")
+                self?.filtering.period = choice
+            }
+        }
+        let hidesNothing = filter == .all && period == .all
+        let mark = hidesNothing ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
         let filterButton = UIBarButtonItem(
             title: NSLocalizedString("Filter", comment: ""), image: UIImage(systemName: mark),
-            primaryAction: nil, menu: UIMenu(options: .singleSelection, children: choices))
+            primaryAction: nil,
+            menu: UIMenu(children: [
+                UIMenu(options: [.displayInline, .singleSelection], children: kinds),
+                UIMenu(options: [.displayInline, .singleSelection], children: periods),
+            ]))
         let help = UIBarButtonItem(
             image: UIImage(systemName: "questionmark.circle"), style: .plain,
             target: self, action: #selector(showWelcome))

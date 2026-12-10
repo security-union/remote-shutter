@@ -446,6 +446,10 @@
 "No Photos" = "写真なし";
 "No Videos" = "ビデオなし";
 "No Results" = "結果なし";
+"All Time" = "すべての期間";
+"Today" = "今日";
+"Last 7 Days" = "過去7日間";
+"Last 30 Days" = "過去30日間";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutterは、選択した写真とビデオのみ表示できます。";
 "These photos are no longer in Photos." = "これらの写真は「写真」にもうありません。";
 "Manage" = "管理";

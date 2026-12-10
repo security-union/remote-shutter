@@ -446,6 +446,10 @@
 "No Photos" = "Không có ảnh";
 "No Videos" = "Không có video";
 "No Results" = "Không có kết quả";
+"All Time" = "Mọi lúc";
+"Today" = "Hôm nay";
+"Last 7 Days" = "7 ngày qua";
+"Last 30 Days" = "30 ngày qua";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutter chỉ có thể xem các ảnh và video bạn đã chọn.";
 "These photos are no longer in Photos." = "Các ảnh này không còn trong Ảnh nữa.";
 "Manage" = "Quản lý";

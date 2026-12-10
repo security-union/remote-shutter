@@ -340,6 +340,10 @@
 "No Photos" = "Aucune photo";
 "No Videos" = "Aucune vidéo";
 "No Results" = "Aucun résultat";
+"All Time" = "Toutes les dates";
+"Today" = "Aujourd'hui";
+"Last 7 Days" = "7 derniers jours";
+"Last 30 Days" = "30 derniers jours";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutter ne voit que les photos et les vidéos que vous avez sélectionnées.";
 "These photos are no longer in Photos." = "Ces photos ne sont plus dans Photos.";
 "Manage" = "Gérer";

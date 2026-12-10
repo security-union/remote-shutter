@@ -109,8 +109,53 @@ struct ShotDay: Identifiable, Equatable {
     }()
 }
 
+/// How far back the library goes.
+enum ShotPeriod: CaseIterable {
+    case all, today, week, month
+
+    var title: String {
+        switch self {
+        case .all: return NSLocalizedString("All Time", comment: "")
+        case .today: return NSLocalizedString("Today", comment: "")
+        case .week: return NSLocalizedString("Last 7 Days", comment: "")
+        case .month: return NSLocalizedString("Last 30 Days", comment: "")
+        }
+    }
+
+    /// Days counted back from today, today included. Nil for no limit.
+    private var days: Int? {
+        switch self {
+        case .all: return nil
+        case .today: return 1
+        case .week: return 7
+        case .month: return 30
+        }
+    }
+
+    /// Whether the shot was fired within the period. Whole days count: the
+    /// last 7 days are today and the six before it. A shot with no readable
+    /// date is only kept by `all`.
+    func keeps(_ shot: Shot, now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard let days else { return true }
+        guard let date = shot.date,
+              let first = calendar.date(byAdding: .day, value: 1 - days, to: calendar.startOfDay(for: now))
+        else { return false }
+        return date >= first
+    }
+}
+
 /// Finding shots in the library: by day, and by what is typed in the search field.
 enum ShotSearch {
+    /// The first and the last day among `days`, in the system's words:
+    /// "Dec 1 – 9, 2026", or one date when they are all of one day.
+    static func span(of days: [ShotDay]) -> String? {
+        guard let first = days.map(\.day).min(), let last = days.map(\.day).max() else { return nil }
+        let formatter = DateIntervalFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: first, to: last)
+    }
+
     /// The shots in days, in the order given, so newest first stays newest
     /// first. A shot whose name holds no readable date goes under 1970's first day.
     static func days(of shots: [Shot], calendar: Calendar = .current) -> [ShotDay] {
