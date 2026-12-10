@@ -317,33 +317,33 @@ struct ShotPlayerView: View {
 
     /// Tapping an angle opens the system menu for its place in the frame.
     private func tileMenu(_ index: Int) -> some View {
-        let place = model.order.firstIndex(of: index) ?? 0
-        return Menu {
+        AngleMenuButton(label: model.tiles[index].cameraName) { [model] in
+            let place = model.order.firstIndex(of: index) ?? 0
+            var items: [UIMenuElement] = []
             if model.tiles.count > 1 {
-                Section(NSLocalizedString("Show here", comment: "")) {
-                    ForEach(model.tiles.indices, id: \.self) { other in
-                        Button(action: { LibraryTips.angleMenuUsed(); model.show(other, inPlace: place) }, label: {
-                            if other == index {
-                                Label(model.tiles[other].cameraName, systemImage: "checkmark")
-                            } else {
-                                Text(model.tiles[other].cameraName)
-                            }
-                        })
+                let angles = model.tiles.indices.map { other in
+                    UIAction(title: model.tiles[other].cameraName, state: other == index ? .on : .off) { _ in
+                        LibraryTips.angleMenuUsed()
+                        model.show(other, inPlace: place)
                     }
                 }
+                items.append(UIMenu(title: NSLocalizedString("Show here", comment: ""),
+                                    options: .displayInline, children: angles))
             }
-            Button(action: { LibraryTips.angleMenuUsed(); model.audibleIndex = index }, label: {
-                Label(NSLocalizedString("Use this sound", comment: ""), systemImage: "speaker.wave.2")
+            items.append(UIAction(title: NSLocalizedString("Use this sound", comment: ""),
+                                  image: UIImage(systemName: "speaker.wave.2")) { _ in
+                LibraryTips.angleMenuUsed()
+                model.audibleIndex = index
             })
             if model.tiles.count > 1 {
-                Button(action: { LibraryTips.angleMenuUsed(); model.makeHero(place: place) }, label: {
-                    Label(NSLocalizedString("Make hero", comment: ""), systemImage: "star")
+                items.append(UIAction(title: NSLocalizedString("Make hero", comment: ""),
+                                      image: UIImage(systemName: "star")) { _ in
+                    LibraryTips.angleMenuUsed()
+                    model.makeHero(place: place)
                 })
             }
-        } label: {
-            Color.clear.contentShape(Rectangle())
+            return items
         }
-        .accessibilityLabel(model.tiles[index].cameraName)
     }
 
     private var controls: some View {
@@ -377,6 +377,38 @@ struct ShotPlayerView: View {
     private static func clock(_ seconds: Double) -> String {
         let whole = Int(seconds.rounded(.down))
         return String(format: "%d:%02d", whole / 60, whole % 60)
+    }
+}
+
+/// A clear button the size of its angle that opens the system menu on a
+/// tap. It is UIKit's button because a SwiftUI `Menu` on a Mac ignores its
+/// label and draws itself as a small pull-down in the middle of the picture.
+/// With the iPad's behavior the button stays the whole angle on every device.
+private struct AngleMenuButton: UIViewRepresentable {
+    let label: String
+    /// The menu's items, asked for each time it opens.
+    let items: @MainActor () -> [UIMenuElement]
+
+    final class Coordinator {
+        var items: @MainActor () -> [UIMenuElement] = { [] }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIButton {
+        let button = UIButton(type: .custom)
+        button.showsMenuAsPrimaryAction = true
+        button.preferredBehavioralStyle = .pad
+        let coordinator = context.coordinator
+        button.menu = UIMenu(children: [UIDeferredMenuElement.uncached { done in
+            done(MainActor.assumeIsolated { coordinator.items() })
+        }])
+        return button
+    }
+
+    func updateUIView(_ button: UIButton, context: Context) {
+        context.coordinator.items = items
+        button.accessibilityLabel = label
     }
 }
 
