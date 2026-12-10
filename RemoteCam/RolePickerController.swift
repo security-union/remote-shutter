@@ -64,8 +64,8 @@ public class RolePickerController: UIViewController {
             onWatchRemote: { [weak self] in
                 self?.becomeWatchRemote()
             },
-            onTakes: { [weak self] in
-                self?.showTakes()
+            onLibrary: { [weak self] in
+                self?.showLibrary()
             }
         )
 
@@ -85,11 +85,9 @@ public class RolePickerController: UIViewController {
         present(ctrl, animated: true)
     }
 
-    /// The multi-angle player comes with the max-cameras pack and with Pro;
-    /// without either, the row leads to where they are sold.
-    func showTakes() {
-        guard StoreManager.shared.hasMaxCamerasFeature() else { return showSettings() }
-        navigationController?.pushViewController(TakesViewController(), animated: true)
+    /// The library is for everyone: nothing in it is behind a purchase.
+    func showLibrary() {
+        navigationController?.pushViewController(LibraryViewController(), animated: true)
     }
 
     func becomeMonitor() {

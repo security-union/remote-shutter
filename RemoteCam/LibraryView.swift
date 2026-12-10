@@ -1,5 +1,5 @@
 //
-//  TakesView.swift
+//  LibraryView.swift
 //  RemoteShutter
 //
 //  Created by Dario Lencina on 2026.
@@ -14,20 +14,35 @@ import SwiftUI
 import TipKit
 import UIKit
 
-// MARK: - The list of takes
+// MARK: - The grid of shots
 
-/// Every take in the "Remote Shutter" album, newest first.
-struct TakesView: View {
-    let onOpen: (Take) -> Void
+/// What the grid is narrowed to. The navigation bar's menu sets it and the grid reads it.
+final class LibraryFilterModel: ObservableObject {
+    @Published var filter = ShotFilter.all
+    @Published var period = ShotPeriod.all
+}
+
+/// Every shot in the "Remote Shutter" album, newest first, as a grid of
+/// squares under a heading for each day, the way Photos shows its days.
+struct LibraryView: View {
+    @ObservedObject var filtering: LibraryFilterModel
+    let onOpen: (Shot) -> Void
+    /// Hears which dates are on the page, for the navigation bar's subtitle. Nil when there are none.
+    let onSpan: (String?) -> Void
     /// Opens the system's picker for which photos the app may see, then
     /// calls back when it closes.
     let onManageAccess: (@escaping () -> Void) -> Void
 
     /// Nil until the library has been read.
-    @State private var takes: [Take]?
+    @State private var shots: [Shot]?
     @State private var canReadPhotos = true
     /// The app may see only the photos the user selected.
     @State private var seesSelectedOnly = false
+
+    /// The gap between two squares, as in Photos.
+    private static let gap: CGFloat = 2
+    /// Three squares across the narrowest iPhone, more where there is room.
+    private static let columns = [GridItem(.adaptive(minimum: 104), spacing: gap)]
 
     var body: some View {
         ZStack {
@@ -38,12 +53,18 @@ struct TakesView: View {
             }
         }
         .task { await reload() }
+        .onChange(of: ShotDays.span(of: shownDays)) { onSpan($0) }
     }
 
-    /// Says why takes may be missing and offers the system's picker to add more.
+    /// What is on the page: the shots of the kind and the period picked, in days.
+    private var shownDays: [ShotDay] {
+        ShotDays.days(of: (shots ?? []).filter { filtering.filter.keeps($0) && filtering.period.keeps($0) })
+    }
+
+    /// Says why shots may be missing and offers the system's picker to add more.
     private var selectedOnlyNotice: some View {
         HStack(spacing: 12) {
-            Text(NSLocalizedString("Remote Shutter can only see the videos you selected.", comment: ""))
+            Text(NSLocalizedString("Remote Shutter can only see the photos and videos you selected.", comment: ""))
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,33 +80,61 @@ struct TakesView: View {
     }
 
     @ViewBuilder private var content: some View {
-        Group {
-            if !canReadPhotos {
-                message(icon: "photo.on.rectangle.angled",
-                        title: NSLocalizedString("Takes live in Photos", comment: ""),
-                        detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
-                        action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
-            } else if let takes {
-                if takes.isEmpty {
-                    message(icon: "square.grid.2x2",
-                            title: NSLocalizedString("No takes yet", comment: ""),
-                            detail: NSLocalizedString("Record with a director and its cameras. Every angle shows up here, in sync.", comment: ""),
-                            action: nil)
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(takes) { take in
-                                Button(action: { onOpen(take) }, label: { TakeRow(take: take) })
-                                    .buttonStyle(.plain)
+        if !canReadPhotos {
+            message(icon: "photo.on.rectangle.angled",
+                    title: NSLocalizedString("Your shots live in Photos", comment: ""),
+                    detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
+                    action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
+        } else if let shots {
+            let shown = shownDays
+            if shots.isEmpty {
+                message(icon: "square.grid.2x2",
+                        title: NSLocalizedString("No shots yet", comment: ""),
+                        detail: NSLocalizedString("Shoot with a director and its cameras. Every angle shows up here.", comment: ""),
+                        action: nil)
+            } else if shown.isEmpty {
+                // There are shots, and what was picked leaves none of them.
+                let nothing = Self.nothingFound(filter: filtering.filter, period: filtering.period)
+                message(icon: nothing.icon, title: nothing.title, detail: nil, action: nil)
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: Self.columns, spacing: Self.gap, pinnedViews: [.sectionHeaders]) {
+                        ForEach(shown) { day in
+                            Section(header: dayHeading(day.title)) {
+                                ForEach(day.shots) { shot in
+                                    Button(action: { onOpen(shot) }, label: { ShotCell(shot: shot) })
+                                        .buttonStyle(.plain)
+                                }
                             }
                         }
-                        .padding(16)
                     }
                 }
-            } else {
-                ProgressView()
             }
+        } else {
+            ProgressView()
         }
+    }
+
+    /// What an empty page says. Only the kind in the way: there are none of
+    /// that kind. A period too: nothing in it.
+    private static func nothingFound(filter: ShotFilter, period: ShotPeriod) -> (icon: String, title: String) {
+        switch (filter, period) {
+        case (.photos, .all): return ("photo", NSLocalizedString("No Photos", comment: ""))
+        case (.videos, .all): return ("video", NSLocalizedString("No Videos", comment: ""))
+        default: return ("calendar", NSLocalizedString("No Results", comment: "the filters leave nothing"))
+        }
+    }
+
+    /// "Today", "Yesterday" or the date, over that day's shots. It stays at
+    /// the top while its day scrolls under it.
+    private func dayHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.title3.weight(.bold))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(.regularMaterial)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func reload() async {
@@ -93,20 +142,22 @@ struct TakesView: View {
         canReadPhotos = status == .authorized || status == .limited
         seesSelectedOnly = status == .limited
         guard canReadPhotos else { return }
-        takes = await Task.detached { TakeLibrary.takes() }.value
+        shots = await Task.detached { ShotLibrary.shots() }.value
     }
 
-    private func message(icon: String, title: String, detail: String,
+    private func message(icon: String, title: String, detail: String?,
                          action: (title: String, run: () -> Void)?) -> some View {
         VStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 44, weight: .light))
                 .foregroundColor(AppTheme.accent)
             Text(title).font(.headline).multilineTextAlignment(.center)
-            Text(detail)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+            if let detail {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
             if let action {
                 Button(action.title, action: action.run)
                     .font(.headline)
@@ -118,69 +169,72 @@ struct TakesView: View {
     }
 }
 
-private struct TakeRow: View {
-    let take: Take
+/// One shot as a square: its first angle, cropped to fill. A video carries
+/// the video mark, and a shot with more than one angle says how many.
+private struct ShotCell: View {
+    let shot: Shot
     @State private var thumbnail: UIImage?
 
-    private static let side: CGFloat = 72
+    /// Enough points for the widest square the grid makes.
+    private static let side: CGFloat = 208
 
     var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                Color.black
-                if let thumbnail {
-                    Image(uiImage: thumbnail).resizable().scaledToFill()
-                }
+        Color.black
+            .aspectRatio(1, contentMode: .fit)
+            .overlay(thumbnail.map { Image(uiImage: $0).resizable().scaledToFill() })
+            .clipped()
+            .overlay(marks, alignment: .bottom)
+            .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .task {
+                guard let first = shot.clips.first else { return }
+                thumbnail = await ShotLibrary.image(
+                    assetIdentifier: first.assetIdentifier, side: Self.side, fills: true)
             }
-            .frame(width: Self.side, height: Self.side)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline).foregroundColor(.primary)
-                Text(angles).font(.subheadline).foregroundColor(.secondary)
-            }
+    private var marks: some View {
+        HStack(spacing: 3) {
+            if shot.media == .video { Image(systemName: "video.fill") }
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.body.weight(.semibold))
-                .foregroundColor(AppTheme.accent.opacity(0.6))
+            if shot.clips.count > 1 {
+                Image(systemName: "square.on.square")
+                Text("\(shot.clips.count)")
+            }
         }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(.ultraThinMaterial)
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(AppTheme.glassBorder, lineWidth: 0.5))
-        )
-        .task {
-            guard let first = take.clips.first else { return }
-            thumbnail = await TakeLibrary.thumbnail(assetIdentifier: first.assetIdentifier, side: Self.side)
-        }
+        .font(.caption2.weight(.semibold))
+        .foregroundColor(.white)
+        .shadow(color: .black.opacity(0.6), radius: 2)
+        .padding(6)
     }
 
-    private var title: String {
-        take.date.map { DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .medium) } ?? take.stamp
-    }
-
-    private var angles: String {
-        take.clips.count == 1
+    /// What VoiceOver reads: what it is, when it was shot and how many angles.
+    private var label: String {
+        let kind = NSLocalizedString(shot.media == .photo ? "Photo" : "Video", comment: "")
+        let date = shot.date.map { DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .medium) }
+        let angles = shot.clips.count == 1
             ? NSLocalizedString("1 angle", comment: "")
-            : String(format: NSLocalizedString("%d angles", comment: ""), take.clips.count)
+            : String(format: NSLocalizedString("%d angles", comment: ""), shot.clips.count)
+        return [kind, date ?? shot.stamp, angles].joined(separator: ", ")
     }
 }
 
-// MARK: - What Takes is, shown once
+// MARK: - What the library is, shown once
 
-/// The sheet a first visit to Takes opens with: what the feature is, in
+/// The sheet a first visit to Shots opens with: what the feature is, in
 /// three lines and one button. The "?" on the list brings it back.
-struct TakesWelcomeView: View {
+struct LibraryWelcomeView: View {
     let onContinue: () -> Void
 
     var body: some View {
         WelcomeSheet(
-            title: NSLocalizedString("Takes", comment: ""),
+            title: NSLocalizedString("Library", comment: ""),
             points: [
                 .init(icon: "square.grid.2x2.fill",
                       title: NSLocalizedString("Every angle, in sync", comment: ""),
-                      detail: NSLocalizedString("One press records on every camera. Each take shows up here with all its angles.", comment: "")),
+                      detail: NSLocalizedString("One press fires every camera. Each shot shows up here with all its angles.", comment: "")),
                 .init(icon: "play.rectangle.fill",
                       title: NSLocalizedString("Watch them together", comment: ""),
                       detail: NSLocalizedString("Tap an angle to swap it, hear it or make it the hero.", comment: "")),
@@ -199,7 +253,7 @@ struct TakesWelcomeView: View {
 // MARK: - The tip on the player
 
 /// The system's tips, where the phone has them (iOS 17).
-enum TakesTips {
+enum LibraryTips {
     static func configure() {
         if #available(iOS 17.0, *) { try? Tips.configure() }
     }
@@ -221,7 +275,7 @@ private struct AngleTip: Tip {
     var options: [TipOption] { Tips.MaxDisplayCount(1) }
 }
 
-private struct AngleTipModifier: ViewModifier {
+struct AngleTipModifier: ViewModifier {
     let shows: Bool
 
     func body(content: Content) -> some View {
@@ -233,11 +287,11 @@ private struct AngleTipModifier: ViewModifier {
     }
 }
 
-// MARK: - One take, every angle in step
+// MARK: - One shot, every angle in step
 
-struct TakePlayerView: View {
-    let take: Take
-    @ObservedObject var model: TakePlayerModel
+struct ShotPlayerView: View {
+    let shot: Shot
+    @ObservedObject var model: ShotPlayerModel
 
     @State private var resumeAfterScrub = false
 
@@ -250,7 +304,9 @@ struct TakePlayerView: View {
                     Text(NSLocalizedString("These clips are no longer in Photos.", comment: ""))
                         .foregroundColor(.white.opacity(0.7))
                 } else {
-                    GeometryReader { geometry in canvas(in: geometry.size) }
+                    ShotCanvas(arrangement: $model.arrangement, names: model.tiles.map(\.cameraName), showsTip: true,
+                               extraItems: { index in [useThisSound(index)] },
+                               picture: tileView)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -258,27 +314,8 @@ struct TakePlayerView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .task { await model.load(take) }
+        .task { await model.load(shot) }
         .onDisappear { model.pause() }
-    }
-
-    /// The stitched video's frame, as large as fits, with every angle where
-    /// the video will have it.
-    private func canvas(in size: CGSize) -> some View {
-        let video = model.video
-        let canvas = AVMakeRect(aspectRatio: video.size, insideRect: CGRect(origin: .zero, size: size)).size
-        let scale = canvas.width / max(video.size.width, 1)
-        return ZStack(alignment: .topLeading) {
-            ForEach(model.tiles.indices, id: \.self) { index in
-                let frame = (video.frames[index] ?? .zero).applying(CGAffineTransform(scaleX: scale, y: scale))
-                tileView(index)
-                    .frame(width: frame.width, height: frame.height)
-                    .offset(x: frame.minX, y: frame.minY)
-            }
-        }
-        .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
-        .background(Color(white: 0.06))
-        .position(x: size.width / 2, y: size.height / 2)
     }
 
     private func tileView(_ index: Int) -> some View {
@@ -287,63 +324,17 @@ struct TakePlayerView: View {
             Color.black
             PlayerLayerView(player: tile.player)
                 .opacity(model.hasPicture(index) ? 1 : 0)
-            // The note sits under the name, so a long one never squeezes it.
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    if model.audibleIndex == index {
-                        Image(systemName: "speaker.wave.2.fill")
-                    }
-                    Text(tile.cameraName)
-                }
-                if !tile.isSynced {
-                    Text(NSLocalizedString("Not synced", comment: ""))
-                        .foregroundColor(AppTheme.accent)
-                }
-            }
-            .lineLimit(1)
-            .font(.caption.weight(.semibold))
-            .minimumScaleFactor(0.7)
-            .foregroundColor(.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
-            .padding(6)
+            AngleLabel(cameraName: tile.cameraName, isAudible: model.audibleIndex == index, isSynced: tile.isSynced)
         }
-        .clipped()
-        .overlay(tileMenu(index))
-        // The tip points at the first angle, where there is more than one to arrange.
-        .modifier(AngleTipModifier(shows: model.tiles.count > 1 && model.order.first == index))
     }
 
-    /// Tapping an angle opens the system menu for its place in the frame.
-    private func tileMenu(_ index: Int) -> some View {
-        let place = model.order.firstIndex(of: index) ?? 0
-        return Menu {
-            if model.tiles.count > 1 {
-                Section(NSLocalizedString("Show here", comment: "")) {
-                    ForEach(model.tiles.indices, id: \.self) { other in
-                        Button(action: { TakesTips.angleMenuUsed(); model.show(other, inPlace: place) }, label: {
-                            if other == index {
-                                Label(model.tiles[other].cameraName, systemImage: "checkmark")
-                            } else {
-                                Text(model.tiles[other].cameraName)
-                            }
-                        })
-                    }
-                }
-            }
-            Button(action: { TakesTips.angleMenuUsed(); model.audibleIndex = index }, label: {
-                Label(NSLocalizedString("Use this sound", comment: ""), systemImage: "speaker.wave.2")
-            })
-            if model.tiles.count > 1 {
-                Button(action: { TakesTips.angleMenuUsed(); model.makeHero(place: place) }, label: {
-                    Label(NSLocalizedString("Make hero", comment: ""), systemImage: "star")
-                })
-            }
-        } label: {
-            Color.clear.contentShape(Rectangle())
+    /// The one thing an angle's menu has for a clip that it does not have for a still.
+    private func useThisSound(_ index: Int) -> UIMenuElement {
+        UIAction(title: NSLocalizedString("Use this sound", comment: ""),
+                 image: UIImage(systemName: "speaker.wave.2")) { [model] _ in
+            LibraryTips.angleMenuUsed()
+            model.audibleIndex = index
         }
-        .accessibilityLabel(model.tiles[index].cameraName)
     }
 
     private var controls: some View {
@@ -403,20 +394,27 @@ private struct PlayerLayerView: UIViewRepresentable {
 
 // MARK: - UIKit shell
 
-/// Hosts the takes list and pushes the player for the take that is picked.
-/// A first visit opens with what Takes is; the "?" brings that back.
-final class TakesViewController: UIViewController {
-    private static let welcomedKey = "takes.welcomed"
+/// Hosts the grid of shots and pushes the screen for the shot that is
+/// picked: the player for clips, the stills side by side for photos.
+/// A first visit opens with what Shots is; the "?" brings that back.
+final class LibraryViewController: UIViewController {
+    private static let welcomedKey = "library.welcomed"
+    private let filtering = LibraryFilterModel()
+    private var watching: AnyCancellable?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        TakesTips.configure()
-        navigationItem.title = NSLocalizedString("Takes", comment: "")
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "questionmark.circle"), style: .plain,
-            target: self, action: #selector(showWelcome))
-        embedSwiftUIView(TakesView(
-            onOpen: { [weak self] take in self?.open(take) },
+        LibraryTips.configure()
+        navigationItem.title = NSLocalizedString("Library", comment: "")
+        watching = Publishers.CombineLatest(filtering.$filter, filtering.$period)
+            .sink { [weak self] filter, period in self?.showBar(filter: filter, period: period) }
+        embedSwiftUIView(LibraryView(
+            filtering: filtering,
+            onOpen: { [weak self] shot in self?.open(shot) },
+            onSpan: { [weak self] span in
+                // The dates on the page, under the title, where the system puts a subtitle.
+                if #available(iOS 26.0, *) { self?.navigationItem.subtitle = span }
+            },
             onManageAccess: { [weak self] done in
                 guard let self else { return }
                 PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: self) { _ in
@@ -433,31 +431,66 @@ final class TakesViewController: UIViewController {
     }
 
     @objc private func showWelcome() {
-        let welcome = UIHostingController(rootView: TakesWelcomeView(onContinue: { [weak self] in
+        let welcome = UIHostingController(rootView: LibraryWelcomeView(onContinue: { [weak self] in
             self?.dismiss(animated: true)
         }))
         welcome.modalPresentationStyle = .pageSheet
         present(welcome, animated: true)
     }
 
-    private func open(_ take: Take) {
-        navigationController?.pushViewController(TakePlayerViewController(take: take), animated: true)
+    /// The navigation bar's two buttons: the filter menu, as Photos has it
+    /// on an album, and the "?". The menu picks the kind of shot and how far
+    /// back to go. Its mark fills in while it hides anything.
+    private func showBar(filter: ShotFilter, period: ShotPeriod) {
+        let kinds = ShotFilter.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == filter ? .on : .off) { [weak self] _ in
+                logInfo("library: filter → \(choice)")
+                self?.filtering.filter = choice
+            }
+        }
+        let periods = ShotPeriod.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == period ? .on : .off) { [weak self] _ in
+                logInfo("library: period → \(choice)")
+                self?.filtering.period = choice
+            }
+        }
+        let hidesNothing = filter == .all && period == .all
+        let mark = hidesNothing ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
+        let filterButton = UIBarButtonItem(
+            title: NSLocalizedString("Filter", comment: ""), image: UIImage(systemName: mark),
+            primaryAction: nil,
+            menu: UIMenu(children: [
+                UIMenu(options: [.displayInline, .singleSelection], children: kinds),
+                UIMenu(options: [.displayInline, .singleSelection], children: periods),
+            ]))
+        let help = UIBarButtonItem(
+            image: UIImage(systemName: "questionmark.circle"), style: .plain,
+            target: self, action: #selector(showWelcome))
+        // The first is the outermost: the "?" keeps its place at the edge.
+        navigationItem.rightBarButtonItems = [help, filterButton]
+    }
+
+    private func open(_ shot: Shot) {
+        let screen: UIViewController = shot.media == .photo
+            ? ShotPhotosViewController(shot: shot) : ShotPlayerViewController(shot: shot)
+        navigationController?.pushViewController(screen, animated: true)
     }
 }
 
-/// Hosts one take's player. Everything around the picture is the system's
-/// own: the navigation bar's share button, the menu next to it for the
-/// layout and the shape, the sheet that makes the video and the share sheet.
-final class TakePlayerViewController: UIViewController {
-    private let take: Take
-    private let model = TakePlayerModel()
+/// Hosts one video shot's player. Everything around the picture is the
+/// system's own: the navigation bar's share button, the menu next to it for
+/// the layout and the shape (`ArrangeBar`), the sheet that makes the video
+/// and the share sheet.
+final class ShotPlayerViewController: UIViewController {
+    private let shot: Shot
+    private let model = ShotPlayerModel()
     private var watching: AnyCancellable?
     /// The videos made on this screen, by what went into them, so sharing
     /// the same thing twice renders it once.
-    private var made: [TakePlayerModel.Stitch: URL] = [:]
+    private var made: [ShotPlayerModel.Stitch: URL] = [:]
 
-    init(take: Take) {
-        self.take = take
+    init(shot: Shot) {
+        self.shot = shot
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -468,49 +501,27 @@ final class TakePlayerViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .black
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.title = take.date.map {
+        navigationItem.title = shot.date.map {
             DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .short)
         }
-        embedSwiftUIView(TakePlayerView(take: take, model: model))
-        watching = Publishers.CombineLatest3(model.$layout, model.$shape, model.$tiles)
-            .sink { [weak self] layout, shape, tiles in
-                self?.showBars(layout: layout, shape: shape, canShare: !tiles.isEmpty)
+        embedSwiftUIView(ShotPlayerView(shot: shot, model: model))
+        watching = Publishers.CombineLatest(model.$arrangement, model.$tiles)
+            .sink { [weak self] arrangement, tiles in
+                guard let self else { return }
+                self.navigationItem.rightBarButtonItems = ArrangeBar.items(
+                    arrangement, isEnabled: !tiles.isEmpty,
+                    onLayout: { [weak self] in self?.model.arrangement.setLayout($0) },
+                    onShape: { [weak self] in self?.model.arrangement.setShape($0) },
+                    onShare: { [weak self] in self?.shareTapped() })
             }
-    }
-
-    /// The navigation bar's two buttons: one menu holding the layout and the
-    /// shape, and share.
-    private func showBars(layout: StitchLayout, shape: StitchShape, canShare: Bool) {
-        let layouts = StitchLayout.allCases.map { choice in
-            UIAction(title: choice.title, state: choice == layout ? .on : .off) { [weak self] _ in
-                self?.model.setLayout(choice)
-            }
-        }
-        let shapes = StitchShape.allCases.map { choice in
-            UIAction(title: choice.title, state: choice == shape ? .on : .off) { [weak self] _ in
-                self?.model.setShape(choice)
-            }
-        }
-        let arrange = UIBarButtonItem(
-            title: NSLocalizedString("Layout", comment: ""), image: UIImage(systemName: "square.grid.2x2"),
-            primaryAction: nil,
-            menu: UIMenu(children: [
-                UIMenu(title: NSLocalizedString("Layout", comment: ""), options: .displayInline, children: layouts),
-                UIMenu(title: NSLocalizedString("Shape", comment: ""), options: .displayInline, children: shapes),
-            ]))
-        arrange.isEnabled = canShare
-        let share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
-        share.isEnabled = canShare
-        // The first is the outermost: share sits at the edge.
-        navigationItem.rightBarButtonItems = [share, arrange]
     }
 
     /// Opens the sheet that makes the video. When it has one, the system
     /// share sheet takes over.
-    @objc private func shareTapped() {
+    private func shareTapped() {
         model.pause()
-        let sheet = TakeShareController(
-            model: model, stamp: take.stamp,
+        let sheet = ShotShareController(
+            model: model, stamp: shot.stamp,
             made: { [weak self] in self?.made[$0] },
             onReady: { [weak self] stitch, url in
                 guard let self else { return }
@@ -530,11 +541,11 @@ final class TakePlayerViewController: UIViewController {
 /// The sheet between "share" and the share sheet: pick how sharp the video
 /// is, start the render, watch it get there, or cancel it. All of it is the
 /// system's own controls.
-final class TakeShareController: UIViewController {
-    private let model: TakePlayerModel
+final class ShotShareController: UIViewController {
+    private let model: ShotPlayerModel
     private let stamp: String
-    private let made: (TakePlayerModel.Stitch) -> URL?
-    private let onReady: (TakePlayerModel.Stitch, URL) -> Void
+    private let made: (ShotPlayerModel.Stitch) -> URL?
+    private let onReady: (ShotPlayerModel.Stitch, URL) -> Void
 
     private let qualities = StitchQuality.allCases
     private lazy var quality = UISegmentedControl(items: qualities.map(\.title))
@@ -549,9 +560,9 @@ final class TakeShareController: UIViewController {
     private var began = Date()
     private var background = UIBackgroundTaskIdentifier.invalid
 
-    init(model: TakePlayerModel, stamp: String,
-         made: @escaping (TakePlayerModel.Stitch) -> URL?,
-         onReady: @escaping (TakePlayerModel.Stitch, URL) -> Void) {
+    init(model: ShotPlayerModel, stamp: String,
+         made: @escaping (ShotPlayerModel.Stitch) -> URL?,
+         onReady: @escaping (ShotPlayerModel.Stitch, URL) -> Void) {
         self.model = model
         self.stamp = stamp
         self.made = made
@@ -634,7 +645,7 @@ final class TakeShareController: UIViewController {
         let stitch = model.stitch(quality: chosen)
         if let url = made(stitch) { return onReady(stitch, url) }
         guard rendering == nil else { return }
-        // Its own folder: the file keeps the take's name whatever the quality.
+        // Its own folder: the file keeps the shot's name whatever the quality.
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(CaptureFileName.stitched(stamp: stamp) + ".mov")
@@ -645,7 +656,7 @@ final class TakeShareController: UIViewController {
         // The screen stays on, and a render the user walks away from gets
         // the time the system allows before it is stopped.
         UIApplication.shared.isIdleTimerDisabled = true
-        background = UIApplication.shared.beginBackgroundTask(withName: "Stitch a take") { [weak self] in
+        background = UIApplication.shared.beginBackgroundTask(withName: "Stitch a shot") { [weak self] in
             self?.rendering?.cancel()
         }
         rendering = Task { [weak self, model] in
@@ -656,9 +667,9 @@ final class TakeShareController: UIViewController {
                 }
                 // The video exists either way: one Photos would not keep is still shared.
                 do {
-                    try await TakeLibrary.save(stitched: url)
+                    try await ShotLibrary.save(stitched: url, as: .video)
                 } catch {
-                    logWarning("takes: the stitched video was not saved to Photos: \(error)")
+                    logWarning("library: the stitched video was not saved to Photos: \(error)")
                 }
             } catch {
                 failed = true

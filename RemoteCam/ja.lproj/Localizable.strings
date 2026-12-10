@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "リモートに表示されるこのカメラの名前";
 "rename_device" = "名前を変更";
 
-/* Takes: the multi-angle player */
-"Takes" = "テイク";
-"Watch every angle of a take, in sync" = "テイクのすべてのアングルを同期して再生";
-"Takes live in Photos" = "テイクは「写真」に保存されます";
+/* Library: every shot, every angle */
+"Library" = "ライブラリ";
+"Every shot, every angle" = "すべてのショット、すべてのアングル";
+"Your shots live in Photos" = "ショットは「写真」に保存されます";
 "Allow access to Photos to watch them here." = "ここで見るには「写真」へのアクセスを許可してください。";
-"No takes yet" = "テイクはまだありません";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "ディレクターとカメラで撮影すると、すべてのアングルが同期してここに表示されます。";
+"No shots yet" = "ショットはまだありません";
+"Last shot" = "最後のショット";
+"Shoot with a director and its cameras. Every angle shows up here." = "ディレクターとカメラで撮影すると、すべてのアングルがここに表示されます。";
 "1 angle" = "1アングル";
 "%d angles" = "%dアングル";
 "These clips are no longer in Photos." = "これらのクリップは「写真」にありません。";
@@ -426,6 +427,8 @@
 "Use this sound" = "この音声を使う";
 "Make hero" = "メインにする";
 "The video could not be made." = "ビデオを作成できませんでした。";
+"The picture could not be made." = "写真を作成できませんでした。";
+"Show alone" = "単独で表示";
 "Layout" = "レイアウト";
 "Shape" = "形";
 "Share video" = "ビデオを共有";
@@ -435,10 +438,23 @@
 "About %@" = "約%@";
 "Share" = "共有";
 "Original" = "オリジナル";
-"Remote Shutter can only see the videos you selected." = "Remote Shutterは選択したビデオのみ表示できます。";
+"All Items" = "すべての項目";
+"Photos" = "写真";
+"Videos" = "ビデオ";
+"Video" = "ビデオ";
+"Filter" = "フィルタ";
+"No Photos" = "写真なし";
+"No Videos" = "ビデオなし";
+"No Results" = "結果なし";
+"All Time" = "すべての期間";
+"Today" = "今日";
+"Last 7 Days" = "過去7日間";
+"Last 30 Days" = "過去30日間";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutterは、選択した写真とビデオのみ表示できます。";
+"These photos are no longer in Photos." = "これらの写真は「写真」にもうありません。";
 "Manage" = "管理";
 "Every angle, in sync" = "すべてのアングルが同期";
-"One press records on every camera. Each take shows up here with all its angles." = "1回押すだけですべてのカメラで録画。各テイクがすべてのアングルと一緒にここに表示されます。";
+"One press fires every camera. Each shot shows up here with all its angles." = "1回押すだけですべてのカメラが作動。各ショットがすべてのアングルと一緒にここに表示されます。";
 "Watch them together" = "一緒に見る";
 "Tap an angle to swap it, hear it or make it the hero." = "アングルをタップして、入れ替え、音声の選択、メインへの設定ができます。";
 "Share one video" = "1本のビデオで共有";

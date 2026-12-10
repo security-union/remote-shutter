@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "O controle remoto vê esta câmera como";
 "rename_device" = "Renomear";
 
-/* Takes: the multi-angle player */
-"Takes" = "Tomadas";
-"Watch every angle of a take, in sync" = "Assista a todos os ângulos de uma tomada, em sincronia";
-"Takes live in Photos" = "As tomadas ficam no Fotos";
+/* Library: every shot, every angle */
+"Library" = "Biblioteca";
+"Every shot, every angle" = "Cada tomada, cada ângulo";
+"Your shots live in Photos" = "Suas tomadas ficam no Fotos";
 "Allow access to Photos to watch them here." = "Permita o acesso ao Fotos para assisti-las aqui.";
-"No takes yet" = "Nenhuma tomada ainda";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Grave com um diretor e suas câmeras. Cada ângulo aparece aqui, em sincronia.";
+"No shots yet" = "Ainda não há tomadas";
+"Last shot" = "Última tomada";
+"Shoot with a director and its cameras. Every angle shows up here." = "Fotografe ou grave com um diretor e suas câmeras. Cada ângulo aparece aqui.";
 "1 angle" = "1 ângulo";
 "%d angles" = "%d ângulos";
 "These clips are no longer in Photos." = "Estes clipes não estão mais no Fotos.";
@@ -426,6 +427,8 @@
 "Use this sound" = "Usar este som";
 "Make hero" = "Tornar principal";
 "The video could not be made." = "Não foi possível criar o vídeo.";
+"The picture could not be made." = "Não foi possível criar a foto.";
+"Show alone" = "Mostrar sozinha";
 "Layout" = "Layout";
 "Shape" = "Formato";
 "Share video" = "Compartilhar vídeo";
@@ -435,10 +438,23 @@
 "About %@" = "Cerca de %@";
 "Share" = "Compartilhar";
 "Original" = "Original";
-"Remote Shutter can only see the videos you selected." = "O Remote Shutter só pode ver os vídeos que você selecionou.";
+"All Items" = "Todos os Itens";
+"Photos" = "Fotos";
+"Videos" = "Vídeos";
+"Video" = "Vídeo";
+"Filter" = "Filtrar";
+"No Photos" = "Nenhuma foto";
+"No Videos" = "Nenhum vídeo";
+"No Results" = "Nenhum Resultado";
+"All Time" = "Todo o período";
+"Today" = "Hoje";
+"Last 7 Days" = "Últimos 7 dias";
+"Last 30 Days" = "Últimos 30 dias";
+"Remote Shutter can only see the photos and videos you selected." = "O Remote Shutter só pode ver as fotos e os vídeos que você selecionou.";
+"These photos are no longer in Photos." = "Estas fotos não estão mais no Fotos.";
 "Manage" = "Gerenciar";
 "Every angle, in sync" = "Todos os ângulos, em sincronia";
-"One press records on every camera. Each take shows up here with all its angles." = "Um toque grava em todas as câmeras. Cada tomada aparece aqui com todos os seus ângulos.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Um toque dispara todas as câmeras. Cada tomada aparece aqui com todos os seus ângulos.";
 "Watch them together" = "Assista a todos juntos";
 "Tap an angle to swap it, hear it or make it the hero." = "Toque em um ângulo para trocá-lo, ouvi-lo ou torná-lo o principal.";
 "Share one video" = "Compartilhe um só vídeo";

@@ -48,7 +48,9 @@ struct MulticamView: View {
     let onApertureChange: (Float) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
     /// Open the takes already shot.
-    let onOpenTakes: () -> Void
+    let onOpenLibrary: () -> Void
+    /// Open the newest shot: the thumbnail beside the shutter.
+    var onOpenLastShot: () -> Void = {}
     let onOpenSettings: () -> Void
     /// Open the help sheet (the shared one every screen presents).
     let onOpenHelp: () -> Void
@@ -137,7 +139,7 @@ struct MulticamView: View {
                      onSetExposureControls: onSetExposureControls,
                      // Close the tray first, as the camera screen does — the
                      // sheet returns to a clean viewfinder.
-                     onOpenTakes: { viewModel.closeRigTray(then: onOpenTakes) },
+                     onOpenLibrary: { viewModel.closeRigTray(then: onOpenLibrary) },
                      onOpenSettings: { viewModel.closeRigTray(then: onOpenSettings) },
                      onOpenHelp: { viewModel.closeRigTray(then: onOpenHelp) })
     }
@@ -355,10 +357,10 @@ struct MulticamView: View {
         }
     }
 
-    /// Grid toggle · shutter · control cluster. The two sides get equal
-    /// columns, so the shutter stays centered and the wider cluster fits.
+    /// Last shot and grid toggle · shutter · control cluster. The two sides
+    /// get equal columns, so the shutter stays centered and the wider cluster fits.
     private func actionCluster(axis: Axis) -> some View {
-        let leading = gridToggleButton
+        let leading = HStack(spacing: 12) { lastShotButton; gridToggleButton }
         let shutter = ShutterButton(
             uiState: viewModel.mode == .video ? .videoMode : .photoMode,
             isRecording: viewModel.isRecording,
@@ -436,9 +438,32 @@ struct MulticamView: View {
         { if let focused = viewModel.focusedLane { action(focused) } }
     }
 
-    /// The grid toggle occupies the monitor's gallery slot. Shown only with
-    /// more than one camera; otherwise an empty 44pt frame keeps the shutter
-    /// centered, exactly as the monitor's hidden-control spacer does.
+    /// The newest shot, as Camera shows it: a small picture beside the
+    /// shutter with no label. Tapping it opens the shot. Not while rolling:
+    /// the director has to stay on its cameras.
+    @ViewBuilder
+    private var lastShotButton: some View {
+        if let thumbnail = viewModel.lastShotThumbnail {
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            Button(action: onOpenLastShot) {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: LastShotWatcher.side, height: LastShotWatcher.side)
+                    .clipShape(shape)
+                    .overlay(shape.strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .disabled(viewModel.isRecording)
+            .opacity(viewModel.isRecording ? 0.4 : 1)
+            .accessibilityLabel(NSLocalizedString("Last shot", comment: "the thumbnail beside the shutter"))
+        }
+    }
+
+    /// The grid toggle shares the monitor's gallery slot with the last shot.
+    /// Shown only with more than one camera; with nothing else in the slot an
+    /// empty 44pt frame keeps the shutter centered, exactly as the monitor's
+    /// hidden-control spacer does.
     @ViewBuilder
     private var gridToggleButton: some View {
         if MultiCamChrome.showsGridToggle(cameraCount: viewModel.lanes.count) {
@@ -452,7 +477,7 @@ struct MulticamView: View {
                     viewModel.displayMode = viewModel.displayMode == .grid ? .focus : .grid
                     logInfo("director: display mode → \(viewModel.displayMode)")
                 })
-        } else {
+        } else if viewModel.lastShotThumbnail == nil {
             Color.clear.frame(width: 44, height: 44)
         }
     }
@@ -1026,7 +1051,7 @@ struct RigTrayPanel: View {
     let onSetExposureControls: (Bool) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
     /// Open the takes already shot.
-    let onOpenTakes: () -> Void
+    let onOpenLibrary: () -> Void
     let onOpenSettings: () -> Void
     /// Open the help sheet (the same one every screen presents).
     let onOpenHelp: () -> Void
@@ -1082,11 +1107,11 @@ struct RigTrayPanel: View {
                             isActive: settings.exposureControlsOn,
                             isEnabled: !isRecording,
                             action: { onSetExposureControls(!settings.exposureControlsOn) })
-        case .takes:
+        case .library:
             // Not while rolling: the director has to stay on its cameras.
-            MonitorTrayTile(item: .takes, value: nil,
+            MonitorTrayTile(item: .library, value: nil,
                             isActive: false, isEnabled: !isRecording,
-                            action: onOpenTakes)
+                            action: onOpenLibrary)
         case .settings:
             MonitorTrayTile(item: .settings, value: nil,
                             isActive: false, isEnabled: !isRecording,

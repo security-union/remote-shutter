@@ -36,6 +36,10 @@ public final class MulticamViewController: UIViewController {
         self?.controller.setPortrait(aperture: Float(aperture))
     }
     private var trailingZoomTimer: Timer?
+    /// The newest shot in the library, shown beside the shutter.
+    private lazy var lastShot = LastShotWatcher { [weak self] thumbnail in
+        self?.viewModel.lastShotThumbnail = thumbnail
+    }
 
     /// `controller` must already be `install`-ed with its transport + peers by
     /// the caller (the scanner handoff), so lanes light up immediately.
@@ -53,6 +57,7 @@ public final class MulticamViewController: UIViewController {
     public override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        lastShot.start()
 
         // The controller's UI commands are `nonisolated` (they `tell` the
         // single inbox), so the call sites are plain synchronous sends — no
@@ -103,9 +108,13 @@ public final class MulticamViewController: UIViewController {
                 self?.controller.setExposure(intent, on: lane.peerID)
             },
             onApertureChange: { [weak self] aperture in self?.apertureSender.submit(Double(aperture)) },
-            onOpenTakes: { [weak self] in
-                logInfo("director: takes opened")
-                self?.showTakes()
+            onOpenLibrary: { [weak self] in
+                logInfo("director: library opened")
+                self?.showLibrary()
+            },
+            onOpenLastShot: { [weak self] in
+                logInfo("director: last shot opened")
+                self?.showLastShot()
             },
             onOpenSettings: { [weak self] in
                 logInfo("director: settings opened")
@@ -179,14 +188,29 @@ public final class MulticamViewController: UIViewController {
     }
 
     /// Reuse the existing Settings/paywall sheet — no bespoke multicam paywall.
-    /// The multi-angle player, over the director so the rig stays connected.
-    /// It comes with the max-cameras pack and with Pro.
-    private func showTakes() {
-        guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
-        let takes = TakesViewController()
-        takes.navigationItem.leftBarButtonItem = UIBarButtonItem(
+    /// The library, over the director so the rig stays connected. It is for everyone.
+    private func showLibrary() {
+        presentOverRig([LibraryViewController()])
+    }
+
+    /// The shot behind the thumbnail, as Camera opens its last photo: the shot
+    /// is on screen, and going back from it lands in the library, where every
+    /// other shot is.
+    private func showLastShot() {
+        guard let shot = lastShot.shot else { return }
+        let screen: UIViewController = shot.media == .photo
+            ? ShotPhotosViewController(shot: shot) : ShotPlayerViewController(shot: shot)
+        presentOverRig([LibraryViewController(), screen])
+    }
+
+    /// Full screen over the director, so the rig stays connected. `screens`
+    /// are a navigation stack with the last one showing; the first has the
+    /// close button.
+    private func presentOverRig(_ screens: [UIViewController]) {
+        screens.first?.navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
-        let navigation = UINavigationController(rootViewController: takes)
+        let navigation = UINavigationController()
+        navigation.setViewControllers(screens, animated: false)
         navigation.modalPresentationStyle = .fullScreen
         present(navigation, animated: true)
     }

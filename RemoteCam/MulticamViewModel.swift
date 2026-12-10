@@ -90,6 +90,8 @@ final class MulticamViewModel: ObservableObject {
     }
     /// Focus (viewfinder + strip) vs grid (monitor wall) layout.
     @Published var displayMode: MulticamDisplayMode = .focus
+    /// The newest shot in the library, for the thumbnail beside the shutter. Nil when there is none.
+    @Published var lastShotThumbnail: UIImage?
     /// Cameras discovered but not yet in the rig — the add-camera sheet's list.
     @Published var availablePeers: [MCPeerID] = []
     /// Whether the add-camera sheet is showing.

@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "Điều khiển thấy camera này là";
 "rename_device" = "Đổi tên";
 
-/* Takes: the multi-angle player */
-"Takes" = "Cảnh quay";
-"Watch every angle of a take, in sync" = "Xem mọi góc của một cảnh quay, đồng bộ";
-"Takes live in Photos" = "Cảnh quay nằm trong Ảnh";
+/* Library: every shot, every angle */
+"Library" = "Thư viện";
+"Every shot, every angle" = "Mọi lần chụp, mọi góc quay";
+"Your shots live in Photos" = "Các lần chụp của bạn nằm trong Ảnh";
 "Allow access to Photos to watch them here." = "Cho phép truy cập Ảnh để xem tại đây.";
-"No takes yet" = "Chưa có cảnh quay nào";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Quay với một đạo diễn và các camera. Mọi góc quay sẽ hiện ở đây, đồng bộ.";
+"No shots yet" = "Chưa có lần chụp nào";
+"Last shot" = "Lần chụp gần nhất";
+"Shoot with a director and its cameras. Every angle shows up here." = "Chụp với một đạo diễn và các camera của nó. Mọi góc quay đều hiện ở đây.";
 "1 angle" = "1 góc quay";
 "%d angles" = "%d góc quay";
 "These clips are no longer in Photos." = "Các clip này không còn trong Ảnh.";
@@ -426,6 +427,8 @@
 "Use this sound" = "Dùng âm thanh này";
 "Make hero" = "Đặt làm chính";
 "The video could not be made." = "Không thể tạo video.";
+"The picture could not be made." = "Không thể tạo ảnh.";
+"Show alone" = "Hiển thị riêng";
 "Layout" = "Bố cục";
 "Shape" = "Khung hình";
 "Share video" = "Chia sẻ video";
@@ -435,10 +438,23 @@
 "About %@" = "Khoảng %@";
 "Share" = "Chia sẻ";
 "Original" = "Bản gốc";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter chỉ xem được các video bạn đã chọn.";
+"All Items" = "Tất cả mục";
+"Photos" = "Ảnh";
+"Videos" = "Video";
+"Video" = "Video";
+"Filter" = "Lọc";
+"No Photos" = "Không có ảnh";
+"No Videos" = "Không có video";
+"No Results" = "Không có kết quả";
+"All Time" = "Mọi lúc";
+"Today" = "Hôm nay";
+"Last 7 Days" = "7 ngày qua";
+"Last 30 Days" = "30 ngày qua";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter chỉ có thể xem các ảnh và video bạn đã chọn.";
+"These photos are no longer in Photos." = "Các ảnh này không còn trong Ảnh nữa.";
 "Manage" = "Quản lý";
 "Every angle, in sync" = "Mọi góc quay, đồng bộ";
-"One press records on every camera. Each take shows up here with all its angles." = "Một lần nhấn ghi hình trên mọi camera. Mỗi cảnh quay hiện ở đây với tất cả các góc.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Một lần nhấn kích hoạt mọi camera. Mỗi lần chụp hiện ở đây với tất cả các góc.";
 "Watch them together" = "Xem cùng nhau";
 "Tap an angle to swap it, hear it or make it the hero." = "Chạm vào một góc để đổi chỗ, nghe âm thanh hoặc đặt làm chính.";
 "Share one video" = "Chia sẻ một video";

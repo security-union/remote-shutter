@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "遥控器上显示的此相机名称";
 "rename_device" = "重命名";
 
-/* Takes: the multi-angle player */
-"Takes" = "镜次";
-"Watch every angle of a take, in sync" = "同步观看同一镜次的所有机位";
-"Takes live in Photos" = "镜次保存在“照片”中";
+/* Library: every shot, every angle */
+"Library" = "图库";
+"Every shot, every angle" = "每次拍摄，每个机位";
+"Your shots live in Photos" = "你的拍摄内容保存在“照片”中";
 "Allow access to Photos to watch them here." = "允许访问“照片”即可在此观看。";
-"No takes yet" = "还没有镜次";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "用导演端和它的相机录制，每个机位都会同步显示在这里。";
+"No shots yet" = "还没有拍摄内容";
+"Last shot" = "最近一次拍摄";
+"Shoot with a director and its cameras. Every angle shows up here." = "用导演端和它的相机拍摄。每个机位都会显示在这里。";
 "1 angle" = "1 个机位";
 "%d angles" = "%d 个机位";
 "These clips are no longer in Photos." = "这些片段已不在“照片”中。";
@@ -426,6 +427,8 @@
 "Use this sound" = "使用此声音";
 "Make hero" = "设为主画面";
 "The video could not be made." = "无法生成视频。";
+"The picture could not be made." = "无法生成照片。";
+"Show alone" = "单独显示";
 "Layout" = "布局";
 "Shape" = "画幅";
 "Share video" = "分享视频";
@@ -435,10 +438,23 @@
 "About %@" = "约 %@";
 "Share" = "分享";
 "Original" = "原始";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter 只能看到你选择的视频。";
+"All Items" = "所有项目";
+"Photos" = "照片";
+"Videos" = "视频";
+"Video" = "视频";
+"Filter" = "过滤";
+"No Photos" = "无照片";
+"No Videos" = "无视频";
+"No Results" = "无结果";
+"All Time" = "所有时间";
+"Today" = "今天";
+"Last 7 Days" = "过去 7 天";
+"Last 30 Days" = "过去 30 天";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter 只能查看你选择的照片和视频。";
+"These photos are no longer in Photos." = "这些照片已不在“照片”中。";
 "Manage" = "管理";
 "Every angle, in sync" = "所有机位，同步播放";
-"One press records on every camera. Each take shows up here with all its angles." = "按一下，所有相机同时录制。每个镜次及其所有机位都会显示在这里。";
+"One press fires every camera. Each shot shows up here with all its angles." = "按一次，所有相机同时拍摄。每次拍摄及其所有机位都会显示在这里。";
 "Watch them together" = "一起观看";
 "Tap an angle to swap it, hear it or make it the hero." = "轻点一个机位即可交换、听它的声音或设为主画面。";
 "Share one video" = "分享一个视频";

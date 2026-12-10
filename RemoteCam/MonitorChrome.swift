@@ -62,7 +62,7 @@ enum MonitorTrayItem: Equatable {
     /// an exposure block.
     case exposure
     /// Opens the takes already shot, every angle in sync.
-    case takes
+    case library
     case settings
     case help
 }

@@ -283,13 +283,14 @@
 "remote_sees_camera_as" = "Fjernbetjeningen ser dette kamera som";
 "rename_device" = "Omdøb";
 
-/* Takes: the multi-angle player */
-"Takes" = "Optagelser";
-"Watch every angle of a take, in sync" = "Se alle vinkler i en optagelse, synkront";
-"Takes live in Photos" = "Optagelser ligger i Fotos";
+/* Library: every shot, every angle */
+"Library" = "Bibliotek";
+"Every shot, every angle" = "Hver optagelse, hver vinkel";
+"Your shots live in Photos" = "Dine optagelser ligger i Fotos";
 "Allow access to Photos to watch them here." = "Giv adgang til Fotos for at se dem her.";
-"No takes yet" = "Ingen optagelser endnu";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Optag med en instruktør og dens kameraer. Hver vinkel vises her, synkront.";
+"No shots yet" = "Ingen optagelser endnu";
+"Last shot" = "Seneste optagelse";
+"Shoot with a director and its cameras. Every angle shows up here." = "Optag med en instruktør og dens kameraer. Hver vinkel vises her.";
 "1 angle" = "1 vinkel";
 "%d angles" = "%d vinkler";
 "These clips are no longer in Photos." = "Disse klip er ikke længere i Fotos.";
@@ -305,6 +306,8 @@
 "Use this sound" = "Brug denne lyd";
 "Make hero" = "Gør til hovedvinkel";
 "The video could not be made." = "Videoen kunne ikke laves.";
+"The picture could not be made." = "Billedet kunne ikke laves.";
+"Show alone" = "Vis alene";
 "Layout" = "Layout";
 "Shape" = "Form";
 "Share video" = "Del video";
@@ -314,10 +317,23 @@
 "About %@" = "Ca. %@";
 "Share" = "Del";
 "Original" = "Original";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter kan kun se de videoer, du har valgt.";
+"All Items" = "Alle emner";
+"Photos" = "Fotos";
+"Videos" = "Videoer";
+"Video" = "Video";
+"Filter" = "Filtrer";
+"No Photos" = "Ingen fotos";
+"No Videos" = "Ingen videoer";
+"No Results" = "Ingen resultater";
+"All Time" = "Altid";
+"Today" = "I dag";
+"Last 7 Days" = "Seneste 7 dage";
+"Last 30 Days" = "Seneste 30 dage";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter kan kun se de fotos og videoer, du har valgt.";
+"These photos are no longer in Photos." = "Disse fotos findes ikke længere i Fotos.";
 "Manage" = "Administrer";
 "Every angle, in sync" = "Alle vinkler, synkront";
-"One press records on every camera. Each take shows up here with all its angles." = "Ét tryk optager på alle kameraer. Hver optagelse vises her med alle sine vinkler.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Ét tryk udløser alle kameraer. Hver optagelse vises her med alle sine vinkler.";
 "Watch them together" = "Se dem sammen";
 "Tap an angle to swap it, hear it or make it the hero." = "Tryk på en vinkel for at bytte den, høre den eller gøre den til hovedvinkel.";
 "Share one video" = "Del én video";

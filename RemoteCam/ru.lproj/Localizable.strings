@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "Пульт видит эту камеру как";
 "rename_device" = "Переименовать";
 
-/* Takes: the multi-angle player */
-"Takes" = "Дубли";
-"Watch every angle of a take, in sync" = "Смотрите все ракурсы дубля синхронно";
-"Takes live in Photos" = "Дубли хранятся в «Фото»";
+/* Library: every shot, every angle */
+"Library" = "Медиатека";
+"Every shot, every angle" = "Каждый кадр, каждый ракурс";
+"Your shots live in Photos" = "Ваши кадры хранятся в «Фото»";
 "Allow access to Photos to watch them here." = "Разрешите доступ к «Фото», чтобы смотреть их здесь.";
-"No takes yet" = "Дублей пока нет";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Снимайте с режиссёром и его камерами. Все ракурсы появятся здесь синхронно.";
+"No shots yet" = "Кадров пока нет";
+"Last shot" = "Последний кадр";
+"Shoot with a director and its cameras. Every angle shows up here." = "Снимайте с режиссёром и его камерами. Каждый ракурс появится здесь.";
 "1 angle" = "Ракурсов: 1";
 "%d angles" = "Ракурсов: %d";
 "These clips are no longer in Photos." = "Этих клипов больше нет в «Фото».";
@@ -426,6 +427,8 @@
 "Use this sound" = "Использовать этот звук";
 "Make hero" = "Сделать главным";
 "The video could not be made." = "Не удалось создать видео.";
+"The picture could not be made." = "Не удалось создать фото.";
+"Show alone" = "Показать отдельно";
 "Layout" = "Макет";
 "Shape" = "Формат";
 "Share video" = "Поделиться видео";
@@ -435,10 +438,23 @@
 "About %@" = "Примерно %@";
 "Share" = "Поделиться";
 "Original" = "Оригинал";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter видит только выбранные вами видео.";
+"All Items" = "Все объекты";
+"Photos" = "Фото";
+"Videos" = "Видео";
+"Video" = "Видео";
+"Filter" = "Фильтр";
+"No Photos" = "Нет фото";
+"No Videos" = "Нет видео";
+"No Results" = "Нет результатов";
+"All Time" = "За всё время";
+"Today" = "Сегодня";
+"Last 7 Days" = "Последние 7 дней";
+"Last 30 Days" = "Последние 30 дней";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter видит только выбранные вами фото и видео.";
+"These photos are no longer in Photos." = "Этих фото больше нет в «Фото».";
 "Manage" = "Управлять";
 "Every angle, in sync" = "Все ракурсы синхронно";
-"One press records on every camera. Each take shows up here with all its angles." = "Одно нажатие запускает запись на всех камерах. Каждый дубль появляется здесь со всеми ракурсами.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Одно нажатие запускает все камеры. Каждый кадр появляется здесь со всеми ракурсами.";
 "Watch them together" = "Смотрите их вместе";
 "Tap an angle to swap it, hear it or make it the hero." = "Коснитесь ракурса, чтобы поменять его, включить его звук или сделать главным.";
 "Share one video" = "Поделитесь одним видео";
