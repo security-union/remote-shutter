@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "리모트에 표시되는 이 카메라 이름";
 "rename_device" = "이름 변경";
 
-/* Takes: the multi-angle player */
-"Takes" = "테이크";
-"Watch every angle of a take, in sync" = "테이크의 모든 앵글을 동기화해서 보기";
-"Takes live in Photos" = "테이크는 사진 앱에 저장됩니다";
+/* Library: every shot, every angle */
+"Library" = "보관함";
+"Every shot, every angle" = "모든 샷, 모든 앵글";
+"Your shots live in Photos" = "샷은 사진 앱에 보관됩니다";
 "Allow access to Photos to watch them here." = "여기에서 보려면 사진 접근을 허용하세요.";
-"No takes yet" = "아직 테이크가 없습니다";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "디렉터와 카메라로 촬영하세요. 모든 앵글이 동기화되어 여기에 표시됩니다.";
+"No shots yet" = "아직 샷이 없습니다";
+"Last shot" = "마지막 샷";
+"Shoot with a director and its cameras. Every angle shows up here." = "디렉터와 카메라로 촬영하세요. 모든 앵글이 여기에 표시됩니다.";
 "1 angle" = "앵글 1개";
 "%d angles" = "앵글 %d개";
 "These clips are no longer in Photos." = "이 클립은 더 이상 사진 앱에 없습니다.";
@@ -446,7 +447,7 @@
 "These photos are no longer in Photos." = "이 사진들은 더 이상 사진 앱에 없습니다.";
 "Manage" = "관리";
 "Every angle, in sync" = "모든 앵글을 동기화";
-"One press records on every camera. Each take shows up here with all its angles." = "한 번 누르면 모든 카메라가 녹화합니다. 각 테이크가 모든 앵글과 함께 여기에 표시됩니다.";
+"One press fires every camera. Each shot shows up here with all its angles." = "한 번 누르면 모든 카메라가 촬영합니다. 각 샷이 모든 앵글과 함께 여기에 표시됩니다.";
 "Watch them together" = "함께 보기";
 "Tap an angle to swap it, hear it or make it the hero." = "앵글을 탭하여 바꾸거나, 소리를 듣거나, 메인으로 설정하세요.";
 "Share one video" = "하나의 비디오로 공유";

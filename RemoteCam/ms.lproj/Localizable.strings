@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "Alat kawalan jauh melihat kamera ini sebagai";
 "rename_device" = "Namakan semula";
 
-/* Takes: the multi-angle player */
-"Takes" = "Rakaman";
-"Watch every angle of a take, in sync" = "Tonton setiap sudut rakaman, secara segerak";
-"Takes live in Photos" = "Rakaman disimpan dalam Foto";
+/* Library: every shot, every angle */
+"Library" = "Pustaka";
+"Every shot, every angle" = "Setiap tangkapan, setiap sudut";
+"Your shots live in Photos" = "Tangkapan anda disimpan dalam Foto";
 "Allow access to Photos to watch them here." = "Benarkan akses ke Foto untuk menontonnya di sini.";
-"No takes yet" = "Belum ada rakaman";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Rakam dengan pengarah dan kameranya. Setiap sudut muncul di sini, secara segerak.";
+"No shots yet" = "Belum ada tangkapan";
+"Last shot" = "Tangkapan terakhir";
+"Shoot with a director and its cameras. Every angle shows up here." = "Rakam dengan pengarah dan kameranya. Setiap sudut dipaparkan di sini.";
 "1 angle" = "1 sudut";
 "%d angles" = "%d sudut";
 "These clips are no longer in Photos." = "Klip ini tiada lagi dalam Foto.";
@@ -446,7 +447,7 @@
 "These photos are no longer in Photos." = "Foto ini tiada lagi dalam Foto.";
 "Manage" = "Urus";
 "Every angle, in sync" = "Setiap sudut, segerak";
-"One press records on every camera. Each take shows up here with all its angles." = "Satu tekanan merakam pada setiap kamera. Setiap rakaman muncul di sini dengan semua sudutnya.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Satu tekanan mencetus setiap kamera. Setiap tangkapan dipaparkan di sini dengan semua sudutnya.";
 "Watch them together" = "Tonton bersama";
 "Tap an angle to swap it, hear it or make it the hero." = "Ketik satu sudut untuk menukarnya, mendengarnya atau menjadikannya utama.";
 "Share one video" = "Kongsi satu video";

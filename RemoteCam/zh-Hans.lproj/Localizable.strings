@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "遥控器上显示的此相机名称";
 "rename_device" = "重命名";
 
-/* Takes: the multi-angle player */
-"Takes" = "镜次";
-"Watch every angle of a take, in sync" = "同步观看同一镜次的所有机位";
-"Takes live in Photos" = "镜次保存在“照片”中";
+/* Library: every shot, every angle */
+"Library" = "图库";
+"Every shot, every angle" = "每次拍摄，每个机位";
+"Your shots live in Photos" = "你的拍摄内容保存在“照片”中";
 "Allow access to Photos to watch them here." = "允许访问“照片”即可在此观看。";
-"No takes yet" = "还没有镜次";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "用导演端和它的相机录制，每个机位都会同步显示在这里。";
+"No shots yet" = "还没有拍摄内容";
+"Last shot" = "最近一次拍摄";
+"Shoot with a director and its cameras. Every angle shows up here." = "用导演端和它的相机拍摄。每个机位都会显示在这里。";
 "1 angle" = "1 个机位";
 "%d angles" = "%d 个机位";
 "These clips are no longer in Photos." = "这些片段已不在“照片”中。";
@@ -446,7 +447,7 @@
 "These photos are no longer in Photos." = "这些照片已不在“照片”中。";
 "Manage" = "管理";
 "Every angle, in sync" = "所有机位，同步播放";
-"One press records on every camera. Each take shows up here with all its angles." = "按一下，所有相机同时录制。每个镜次及其所有机位都会显示在这里。";
+"One press fires every camera. Each shot shows up here with all its angles." = "按一次，所有相机同时拍摄。每次拍摄及其所有机位都会显示在这里。";
 "Watch them together" = "一起观看";
 "Tap an angle to swap it, hear it or make it the hero." = "轻点一个机位即可交换、听它的声音或设为主画面。";
 "Share one video" = "分享一个视频";

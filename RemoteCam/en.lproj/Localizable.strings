@@ -406,13 +406,14 @@
 "remote_sees_camera_as" = "The remote sees this camera as";
 "rename_device" = "Rename";
 
-/* Takes: the multi-angle player */
-"Takes" = "Takes";
-"Watch every angle of a take, in sync" = "Watch every angle of a take, in sync";
-"Takes live in Photos" = "Takes live in Photos";
+/* Library: every shot, every angle */
+"Library" = "Library";
+"Every shot, every angle" = "Every shot, every angle";
+"Your shots live in Photos" = "Your shots live in Photos";
 "Allow access to Photos to watch them here." = "Allow access to Photos to watch them here.";
-"No takes yet" = "No takes yet";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Record with a director and its cameras. Every angle shows up here, in sync.";
+"No shots yet" = "No shots yet";
+"Last shot" = "Last shot";
+"Shoot with a director and its cameras. Every angle shows up here." = "Shoot with a director and its cameras. Every angle shows up here.";
 "1 angle" = "1 angle";
 "%d angles" = "%d angles";
 "These clips are no longer in Photos." = "These clips are no longer in Photos.";
@@ -448,7 +449,7 @@
 "These photos are no longer in Photos." = "These photos are no longer in Photos.";
 "Manage" = "Manage";
 "Every angle, in sync" = "Every angle, in sync";
-"One press records on every camera. Each take shows up here with all its angles." = "One press records on every camera. Each take shows up here with all its angles.";
+"One press fires every camera. Each shot shows up here with all its angles." = "One press fires every camera. Each shot shows up here with all its angles.";
 "Watch them together" = "Watch them together";
 "Tap an angle to swap it, hear it or make it the hero." = "Tap an angle to swap it, hear it or make it the hero.";
 "Share one video" = "Share one video";

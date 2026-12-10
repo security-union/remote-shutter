@@ -73,15 +73,15 @@ struct TakesView: View {
     @ViewBuilder private var content: some View {
         if !canReadPhotos {
             message(icon: "photo.on.rectangle.angled",
-                    title: NSLocalizedString("Takes live in Photos", comment: ""),
+                    title: NSLocalizedString("Your shots live in Photos", comment: ""),
                     detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
                     action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
         } else if let takes {
             let shown = takes.filter(filtering.filter.keeps)
             if takes.isEmpty {
                 message(icon: "square.grid.2x2",
-                        title: NSLocalizedString("No takes yet", comment: ""),
-                        detail: NSLocalizedString("Record with a director and its cameras. Every angle shows up here, in sync.", comment: ""),
+                        title: NSLocalizedString("No shots yet", comment: ""),
+                        detail: NSLocalizedString("Shoot with a director and its cameras. Every angle shows up here.", comment: ""),
                         action: nil)
             } else if shown.isEmpty {
                 // There are takes, and the filter leaves none of them.
@@ -196,11 +196,11 @@ struct TakesWelcomeView: View {
 
     var body: some View {
         WelcomeSheet(
-            title: NSLocalizedString("Takes", comment: ""),
+            title: NSLocalizedString("Library", comment: ""),
             points: [
                 .init(icon: "square.grid.2x2.fill",
                       title: NSLocalizedString("Every angle, in sync", comment: ""),
-                      detail: NSLocalizedString("One press records on every camera. Each take shows up here with all its angles.", comment: "")),
+                      detail: NSLocalizedString("One press fires every camera. Each shot shows up here with all its angles.", comment: "")),
                 .init(icon: "play.rectangle.fill",
                       title: NSLocalizedString("Watch them together", comment: ""),
                       detail: NSLocalizedString("Tap an angle to swap it, hear it or make it the hero.", comment: "")),
@@ -445,7 +445,7 @@ final class TakesViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         TakesTips.configure()
-        navigationItem.title = NSLocalizedString("Takes", comment: "")
+        navigationItem.title = NSLocalizedString("Library", comment: "")
         watching = filtering.$filter.sink { [weak self] in self?.showBar(filter: $0) }
         embedSwiftUIView(TakesView(
             filtering: filtering,

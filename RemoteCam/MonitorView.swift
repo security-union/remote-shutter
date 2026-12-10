@@ -326,7 +326,7 @@ struct MonitorTrayTile: View {
         case .hdr: return NSLocalizedString("HDR", comment: "tray tile")
         case .cameraStandby: return NSLocalizedString("STANDBY", comment: "tray tile")
         case .exposure: return NSLocalizedString("EXPOSURE", comment: "tray tile")
-        case .takes: return NSLocalizedString("TAKES", comment: "tray tile")
+        case .takes: return NSLocalizedString("LIBRARY", comment: "tray tile")
         case .settings: return NSLocalizedString("SETTINGS", comment: "tray tile")
         case .help: return NSLocalizedString("HELP", comment: "tray tile")
         }

@@ -63,8 +63,8 @@ struct RolePickerView: View {
                 Button(action: onTakes) {
                     glassPanel(
                         icon: "square.grid.2x2.fill",
-                        title: NSLocalizedString("Takes", comment: ""),
-                        subtitle: NSLocalizedString("Watch every angle of a take, in sync", comment: ""),
+                        title: NSLocalizedString("Library", comment: ""),
+                        subtitle: NSLocalizedString("Every shot, every angle", comment: ""),
                         tint: AppTheme.accent,
                         // Comes with the max-cameras pack and with Pro.
                         trailingIcon: StoreManager.shared.hasMaxCamerasFeature() ? "chevron.right" : "lock.fill"

@@ -404,13 +404,14 @@
 "remote_sees_camera_as" = "Kumandada bu kameranın adı";
 "rename_device" = "Yeniden adlandır";
 
-/* Takes: the multi-angle player */
-"Takes" = "Çekimler";
-"Watch every angle of a take, in sync" = "Bir çekimin tüm açılarını eşzamanlı izleyin";
-"Takes live in Photos" = "Çekimler Fotoğraflar'da durur";
+/* Library: every shot, every angle */
+"Library" = "Arşiv";
+"Every shot, every angle" = "Her çekim, her açı";
+"Your shots live in Photos" = "Çekimleriniz Fotoğraflar'da durur";
 "Allow access to Photos to watch them here." = "Burada izlemek için Fotoğraflar erişimine izin verin.";
-"No takes yet" = "Henüz çekim yok";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Bir yönetmen ve kameralarıyla kaydedin. Her açı burada eşzamanlı görünür.";
+"No shots yet" = "Henüz çekim yok";
+"Last shot" = "Son çekim";
+"Shoot with a director and its cameras. Every angle shows up here." = "Bir yönetmen ve kameralarıyla çekim yapın. Her açı burada görünür.";
 "1 angle" = "1 açı";
 "%d angles" = "%d açı";
 "These clips are no longer in Photos." = "Bu klipler artık Fotoğraflar'da yok.";
@@ -446,7 +447,7 @@
 "These photos are no longer in Photos." = "Bu fotoğraflar artık Fotoğraflar'da değil.";
 "Manage" = "Yönet";
 "Every angle, in sync" = "Her açı, eşzamanlı";
-"One press records on every camera. Each take shows up here with all its angles." = "Tek dokunuş tüm kameralarda kaydeder. Her çekim tüm açılarıyla burada görünür.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Tek dokunuş tüm kameraları tetikler. Her çekim tüm açılarıyla burada görünür.";
 "Watch them together" = "Birlikte izleyin";
 "Tap an angle to swap it, hear it or make it the hero." = "Değiştirmek, dinlemek veya ana yapmak için bir açıya dokunun.";
 "Share one video" = "Tek video paylaşın";

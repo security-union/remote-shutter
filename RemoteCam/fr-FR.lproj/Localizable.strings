@@ -298,13 +298,14 @@
 "remote_sees_camera_as" = "La télécommande voit cette caméra sous le nom";
 "rename_device" = "Renommer";
 
-/* Takes: the multi-angle player */
-"Takes" = "Prises";
-"Watch every angle of a take, in sync" = "Regardez tous les angles d’une prise, synchronisés";
-"Takes live in Photos" = "Les prises sont dans Photos";
+/* Library: every shot, every angle */
+"Library" = "Bibliothèque";
+"Every shot, every angle" = "Chaque prise, chaque angle";
+"Your shots live in Photos" = "Vos prises sont dans Photos";
 "Allow access to Photos to watch them here." = "Autorisez l’accès à Photos pour les regarder ici.";
-"No takes yet" = "Aucune prise pour l’instant";
-"Record with a director and its cameras. Every angle shows up here, in sync." = "Filmez avec un réalisateur et ses caméras. Chaque angle apparaît ici, synchronisé.";
+"No shots yet" = "Aucune prise pour l'instant";
+"Last shot" = "Dernière prise";
+"Shoot with a director and its cameras. Every angle shows up here." = "Photographiez ou filmez avec un réalisateur et ses caméras. Chaque angle apparaît ici.";
 "1 angle" = "1 angle";
 "%d angles" = "%d angles";
 "These clips are no longer in Photos." = "Ces clips ne sont plus dans Photos.";
@@ -340,7 +341,7 @@
 "These photos are no longer in Photos." = "Ces photos ne sont plus dans Photos.";
 "Manage" = "Gérer";
 "Every angle, in sync" = "Tous les angles, synchronisés";
-"One press records on every camera. Each take shows up here with all its angles." = "Un appui enregistre sur toutes les caméras. Chaque prise apparaît ici avec tous ses angles.";
+"One press fires every camera. Each shot shows up here with all its angles." = "Un seul appui déclenche toutes les caméras. Chaque prise apparaît ici avec tous ses angles.";
 "Watch them together" = "Regardez-les ensemble";
 "Tap an angle to swap it, hear it or make it the hero." = "Touchez un angle pour l’échanger, l’écouter ou le définir comme principal.";
 "Share one video" = "Partagez une seule vidéo";

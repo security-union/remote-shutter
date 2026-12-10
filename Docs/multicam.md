@@ -241,13 +241,13 @@ the angles up without listening to them. It is good to one frame and pins the
 start only. The app's own player keeps going by the sync points, which are
 good to a millisecond and cover drift.
 
-## Takes: watching the angles back
+## Library: watching the angles back
 
 Photos is the only place footage lives. The app keeps no copy and no database.
 
 Everything the app saves, on a camera or on the director, also goes into a
 "Remote Shutter" album (`RemoteShutterAlbum`). An album is a list of pointers,
-so nothing is stored twice. The album is the app's whole index: the Takes
+so nothing is stored twice. The album is the app's whole index: the Library
 screen reads it and nothing else.
 
 A take is found by name. Every angle of a take carries the same date and time
@@ -259,7 +259,7 @@ Stills go by the same rule as clips. The stills of one press of the shutter
 are a photo take, and the clips of one recording are a video take. The two are
 never mixed, even when they share a second.
 
-The Takes screen is a grid of squares, the way Photos shows an album
+The screen is called Library in the app, and one item in it is a shot. It is a grid of squares, the way Photos shows an album
 (`TakesView`): one square per take, showing its first angle, with a mark on a
 video and a count where there is more than one angle. The filter menu in the
 navigation bar is the one Photos has on an album: All Items, Photos, Videos
@@ -269,6 +269,12 @@ A photo take opens with its stills side by side (`TakePhotosView`).
 `StitchFrames` places them, the same code that places the clips in the player,
 so nothing is cropped. Tap a still to see it alone, and tap it again for all of
 them.
+
+The director shows the newest shot as a small picture beside the shutter, the
+way Camera does, with no label (`LastShotWatcher`). Photos says when the
+library changed, so nothing is polled. Tapping it opens that shot. Stills open
+for everyone; a video opens the player, which comes with the max-cameras pack
+and Pro.
 
 Playing a take is the clip sync section above, run backwards. `TakeSchedule`
 puts every angle on one timeline that starts at the first frame any camera
@@ -341,7 +347,7 @@ reconnect), and a lane dying inside any ack window settles on the spot
 instead of running out the timeout.
 
 
-A first visit to Takes opens with one sheet saying what it is (`TakesWelcomeView`);
+A first visit to the Library opens with one sheet saying what it is (`TakesWelcomeView`);
 the "?" on the grid brings it back. On the player a system tip (TipKit, iOS 17
 and later) points at an angle once. With access to selected photos only, the
 grid says so and offers the system's picker; albums need full access, so the
