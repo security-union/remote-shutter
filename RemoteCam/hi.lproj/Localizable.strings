@@ -435,7 +435,15 @@
 "About %@" = "लगभग %@";
 "Share" = "शेयर करें";
 "Original" = "मूल";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter केवल वे वीडियो देख सकता है जो आपने चुने हैं।";
+"All Items" = "सभी आइटम";
+"Photos" = "फ़ोटो";
+"Videos" = "वीडियो";
+"Video" = "वीडियो";
+"Filter" = "फ़िल्टर";
+"No Photos" = "कोई फ़ोटो नहीं";
+"No Videos" = "कोई वीडियो नहीं";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter केवल वही फ़ोटो और वीडियो देख सकता है जो आपने चुने हैं।";
+"These photos are no longer in Photos." = "ये फ़ोटो अब Photos में नहीं हैं।";
 "Manage" = "प्रबंधित करें";
 "Every angle, in sync" = "हर एंगल, सिंक में";
 "One press records on every camera. Each take shows up here with all its angles." = "एक बार दबाने पर हर कैमरा रिकॉर्ड करता है। हर टेक अपने सभी एंगल के साथ यहाँ दिखता है।";

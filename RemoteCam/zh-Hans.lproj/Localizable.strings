@@ -435,7 +435,15 @@
 "About %@" = "约 %@";
 "Share" = "分享";
 "Original" = "原始";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter 只能看到你选择的视频。";
+"All Items" = "所有项目";
+"Photos" = "照片";
+"Videos" = "视频";
+"Video" = "视频";
+"Filter" = "过滤";
+"No Photos" = "无照片";
+"No Videos" = "无视频";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter 只能查看你选择的照片和视频。";
+"These photos are no longer in Photos." = "这些照片已不在“照片”中。";
 "Manage" = "管理";
 "Every angle, in sync" = "所有机位，同步播放";
 "One press records on every camera. Each take shows up here with all its angles." = "按一下，所有相机同时录制。每个镜次及其所有机位都会显示在这里。";

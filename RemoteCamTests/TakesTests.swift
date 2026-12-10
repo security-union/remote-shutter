@@ -14,8 +14,8 @@ final class TakesTests: XCTestCase {
 
     // MARK: - Grouping clips into takes
 
-    private func file(_ name: String) -> (fileName: String, assetIdentifier: String) {
-        (name, "asset-\(name)")
+    private func file(_ name: String, _ media: TakeMedia = .video) -> TakeFile {
+        TakeFile(fileName: name, assetIdentifier: "asset-\(name)", media: media)
     }
 
     func testClipsShotInTheSameSecondAreOneTake() {
@@ -40,8 +40,10 @@ final class TakesTests: XCTestCase {
     /// A camera and a director on one iCloud account both keep the clip.
     func testTheSameFileTwiceIsOneAngle() {
         let takes = TakeGrouping.takes(from: [
-            ("RS_Drums_20261125-214103_b4cf3ac2", "the director's copy"),
-            ("RS_Drums_20261125-214103_b4cf3ac2", "the camera's copy"),
+            TakeFile(fileName: "RS_Drums_20261125-214103_b4cf3ac2",
+                     assetIdentifier: "the director's copy", media: .video),
+            TakeFile(fileName: "RS_Drums_20261125-214103_b4cf3ac2",
+                     assetIdentifier: "the camera's copy", media: .video),
         ])
         XCTAssertEqual(takes.first?.clips.count, 1)
     }
@@ -53,6 +55,37 @@ final class TakesTests: XCTestCase {
             file("RS_26d149b8_9f89874b_1"),
         ])
         XCTAssertTrue(takes.isEmpty)
+    }
+
+    func testStillsShotInTheSameSecondAreOnePhotoTake() {
+        let takes = TakeGrouping.takes(from: [
+            file("RS_Drums_20261125-214103_b4cf3ac2", .photo),
+            file("RS_Guitar_20261125-214103_0a1b2c3d", .photo),
+        ])
+        XCTAssertEqual(takes.map(\.media), [.photo])
+        XCTAssertEqual(takes.first?.clips.map(\.cameraName), ["Drums", "Guitar"])
+    }
+
+    /// A photo and a recording fired in the same second stay two takes.
+    func testStillsAndClipsAreNeverOneTake() {
+        let takes = TakeGrouping.takes(from: [
+            file("RS_Drums_20261125-214103_b4cf3ac2", .photo),
+            file("RS_Drums_20261125-214103_0a1b2c3d", .video),
+            file("RS_Drums_20261201-090000_11111111", .photo),
+        ])
+        XCTAssertEqual(takes.map(\.media), [.photo, .video, .photo])
+        XCTAssertEqual(takes.map(\.stamp), ["20261201-090000", "20261125-214103", "20261125-214103"])
+        XCTAssertEqual(Set(takes.map(\.id)).count, 3)
+    }
+
+    func testTheFilterKeepsOneKindOfTake() {
+        let takes = TakeGrouping.takes(from: [
+            file("RS_Drums_20261125-214103_b4cf3ac2", .photo),
+            file("RS_Drums_20261201-090000_11111111", .video),
+        ])
+        XCTAssertEqual(takes.filter(TakeFilter.all.keeps).count, 2)
+        XCTAssertEqual(takes.filter(TakeFilter.photos.keeps).map(\.media), [.photo])
+        XCTAssertEqual(takes.filter(TakeFilter.videos.keeps).map(\.media), [.video])
     }
 
     // MARK: - Laying angles out

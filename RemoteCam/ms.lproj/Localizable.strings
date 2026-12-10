@@ -435,7 +435,15 @@
 "About %@" = "Kira-kira %@";
 "Share" = "Kongsi";
 "Original" = "Asal";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter hanya boleh melihat video yang anda pilih.";
+"All Items" = "Semua Item";
+"Photos" = "Foto";
+"Videos" = "Video";
+"Video" = "Video";
+"Filter" = "Tapis";
+"No Photos" = "Tiada Foto";
+"No Videos" = "Tiada Video";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter hanya boleh melihat foto dan video yang anda pilih.";
+"These photos are no longer in Photos." = "Foto ini tiada lagi dalam Foto.";
 "Manage" = "Urus";
 "Every angle, in sync" = "Setiap sudut, segerak";
 "One press records on every camera. Each take shows up here with all its angles." = "Satu tekanan merakam pada setiap kamera. Setiap rakaman muncul di sini dengan semua sudutnya.";

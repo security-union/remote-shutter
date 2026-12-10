@@ -437,7 +437,15 @@
 "About %@" = "About %@";
 "Share" = "Share";
 "Original" = "Original";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter can only see the videos you selected.";
+"All Items" = "All Items";
+"Photos" = "Photos";
+"Videos" = "Videos";
+"Video" = "Video";
+"Filter" = "Filter";
+"No Photos" = "No Photos";
+"No Videos" = "No Videos";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter can only see the photos and videos you selected.";
+"These photos are no longer in Photos." = "These photos are no longer in Photos.";
 "Manage" = "Manage";
 "Every angle, in sync" = "Every angle, in sync";
 "One press records on every camera. Each take shows up here with all its angles." = "One press records on every camera. Each take shows up here with all its angles.";

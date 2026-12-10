@@ -329,7 +329,15 @@
 "About %@" = "Aprox. %@";
 "Share" = "Compartir";
 "Original" = "Original";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter solo puede ver los videos que seleccionaste.";
+"All Items" = "Todo";
+"Photos" = "Fotos";
+"Videos" = "Videos";
+"Video" = "Video";
+"Filter" = "Filtrar";
+"No Photos" = "No hay fotos";
+"No Videos" = "No hay videos";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter solo puede ver las fotos y los videos que seleccionaste.";
+"These photos are no longer in Photos." = "Estas fotos ya no están en Fotos.";
 "Manage" = "Administrar";
 "Every angle, in sync" = "Todos los ángulos, en sincronía";
 "One press records on every camera. Each take shows up here with all its angles." = "Un toque graba en todas las cámaras. Cada toma aparece aquí con todos sus ángulos.";

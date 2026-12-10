@@ -435,7 +435,15 @@
 "About %@" = "Yaklaşık %@";
 "Share" = "Paylaş";
 "Original" = "Orijinal";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter yalnızca seçtiğiniz videoları görebilir.";
+"All Items" = "Tüm Öğeler";
+"Photos" = "Fotoğraflar";
+"Videos" = "Videolar";
+"Video" = "Video";
+"Filter" = "Filtrele";
+"No Photos" = "Fotoğraf Yok";
+"No Videos" = "Video Yok";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter yalnızca seçtiğiniz fotoğrafları ve videoları görebilir.";
+"These photos are no longer in Photos." = "Bu fotoğraflar artık Fotoğraflar'da değil.";
 "Manage" = "Yönet";
 "Every angle, in sync" = "Her açı, eşzamanlı";
 "One press records on every camera. Each take shows up here with all its angles." = "Tek dokunuş tüm kameralarda kaydeder. Her çekim tüm açılarıyla burada görünür.";

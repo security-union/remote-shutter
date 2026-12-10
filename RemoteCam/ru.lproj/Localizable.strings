@@ -435,7 +435,15 @@
 "About %@" = "Примерно %@";
 "Share" = "Поделиться";
 "Original" = "Оригинал";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter видит только выбранные вами видео.";
+"All Items" = "Все объекты";
+"Photos" = "Фото";
+"Videos" = "Видео";
+"Video" = "Видео";
+"Filter" = "Фильтр";
+"No Photos" = "Нет фото";
+"No Videos" = "Нет видео";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter видит только выбранные вами фото и видео.";
+"These photos are no longer in Photos." = "Этих фото больше нет в «Фото».";
 "Manage" = "Управлять";
 "Every angle, in sync" = "Все ракурсы синхронно";
 "One press records on every camera. Each take shows up here with all its angles." = "Одно нажатие запускает запись на всех камерах. Каждый дубль появляется здесь со всеми ракурсами.";

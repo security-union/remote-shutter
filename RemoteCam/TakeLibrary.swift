@@ -10,45 +10,94 @@ import AVFoundation
 import Photos
 import UIKit
 
-/// One camera's clip of a take, as it sits in the Photos library.
+/// What a take is made of: one still from every camera, or one clip.
+enum TakeMedia: Equatable {
+    case photo, video
+
+    init?(_ type: PHAssetMediaType) {
+        switch type {
+        case .image: self = .photo
+        case .video: self = .video
+        default: return nil
+        }
+    }
+}
+
+/// One camera's clip or still of a take, as it sits in the Photos library.
 struct TakeClip: Identifiable, Equatable {
     /// The file's name without its extension (`CaptureFileName`).
     let fileName: String
     let cameraName: String
-    /// The Photos asset that holds the clip.
+    /// The Photos asset that holds it.
     let assetIdentifier: String
 
     var id: String { fileName }
 }
 
-/// Every angle of one press of the record button.
+/// Every angle of one press of the shutter: clips of a recording, or stills of a photo.
 struct Take: Identifiable, Equatable {
-    /// The date and time in the clips' names: the part they all share.
+    /// The date and time in the files' names: the part they all share.
     let stamp: String
+    let media: TakeMedia
     let clips: [TakeClip]
 
-    var id: String { stamp }
+    var id: String { "\(stamp)-\(media)" }
     var date: Date? { CaptureFileName.date(ofStamp: stamp) }
 }
 
-/// Sorts clips into takes by name alone. The director names every angle of a
+/// A file in the Photos library, as the grouping reads it.
+struct TakeFile {
+    /// The file's name without its extension.
+    let fileName: String
+    let assetIdentifier: String
+    let media: TakeMedia
+}
+
+/// Sorts files into takes by name alone. The director names every angle of a
 /// take with the same date and time, so nothing else has to be remembered.
+/// Stills and clips go by the same rule; they are never mixed in one take.
 enum TakeGrouping {
     /// Newest take first, angles in camera-name order. A name seen twice is
-    /// one clip: a camera and a director on one iCloud account both keep it.
-    static func takes(from files: [(fileName: String, assetIdentifier: String)]) -> [Take] {
+    /// one angle: a camera and a director on one iCloud account both keep it.
+    static func takes(from files: [TakeFile]) -> [Take] {
         var seen = Set<String>()
-        var clipsByStamp: [String: [TakeClip]] = [:]
+        var photos: [String: [TakeClip]] = [:]
+        var videos: [String: [TakeClip]] = [:]
         for file in files {
             guard let parts = CaptureFileName.parts(of: file.fileName),
                   seen.insert(file.fileName).inserted else { continue }
-            clipsByStamp[parts.stamp, default: []].append(
-                TakeClip(fileName: file.fileName, cameraName: parts.cameraName,
-                         assetIdentifier: file.assetIdentifier))
+            let clip = TakeClip(fileName: file.fileName, cameraName: parts.cameraName,
+                                assetIdentifier: file.assetIdentifier)
+            switch file.media {
+            case .photo: photos[parts.stamp, default: []].append(clip)
+            case .video: videos[parts.stamp, default: []].append(clip)
+            }
         }
-        return clipsByStamp
-            .map { Take(stamp: $0.key, clips: $0.value.sorted { $0.fileName < $1.fileName }) }
-            .sorted { $0.stamp > $1.stamp }
+        func takes(_ clipsByStamp: [String: [TakeClip]], _ media: TakeMedia) -> [Take] {
+            clipsByStamp.map { Take(stamp: $0.key, media: media, clips: $0.value.sorted { $0.fileName < $1.fileName }) }
+        }
+        return (takes(videos, .video) + takes(photos, .photo)).sorted { $0.id > $1.id }
+    }
+}
+
+/// Which takes the list shows. The words are the ones Photos uses.
+enum TakeFilter: CaseIterable {
+    case all, photos, videos
+
+    var title: String {
+        switch self {
+        case .all: return NSLocalizedString("All Items", comment: "")
+        case .photos: return NSLocalizedString("Photos", comment: "")
+        case .videos: return NSLocalizedString("Videos", comment: "")
+        }
+    }
+
+    func keeps(_ take: Take) -> Bool {
+        switch self {
+        case .all: return true
+        case .photos: return take.media == .photo
+        case .videos: return take.media == .video
+        }
     }
 }
 
@@ -83,26 +132,26 @@ enum RemoteShutterAlbum {
     }
 }
 
-/// Reads takes out of the Photos library. Nothing is copied: a clip is
-/// played from where Photos keeps it.
+/// Reads takes out of the Photos library. Nothing is copied: a clip or a
+/// still is shown from where Photos keeps it.
 enum TakeLibrary {
     /// The takes in the album. Walks the library, so call it off the main thread.
     static func takes() -> [Take] {
-        var files: [(fileName: String, assetIdentifier: String)] = []
+        var files: [TakeFile] = []
         func read(_ assets: PHFetchResult<PHAsset>) {
             assets.enumerateObjects { asset, _, _ in
-                guard let name = PHAssetResource.assetResources(for: asset).first?.originalFilename else { return }
-                files.append(((name as NSString).deletingPathExtension, asset.localIdentifier))
+                guard let media = TakeMedia(asset.mediaType),
+                      let name = PHAssetResource.assetResources(for: asset).first?.originalFilename else { return }
+                files.append(TakeFile(fileName: (name as NSString).deletingPathExtension,
+                                      assetIdentifier: asset.localIdentifier, media: media))
             }
         }
         if PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited {
             // No albums with access to selected photos only. What the app
             // can see is what it saved and what the user picked: read it all.
-            read(PHAsset.fetchAssets(with: .video, options: nil))
+            read(PHAsset.fetchAssets(with: nil))
         } else {
-            let videos = PHFetchOptions()
-            videos.predicate = NSPredicate(format: "mediaType = %d", PHAssetMediaType.video.rawValue)
-            for album in RemoteShutterAlbum.albums() { read(PHAsset.fetchAssets(in: album, options: videos)) }
+            for album in RemoteShutterAlbum.albums() { read(PHAsset.fetchAssets(in: album, options: nil)) }
         }
         return TakeGrouping.takes(from: files)
     }
@@ -132,8 +181,10 @@ enum TakeLibrary {
         }
     }
 
-    /// A still of the clip for a list row.
-    static func thumbnail(assetIdentifier: String, side: CGFloat) async -> UIImage? {
+    /// A picture of the clip or still, sized for a square of `side` points.
+    /// `fills` gives one that covers the square, for a cell that crops it;
+    /// otherwise one that fits inside it, for a screen that shows all of it.
+    static func image(assetIdentifier: String, side: CGFloat, fills: Bool) async -> UIImage? {
         guard let asset = asset(assetIdentifier) else { return nil }
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
@@ -142,7 +193,7 @@ enum TakeLibrary {
         return await withCheckedContinuation { continuation in
             PHImageManager.default().requestImage(
                 for: asset, targetSize: CGSize(width: pixels, height: pixels),
-                contentMode: .aspectFill, options: options) { image, _ in
+                contentMode: fills ? .aspectFill : .aspectFit, options: options) { image, _ in
                 continuation.resume(returning: image)
             }
         }

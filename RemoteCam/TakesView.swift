@@ -14,10 +14,17 @@ import SwiftUI
 import TipKit
 import UIKit
 
-// MARK: - The list of takes
+// MARK: - The grid of takes
 
-/// Every take in the "Remote Shutter" album, newest first.
+/// What the list is filtered to. The navigation bar's menu sets it and the grid reads it.
+final class TakesFilterModel: ObservableObject {
+    @Published var filter = TakeFilter.all
+}
+
+/// Every take in the "Remote Shutter" album, newest first, as a grid of
+/// squares the way Photos shows an album.
 struct TakesView: View {
+    @ObservedObject var filtering: TakesFilterModel
     let onOpen: (Take) -> Void
     /// Opens the system's picker for which photos the app may see, then
     /// calls back when it closes.
@@ -28,6 +35,11 @@ struct TakesView: View {
     @State private var canReadPhotos = true
     /// The app may see only the photos the user selected.
     @State private var seesSelectedOnly = false
+
+    /// The gap between two squares, as in Photos.
+    private static let gap: CGFloat = 2
+    /// Three squares across the narrowest iPhone, more where there is room.
+    private static let columns = [GridItem(.adaptive(minimum: 104), spacing: gap)]
 
     var body: some View {
         ZStack {
@@ -43,7 +55,7 @@ struct TakesView: View {
     /// Says why takes may be missing and offers the system's picker to add more.
     private var selectedOnlyNotice: some View {
         HStack(spacing: 12) {
-            Text(NSLocalizedString("Remote Shutter can only see the videos you selected.", comment: ""))
+            Text(NSLocalizedString("Remote Shutter can only see the photos and videos you selected.", comment: ""))
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,32 +71,35 @@ struct TakesView: View {
     }
 
     @ViewBuilder private var content: some View {
-        Group {
-            if !canReadPhotos {
-                message(icon: "photo.on.rectangle.angled",
-                        title: NSLocalizedString("Takes live in Photos", comment: ""),
-                        detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
-                        action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
-            } else if let takes {
-                if takes.isEmpty {
-                    message(icon: "square.grid.2x2",
-                            title: NSLocalizedString("No takes yet", comment: ""),
-                            detail: NSLocalizedString("Record with a director and its cameras. Every angle shows up here, in sync.", comment: ""),
-                            action: nil)
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(takes) { take in
-                                Button(action: { onOpen(take) }, label: { TakeRow(take: take) })
-                                    .buttonStyle(.plain)
-                            }
+        if !canReadPhotos {
+            message(icon: "photo.on.rectangle.angled",
+                    title: NSLocalizedString("Takes live in Photos", comment: ""),
+                    detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
+                    action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
+        } else if let takes {
+            let shown = takes.filter(filtering.filter.keeps)
+            if takes.isEmpty {
+                message(icon: "square.grid.2x2",
+                        title: NSLocalizedString("No takes yet", comment: ""),
+                        detail: NSLocalizedString("Record with a director and its cameras. Every angle shows up here, in sync.", comment: ""),
+                        action: nil)
+            } else if shown.isEmpty {
+                // There are takes, and the filter leaves none of them.
+                message(icon: filtering.filter == .photos ? "photo" : "video",
+                        title: NSLocalizedString(filtering.filter == .photos ? "No Photos" : "No Videos", comment: ""),
+                        detail: nil, action: nil)
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: Self.columns, spacing: Self.gap) {
+                        ForEach(shown) { take in
+                            Button(action: { onOpen(take) }, label: { TakeCell(take: take) })
+                                .buttonStyle(.plain)
                         }
-                        .padding(16)
                     }
                 }
-            } else {
-                ProgressView()
             }
+        } else {
+            ProgressView()
         }
     }
 
@@ -96,17 +111,19 @@ struct TakesView: View {
         takes = await Task.detached { TakeLibrary.takes() }.value
     }
 
-    private func message(icon: String, title: String, detail: String,
+    private func message(icon: String, title: String, detail: String?,
                          action: (title: String, run: () -> Void)?) -> some View {
         VStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 44, weight: .light))
                 .foregroundColor(AppTheme.accent)
             Text(title).font(.headline).multilineTextAlignment(.center)
-            Text(detail)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+            if let detail {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
             if let action {
                 Button(action.title, action: action.run)
                     .font(.headline)
@@ -118,52 +135,55 @@ struct TakesView: View {
     }
 }
 
-private struct TakeRow: View {
+/// One take as a square: its first angle, cropped to fill. A video carries
+/// the video mark, and a take with more than one angle says how many.
+private struct TakeCell: View {
     let take: Take
     @State private var thumbnail: UIImage?
 
-    private static let side: CGFloat = 72
+    /// Enough points for the widest square the grid makes.
+    private static let side: CGFloat = 208
 
     var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                Color.black
-                if let thumbnail {
-                    Image(uiImage: thumbnail).resizable().scaledToFill()
-                }
+        Color.black
+            .aspectRatio(1, contentMode: .fit)
+            .overlay(thumbnail.map { Image(uiImage: $0).resizable().scaledToFill() })
+            .clipped()
+            .overlay(marks, alignment: .bottom)
+            .contentShape(Rectangle())
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .task {
+                guard let first = take.clips.first else { return }
+                thumbnail = await TakeLibrary.image(
+                    assetIdentifier: first.assetIdentifier, side: Self.side, fills: true)
             }
-            .frame(width: Self.side, height: Self.side)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline).foregroundColor(.primary)
-                Text(angles).font(.subheadline).foregroundColor(.secondary)
-            }
+    private var marks: some View {
+        HStack(spacing: 3) {
+            if take.media == .video { Image(systemName: "video.fill") }
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.body.weight(.semibold))
-                .foregroundColor(AppTheme.accent.opacity(0.6))
+            if take.clips.count > 1 {
+                Image(systemName: "square.on.square")
+                Text("\(take.clips.count)")
+            }
         }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(.ultraThinMaterial)
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(AppTheme.glassBorder, lineWidth: 0.5))
-        )
-        .task {
-            guard let first = take.clips.first else { return }
-            thumbnail = await TakeLibrary.thumbnail(assetIdentifier: first.assetIdentifier, side: Self.side)
-        }
+        .font(.caption2.weight(.semibold))
+        .foregroundColor(.white)
+        .shadow(color: .black.opacity(0.6), radius: 2)
+        .padding(6)
     }
 
-    private var title: String {
-        take.date.map { DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .medium) } ?? take.stamp
-    }
-
-    private var angles: String {
-        take.clips.count == 1
+    /// What VoiceOver reads: what it is, when it was shot and how many angles.
+    private var label: String {
+        let kind = NSLocalizedString(take.media == .photo ? "Photo" : "Video", comment: "")
+        let date = take.date.map { DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .medium) }
+        let angles = take.clips.count == 1
             ? NSLocalizedString("1 angle", comment: "")
             : String(format: NSLocalizedString("%d angles", comment: ""), take.clips.count)
+        return [kind, date ?? take.stamp, angles].joined(separator: ", ")
     }
 }
 
@@ -287,27 +307,7 @@ struct TakePlayerView: View {
             Color.black
             PlayerLayerView(player: tile.player)
                 .opacity(model.hasPicture(index) ? 1 : 0)
-            // The note sits under the name, so a long one never squeezes it.
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    if model.audibleIndex == index {
-                        Image(systemName: "speaker.wave.2.fill")
-                    }
-                    Text(tile.cameraName)
-                }
-                if !tile.isSynced {
-                    Text(NSLocalizedString("Not synced", comment: ""))
-                        .foregroundColor(AppTheme.accent)
-                }
-            }
-            .lineLimit(1)
-            .font(.caption.weight(.semibold))
-            .minimumScaleFactor(0.7)
-            .foregroundColor(.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
-            .padding(6)
+            AngleLabel(cameraName: tile.cameraName, isAudible: model.audibleIndex == index, isSynced: tile.isSynced)
         }
         .clipped()
         .overlay(tileMenu(index))
@@ -380,6 +380,37 @@ struct TakePlayerView: View {
     }
 }
 
+/// The camera's name on its angle, for a clip and for a still.
+struct AngleLabel: View {
+    let cameraName: String
+    var isAudible = false
+    var isSynced = true
+
+    var body: some View {
+        // The note sits under the name, so a long one never squeezes it.
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                if isAudible {
+                    Image(systemName: "speaker.wave.2.fill")
+                }
+                Text(cameraName)
+            }
+            if !isSynced {
+                Text(NSLocalizedString("Not synced", comment: ""))
+                    .foregroundColor(AppTheme.accent)
+            }
+        }
+        .lineLimit(1)
+        .font(.caption.weight(.semibold))
+        .minimumScaleFactor(0.7)
+        .foregroundColor(.white)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
+        .padding(6)
+    }
+}
+
 private struct PlayerLayerView: UIViewRepresentable {
     let player: AVPlayer
 
@@ -403,19 +434,21 @@ private struct PlayerLayerView: UIViewRepresentable {
 
 // MARK: - UIKit shell
 
-/// Hosts the takes list and pushes the player for the take that is picked.
+/// Hosts the grid of takes and pushes the screen for the take that is
+/// picked: the player for clips, the stills side by side for photos.
 /// A first visit opens with what Takes is; the "?" brings that back.
 final class TakesViewController: UIViewController {
     private static let welcomedKey = "takes.welcomed"
+    private let filtering = TakesFilterModel()
+    private var watching: AnyCancellable?
 
     override func viewDidLoad() {
         super.viewDidLoad()
         TakesTips.configure()
         navigationItem.title = NSLocalizedString("Takes", comment: "")
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            image: UIImage(systemName: "questionmark.circle"), style: .plain,
-            target: self, action: #selector(showWelcome))
+        watching = filtering.$filter.sink { [weak self] in self?.showBar(filter: $0) }
         embedSwiftUIView(TakesView(
+            filtering: filtering,
             onOpen: { [weak self] take in self?.open(take) },
             onManageAccess: { [weak self] done in
                 guard let self else { return }
@@ -440,8 +473,30 @@ final class TakesViewController: UIViewController {
         present(welcome, animated: true)
     }
 
+    /// The navigation bar's two buttons: the filter menu, as Photos has it
+    /// on an album, and the "?". The filter's mark fills in while it hides anything.
+    private func showBar(filter: TakeFilter) {
+        let choices = TakeFilter.allCases.map { choice in
+            UIAction(title: choice.title, state: choice == filter ? .on : .off) { [weak self] _ in
+                logInfo("takes: filter → \(choice)")
+                self?.filtering.filter = choice
+            }
+        }
+        let mark = filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
+        let filterButton = UIBarButtonItem(
+            title: NSLocalizedString("Filter", comment: ""), image: UIImage(systemName: mark),
+            primaryAction: nil, menu: UIMenu(options: .singleSelection, children: choices))
+        let help = UIBarButtonItem(
+            image: UIImage(systemName: "questionmark.circle"), style: .plain,
+            target: self, action: #selector(showWelcome))
+        // The first is the outermost: the "?" keeps its place at the edge.
+        navigationItem.rightBarButtonItems = [help, filterButton]
+    }
+
     private func open(_ take: Take) {
-        navigationController?.pushViewController(TakePlayerViewController(take: take), animated: true)
+        let screen: UIViewController = take.media == .photo
+            ? TakePhotosViewController(take: take) : TakePlayerViewController(take: take)
+        navigationController?.pushViewController(screen, animated: true)
     }
 }
 

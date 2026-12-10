@@ -251,10 +251,24 @@ so nothing is stored twice. The album is the app's whole index: the Takes
 screen reads it and nothing else.
 
 A take is found by name. Every angle of a take carries the same date and time
-in its file name, so `TakeGrouping` sorts the album's clips into takes with no
-bookkeeping. Two files with the same full name are one clip: a camera and a
-director signed into one iCloud account both keep it, and the player shows it
-once.
+in its file name, so `TakeGrouping` sorts the album's files into takes with no
+bookkeeping. Two files with the same full name are one angle: a camera and a
+director signed into one iCloud account both keep it, and it is shown once.
+
+Stills go by the same rule as clips. The stills of one press of the shutter
+are a photo take, and the clips of one recording are a video take. The two are
+never mixed, even when they share a second.
+
+The Takes screen is a grid of squares, the way Photos shows an album
+(`TakesView`): one square per take, showing its first angle, with a mark on a
+video and a count where there is more than one angle. The filter menu in the
+navigation bar is the one Photos has on an album: All Items, Photos, Videos
+(`TakeFilter`).
+
+A photo take opens with its stills side by side (`TakePhotosView`).
+`StitchFrames` places them, the same code that places the clips in the player,
+so nothing is cropped. Tap a still to see it alone, and tap it again for all of
+them.
 
 Playing a take is the clip sync section above, run backwards. `TakeSchedule`
 puts every angle on one timeline that starts at the first frame any camera
@@ -328,10 +342,10 @@ instead of running out the timeout.
 
 
 A first visit to Takes opens with one sheet saying what it is (`TakesWelcomeView`);
-the "?" on the list brings it back. On the player a system tip (TipKit, iOS 17
+the "?" on the grid brings it back. On the player a system tip (TipKit, iOS 17
 and later) points at an angle once. With access to selected photos only, the
-list says so and offers the system's picker; albums need full access, so the
-list then reads every video the app can see and saves skip the album.
+grid says so and offers the system's picker; albums need full access, so the
+grid then reads every photo and video the app can see and saves skip the album.
 
 ## Stitching: one video from every angle
 

@@ -314,7 +314,15 @@
 "About %@" = "Ca. %@";
 "Share" = "Del";
 "Original" = "Original";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter kan kun se de videoer, du har valgt.";
+"All Items" = "Alle emner";
+"Photos" = "Fotos";
+"Videos" = "Videoer";
+"Video" = "Video";
+"Filter" = "Filtrer";
+"No Photos" = "Ingen fotos";
+"No Videos" = "Ingen videoer";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter kan kun se de fotos og videoer, du har valgt.";
+"These photos are no longer in Photos." = "Disse fotos findes ikke længere i Fotos.";
 "Manage" = "Administrer";
 "Every angle, in sync" = "Alle vinkler, synkront";
 "One press records on every camera. Each take shows up here with all its angles." = "Ét tryk optager på alle kameraer. Hver optagelse vises her med alle sine vinkler.";

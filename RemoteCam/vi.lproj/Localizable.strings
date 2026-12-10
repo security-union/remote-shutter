@@ -435,7 +435,15 @@
 "About %@" = "Khoảng %@";
 "Share" = "Chia sẻ";
 "Original" = "Bản gốc";
-"Remote Shutter can only see the videos you selected." = "Remote Shutter chỉ xem được các video bạn đã chọn.";
+"All Items" = "Tất cả mục";
+"Photos" = "Ảnh";
+"Videos" = "Video";
+"Video" = "Video";
+"Filter" = "Lọc";
+"No Photos" = "Không có ảnh";
+"No Videos" = "Không có video";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutter chỉ có thể xem các ảnh và video bạn đã chọn.";
+"These photos are no longer in Photos." = "Các ảnh này không còn trong Ảnh nữa.";
 "Manage" = "Quản lý";
 "Every angle, in sync" = "Mọi góc quay, đồng bộ";
 "One press records on every camera. Each take shows up here with all its angles." = "Một lần nhấn ghi hình trên mọi camera. Mỗi cảnh quay hiện ở đây với tất cả các góc.";

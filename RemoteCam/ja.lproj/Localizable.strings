@@ -435,7 +435,15 @@
 "About %@" = "約%@";
 "Share" = "共有";
 "Original" = "オリジナル";
-"Remote Shutter can only see the videos you selected." = "Remote Shutterは選択したビデオのみ表示できます。";
+"All Items" = "すべての項目";
+"Photos" = "写真";
+"Videos" = "ビデオ";
+"Video" = "ビデオ";
+"Filter" = "フィルタ";
+"No Photos" = "写真なし";
+"No Videos" = "ビデオなし";
+"Remote Shutter can only see the photos and videos you selected." = "Remote Shutterは、選択した写真とビデオのみ表示できます。";
+"These photos are no longer in Photos." = "これらの写真は「写真」にもうありません。";
 "Manage" = "管理";
 "Every angle, in sync" = "すべてのアングルが同期";
 "One press records on every camera. Each take shows up here with all its angles." = "1回押すだけですべてのカメラで録画。各テイクがすべてのアングルと一緒にここに表示されます。";
