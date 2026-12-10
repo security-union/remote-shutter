@@ -1,3 +1,4 @@
-• Multicam kini mengarahkan hingga 8 kamera serentak, sebelum ini 4.
-• Mod sedia kini mengurangkan kecerahan skrin kamera sepenuhnya, jadi telefon pada dirian tidak menerangi pentas.
-• Namakan setiap peranti dalam Tetapan. Nama fail kini bermula dengan nombor dan nama kamera, jadi setiap sudut tersusun bersama.
+• Pustaka: rakam pada beberapa kamera dengan satu tekanan, kemudian tonton setiap sudut dimainkan secara segerak.
+• Buat satu video daripada satu rakaman. Pilih susun atur dan bentuk, kemudian kongsi atau simpan dalam Foto.
+• Semua yang anda rakam disimpan dalam album Remote Shutter dalam Foto. Sudut bagi rakaman yang sama berkongsi tarikh dan masa yang sama pada nama fail.
+• Kemas kini setiap peranti. Versi 18 tidak bersambung dengan versi 17.

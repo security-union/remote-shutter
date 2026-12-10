@@ -1,3 +1,4 @@
-• Multicam ora dirige fino a 8 fotocamere insieme, prima erano 4.
-• Lo standby ora abbassa al minimo la luminosità dello schermo della fotocamera, così i telefoni sui supporti non illuminano il palco.
-• Dai un nome a ogni dispositivo in Impostazioni. I nomi dei file ora iniziano con numero e nome della fotocamera, così ogni inquadratura resta raggruppata.
+• Libreria: registra con più fotocamere con un solo tocco e guarda tutte le angolazioni riprodotte in sincronia.
+• Crea un unico video da una registrazione. Scegli il layout e il formato, poi condividilo o conservalo in Foto.
+• Tutto ciò che riprendi viene salvato in un album Remote Shutter in Foto. Le angolazioni di uno scatto hanno la stessa data e ora nel nome del file.
+• Aggiorna tutti i dispositivi. La versione 18 non si collega alla versione 17.

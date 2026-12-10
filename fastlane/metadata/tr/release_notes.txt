@@ -1,3 +1,4 @@
-• Multicam artık aynı anda 8 kameraya kadar yönetiyor, önceden 4'tü.
-• Bekleme modu artık kameranın ekran parlaklığını en aza indiriyor; sehpadaki telefonlar sahneyi aydınlatmıyor.
-• Ayarlar'dan her cihaza bir ad verin. Dosya adları artık kameranın numarası ve adıyla başlıyor, böylece her açı bir arada sıralanıyor.
+• Arşiv: tek dokunuşla birden çok kamerada kayıt yapın, sonra her açıyı eşzamanlı izleyin.
+• Bir kayıttan tek bir video oluşturun. Düzeni ve biçimi seçin, sonra paylaşın veya Fotoğraflar'da saklayın.
+• Çektiğiniz her şey Fotoğraflar'daki Remote Shutter albümüne kaydedilir. Aynı çekimin açıları, dosya adlarında aynı tarih ve saati taşır.
+• Tüm cihazları güncelleyin. Sürüm 18, sürüm 17 ile bağlanmaz.

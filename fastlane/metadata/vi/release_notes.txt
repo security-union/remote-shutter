@@ -1,3 +1,4 @@
-• Multicam giờ điều khiển tối đa 8 máy ảnh cùng lúc, trước đây là 4.
-• Chế độ chờ giờ giảm độ sáng màn hình máy ảnh xuống mức thấp nhất, để điện thoại trên chân đế không làm sáng sân khấu.
-• Đặt tên cho từng thiết bị trong Cài đặt. Tên tệp giờ bắt đầu bằng số và tên máy ảnh, nên các tệp của mỗi góc quay nằm cạnh nhau.
+• Thư viện: quay trên nhiều camera chỉ với một lần nhấn, rồi xem mọi góc quay phát lại đồng bộ.
+• Tạo một video từ một lần quay. Chọn bố cục và khung hình, rồi chia sẻ hoặc lưu vào Ảnh.
+• Mọi thứ bạn quay đều được lưu vào album Remote Shutter trong Ảnh. Các góc của cùng một lần quay có chung ngày và giờ trong tên tệp.
+• Hãy cập nhật mọi thiết bị. Phiên bản 18 không kết nối với phiên bản 17.

@@ -1,3 +1,4 @@
-• Multicam steuert jetzt bis zu 8 Kameras gleichzeitig statt 4.
-• Standby dimmt den Bildschirm der Kamera jetzt ganz herunter, damit Handys auf Stativen die Bühne nicht erhellen.
-• Gib jedem Gerät in den Einstellungen einen Namen. Dateinamen beginnen jetzt mit Nummer und Name der Kamera, so liegt jede Perspektive beisammen.
+• Mediathek: Nimm mit einem Tippen auf mehreren Kameras auf und sieh dir alle Blickwinkel synchron an.
+• Erstelle aus einer Aufnahme ein einziges Video. Wähle Layout und Format, dann teile es oder sichere es in Fotos.
+• Alles, was du aufnimmst, landet in einem Album „Remote Shutter“ in Fotos. Die Blickwinkel einer Aufnahme tragen dasselbe Datum und dieselbe Uhrzeit im Dateinamen.
+• Aktualisiere alle Geräte. Version 18 verbindet sich nicht mit Version 17.

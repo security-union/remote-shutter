@@ -1,3 +1,4 @@
-• Multicam dirige désormais jusqu'à 8 caméras à la fois, contre 4 auparavant.
-• La veille baisse désormais la luminosité de l'écran de la caméra au minimum : les téléphones sur pied n'éclairent plus la scène.
-• Nommez chaque appareil dans Réglages. Les noms de fichiers commencent désormais par le numéro et le nom de la caméra : chaque angle reste groupé.
+• Bibliothèque : filmez avec plusieurs caméras d'un seul appui, puis regardez tous les angles en lecture synchronisée.
+• Créez une seule vidéo à partir d'un enregistrement. Choisissez la disposition et le format, puis partagez-la ou gardez-la dans Photos.
+• Tout ce que vous filmez est enregistré dans un album Remote Shutter dans Photos. Les angles d'une même prise partagent la même date et la même heure dans leur nom de fichier.
+• Mettez à jour tous vos appareils. La version 18 ne se connecte pas à la version 17.
