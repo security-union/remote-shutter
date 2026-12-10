@@ -1,3 +1,4 @@
-• O Multicam agora dirige até 8 câmeras ao mesmo tempo, antes eram 4.
-• O modo de espera agora reduz ao mínimo o brilho da tela da câmera, para os celulares nos tripés não iluminarem o palco.
-• Dê um nome a cada dispositivo em Ajustes. Os arquivos agora começam com o número e o nome da câmera, assim cada ângulo fica junto.
+• Tomadas: grave com várias câmeras com um só toque e assista a todos os ângulos em sincronia.
+• Crie um único vídeo a partir de uma tomada. Escolha o layout e o formato, depois compartilhe ou guarde no Fotos.
+• Tudo o que você grava é salvo em um álbum Remote Shutter no Fotos. Os ângulos de uma tomada têm a mesma data e hora no nome do arquivo.
+• Atualize todos os dispositivos. A versão 18 não se conecta à versão 17.
