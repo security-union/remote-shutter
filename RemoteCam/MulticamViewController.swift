@@ -108,9 +108,9 @@ public final class MulticamViewController: UIViewController {
                 self?.controller.setExposure(intent, on: lane.peerID)
             },
             onApertureChange: { [weak self] aperture in self?.apertureSender.submit(Double(aperture)) },
-            onOpenTakes: { [weak self] in
-                logInfo("director: takes opened")
-                self?.showTakes()
+            onOpenLibrary: { [weak self] in
+                logInfo("director: library opened")
+                self?.showLibrary()
             },
             onOpenLastShot: { [weak self] in
                 logInfo("director: last shot opened")
@@ -190,19 +190,19 @@ public final class MulticamViewController: UIViewController {
     /// Reuse the existing Settings/paywall sheet — no bespoke multicam paywall.
     /// The multi-angle player, over the director so the rig stays connected.
     /// It comes with the max-cameras pack and with Pro.
-    private func showTakes() {
+    private func showLibrary() {
         guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
-        presentOverRig(TakesViewController())
+        presentOverRig(LibraryViewController())
     }
 
     /// The shot behind the thumbnail. Looking at the stills just taken is
     /// free; the multi-angle player comes with the max-cameras pack and Pro,
     /// as it does from the library.
     private func showLastShot() {
-        guard let take = lastShot.take else { return }
-        if take.media == .photo { return presentOverRig(TakePhotosViewController(take: take)) }
+        guard let shot = lastShot.shot else { return }
+        if shot.media == .photo { return presentOverRig(ShotPhotosViewController(shot: shot)) }
         guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
-        presentOverRig(TakePlayerViewController(take: take))
+        presentOverRig(ShotPlayerViewController(shot: shot))
     }
 
     /// Full screen with a close button, over the director so the rig stays connected.

@@ -4,7 +4,7 @@ struct RolePickerView: View {
     let onCamera: () -> Void
     let onRemote: () -> Void
     let onWatchRemote: (() -> Void)?
-    let onTakes: () -> Void
+    let onLibrary: () -> Void
 
     /// Live pairing state — WCSession activation completes asynchronously, so
     /// observing keeps the Watch Remote button from being missing on cold launch.
@@ -60,7 +60,7 @@ struct RolePickerView: View {
                     .offset(y: appeared ? 0 : 20)
                 }
 
-                Button(action: onTakes) {
+                Button(action: onLibrary) {
                     glassPanel(
                         icon: "square.grid.2x2.fill",
                         title: NSLocalizedString("Library", comment: ""),
@@ -175,7 +175,7 @@ struct RolePickerView_Previews: PreviewProvider {
                 onCamera: {},
                 onRemote: {},
                 onWatchRemote: {},
-                onTakes: {}
+                onLibrary: {}
             )
             .navigationTitle(NSLocalizedString("Pick a role", comment: ""))
             .navigationBarTitleDisplayMode(.large)

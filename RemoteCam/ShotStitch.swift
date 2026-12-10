@@ -1,5 +1,5 @@
 //
-//  TakeStitch.swift
+//  ShotStitch.swift
 //  RemoteShutter
 //
 //  Created by Dario Lencina on 2026.
@@ -9,7 +9,7 @@
 import AVFoundation
 import CoreGraphics
 
-/// The shape of the one video a take is stitched into.
+/// The shape of the one video a shot is stitched into.
 enum StitchShape: CaseIterable {
     case wide, tall, square
 
@@ -125,7 +125,7 @@ enum StitchFrames {
     }
 
     /// Roughly how many bytes a stitched video of `size` and `seconds` takes.
-    /// From what the exporter wrote for two 1080p takes on an iPhone, which
+    /// From what the exporter wrote for two 1080p shots on an iPhone, which
     /// came to 3.3 and 6.4 bits for each pixel of the frame, each second.
     static func estimatedBytes(size: CGSize, seconds: Double) -> Int64 {
         Int64(size.width * size.height * CGFloat(seconds) * 4.8 / 8)
@@ -252,24 +252,24 @@ enum StitchFrames {
     }
 }
 
-/// Stitches the angles of a take into one video: every angle in its frame,
+/// Stitches the angles of a shot into one video: every angle in its frame,
 /// in step, with the sound of one of them.
-enum TakeExporter {
-    /// One angle: its clip and where the clip sits in the take.
+enum ShotExporter {
+    /// One angle: its clip and where the clip sits in the shot.
     struct Angle {
         let asset: AVAsset
-        let timing: TakeSchedule.Angle
+        let timing: ShotSchedule.Angle
     }
 
     enum Failure: Error {
-        /// No moment of the take has every angle rolling.
+        /// No moment of the shot has every angle rolling.
         case noCommonStretch
         case exportFailed
     }
 
     /// Writes the video to `url`. `angles` are in frame order (the hero
     /// first); `audible` is the place in that order of the angle to hear.
-    /// The video covers the stretch of the take every angle was rolling for.
+    /// The video covers the stretch of the shot every angle was rolling for.
     /// `progress` hears how far the render is, from 0 to 1, as it goes.
     static func export(angles: [Angle], layout: StitchLayout, shape: StitchShape,
                        quality: StitchQuality = .standard, audible: Int, to url: URL,
@@ -279,7 +279,7 @@ enum TakeExporter {
         let length = time(until - from)
 
         let composition = AVMutableComposition()
-        /// Lays `track`'s part of the stretch onto the take's timeline, at the take's pace.
+        /// Lays `track`'s part of the stretch onto the shot's timeline, at the shot's pace.
         func add(_ track: AVAssetTrack, of angle: Angle) throws -> AVMutableCompositionTrack {
             guard let copy = composition.addMutableTrack(withMediaType: track.mediaType,
                                                          preferredTrackID: kCMPersistentTrackID_Invalid)
@@ -288,7 +288,7 @@ enum TakeExporter {
             try copy.insertTimeRange(
                 CMTimeRange(start: time((from - angle.timing.start) * angle.timing.rate), duration: played),
                 of: track, at: .zero)
-            // A camera whose clock runs a little off the director's is brought to the take's pace.
+            // A camera whose clock runs a little off the director's is brought to the shot's pace.
             if played != length { copy.scaleTimeRange(CMTimeRange(start: .zero, duration: played), toDuration: length) }
             return copy
         }
@@ -351,14 +351,14 @@ enum TakeExporter {
         watcher.cancel()
         try Task.checkCancellation()
         guard session.status == .completed else {
-            logWarning("takes: the stitched video was not written: \(String(describing: session.error))")
+            logWarning("library: the stitched video was not written: \(String(describing: session.error))")
             throw Failure.exportFailed
         }
         progress(1)
     }
 
-    /// The stretch of the take, in take seconds, every angle was rolling for.
-    static func stretch(of angles: [TakeSchedule.Angle]) -> (from: Double, until: Double) {
+    /// The stretch of the shot, in shot seconds, every angle was rolling for.
+    static func stretch(of angles: [ShotSchedule.Angle]) -> (from: Double, until: Double) {
         (angles.map(\.start).max() ?? 0, angles.map(\.end).min() ?? 0)
     }
 

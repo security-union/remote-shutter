@@ -310,7 +310,7 @@ struct MonitorTrayTile: View {
         case .hdr: return "camera.filters"
         case .cameraStandby: return isActive ? "moon.zzz.fill" : "moon.zzz"
         case .exposure: return isActive ? "plusminus.circle.fill" : "plusminus.circle"
-        case .takes: return "square.grid.2x2.fill"
+        case .library: return "square.grid.2x2.fill"
         case .settings: return "gearshape.fill"
         case .help: return "questionmark"
         }
@@ -326,7 +326,7 @@ struct MonitorTrayTile: View {
         case .hdr: return NSLocalizedString("HDR", comment: "tray tile")
         case .cameraStandby: return NSLocalizedString("STANDBY", comment: "tray tile")
         case .exposure: return NSLocalizedString("EXPOSURE", comment: "tray tile")
-        case .takes: return NSLocalizedString("LIBRARY", comment: "tray tile")
+        case .library: return NSLocalizedString("LIBRARY", comment: "tray tile")
         case .settings: return NSLocalizedString("SETTINGS", comment: "tray tile")
         case .help: return NSLocalizedString("HELP", comment: "tray tile")
         }

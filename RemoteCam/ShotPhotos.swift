@@ -1,5 +1,5 @@
 //
-//  TakePhotos.swift
+//  ShotPhotos.swift
 //  RemoteShutter
 //
 //  Created by Dario Lencina on 2026.
@@ -9,8 +9,8 @@
 import SwiftUI
 import UIKit
 
-/// One camera's still of a photo take, read out of Photos.
-struct TakePicture {
+/// One camera's still of a photo shot, read out of Photos.
+struct ShotPicture {
     let cameraName: String
     let assetIdentifier: String
     let image: UIImage
@@ -19,15 +19,15 @@ struct TakePicture {
     var aspect: CGFloat { image.size.width / max(image.size.height, 1) }
 }
 
-// MARK: - One photo take, every angle side by side
+// MARK: - One photo shot, every angle side by side
 
 /// The stills of one press of the shutter, arranged the way the player
 /// arranges clips. Tap one to see it alone; tap it again for all of them.
-struct TakePhotosView: View {
-    let take: Take
+struct ShotPhotosView: View {
+    let shot: Shot
 
     /// Nil until Photos has been read.
-    @State private var pictures: [TakePicture]?
+    @State private var pictures: [ShotPicture]?
     /// The angle shown alone, and its still at the screen's full size once that has loaded.
     @State private var alone: Int?
     @State private var sharp: UIImage?
@@ -56,7 +56,7 @@ struct TakePhotosView: View {
     }
 
     /// Every still where the grid puts it, or the one that was tapped filling the screen.
-    private func canvas(_ pictures: [TakePicture], in size: CGSize) -> some View {
+    private func canvas(_ pictures: [ShotPicture], in size: CGSize) -> some View {
         let shown = alone.map { [$0] } ?? Array(pictures.indices)
         let frames = StitchFrames.frames(aspects: shown.map { pictures[$0].aspect }, layout: .grid, in: size)
         return ZStack(alignment: .topLeading) {
@@ -73,7 +73,7 @@ struct TakePhotosView: View {
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
-    private func tile(_ picture: TakePicture, image: UIImage) -> some View {
+    private func tile(_ picture: ShotPicture, image: UIImage) -> some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
@@ -88,12 +88,12 @@ struct TakePhotosView: View {
     /// Reads every angle at half the screen's size, which is more than a
     /// tile shows. One still alone is read at the full size.
     private func load() async {
-        let side = Self.screenSide / (take.clips.count > 1 ? 2 : 1)
-        var loaded: [TakePicture] = []
-        for clip in take.clips {
-            guard let image = await TakeLibrary.image(assetIdentifier: clip.assetIdentifier, side: side, fills: false)
+        let side = Self.screenSide / (shot.clips.count > 1 ? 2 : 1)
+        var loaded: [ShotPicture] = []
+        for clip in shot.clips {
+            guard let image = await ShotLibrary.image(assetIdentifier: clip.assetIdentifier, side: side, fills: false)
             else { continue }
-            loaded.append(TakePicture(cameraName: clip.cameraName, assetIdentifier: clip.assetIdentifier, image: image))
+            loaded.append(ShotPicture(cameraName: clip.cameraName, assetIdentifier: clip.assetIdentifier, image: image))
         }
         pictures = loaded
     }
@@ -102,7 +102,7 @@ struct TakePhotosView: View {
     private func sharpen() async {
         sharp = nil
         guard let alone, let picture = pictures?[alone] else { return }
-        let image = await TakeLibrary.image(
+        let image = await ShotLibrary.image(
             assetIdentifier: picture.assetIdentifier, side: Self.screenSide, fills: false)
         if !Task.isCancelled { sharp = image }
     }
@@ -110,12 +110,12 @@ struct TakePhotosView: View {
 
 // MARK: - UIKit shell
 
-/// Hosts one photo take's stills.
-final class TakePhotosViewController: UIViewController {
-    private let take: Take
+/// Hosts one photo shot's stills.
+final class ShotPhotosViewController: UIViewController {
+    private let shot: Shot
 
-    init(take: Take) {
-        self.take = take
+    init(shot: Shot) {
+        self.shot = shot
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -126,9 +126,9 @@ final class TakePhotosViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .black
         navigationItem.largeTitleDisplayMode = .never
-        navigationItem.title = take.date.map {
+        navigationItem.title = shot.date.map {
             DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .short)
         }
-        embedSwiftUIView(TakePhotosView(take: take))
+        embedSwiftUIView(ShotPhotosView(shot: shot))
     }
 }

@@ -1,5 +1,5 @@
 //
-//  TakesTests.swift
+//  LibraryTests.swift
 //  RemoteShutterTests
 //
 //  Created by Dario Lencina on 2026.
@@ -10,82 +10,82 @@ import AVFoundation
 import XCTest
 @testable import RemoteShutter
 
-final class TakesTests: XCTestCase {
+final class LibraryTests: XCTestCase {
 
-    // MARK: - Grouping clips into takes
+    // MARK: - Grouping clips into shots
 
-    private func file(_ name: String, _ media: TakeMedia = .video) -> TakeFile {
-        TakeFile(fileName: name, assetIdentifier: "asset-\(name)", media: media)
+    private func file(_ name: String, _ media: ShotMedia = .video) -> ShotFile {
+        ShotFile(fileName: name, assetIdentifier: "asset-\(name)", media: media)
     }
 
-    func testClipsShotInTheSameSecondAreOneTake() {
-        let takes = TakeGrouping.takes(from: [
+    func testClipsShotInTheSameSecondAreOneShot() {
+        let shots = ShotGrouping.shots(from: [
             file("RS_Drums_20261125-214103_b4cf3ac2"),
             file("RS_Guitar_20261125-214103_0a1b2c3d"),
         ])
-        XCTAssertEqual(takes.map(\.stamp), ["20261125-214103"])
-        XCTAssertEqual(takes.first?.clips.map(\.cameraName), ["Drums", "Guitar"])
-        XCTAssertEqual(takes.first?.clips.first?.assetIdentifier, "asset-RS_Drums_20261125-214103_b4cf3ac2")
+        XCTAssertEqual(shots.map(\.stamp), ["20261125-214103"])
+        XCTAssertEqual(shots.first?.clips.map(\.cameraName), ["Drums", "Guitar"])
+        XCTAssertEqual(shots.first?.clips.first?.assetIdentifier, "asset-RS_Drums_20261125-214103_b4cf3ac2")
     }
 
-    func testTheNewestTakeComesFirst() {
-        let takes = TakeGrouping.takes(from: [
+    func testTheNewestShotComesFirst() {
+        let shots = ShotGrouping.shots(from: [
             file("RS_Drums_20261125-214103_b4cf3ac2"),
             file("RS_Drums_20261201-090000_11111111"),
             file("RS_Drums_20261125-220000_22222222"),
         ])
-        XCTAssertEqual(takes.map(\.stamp), ["20261201-090000", "20261125-220000", "20261125-214103"])
+        XCTAssertEqual(shots.map(\.stamp), ["20261201-090000", "20261125-220000", "20261125-214103"])
     }
 
     /// A camera and a director on one iCloud account both keep the clip.
     func testTheSameFileTwiceIsOneAngle() {
-        let takes = TakeGrouping.takes(from: [
-            TakeFile(fileName: "RS_Drums_20261125-214103_b4cf3ac2",
+        let shots = ShotGrouping.shots(from: [
+            ShotFile(fileName: "RS_Drums_20261125-214103_b4cf3ac2",
                      assetIdentifier: "the director's copy", media: .video),
-            TakeFile(fileName: "RS_Drums_20261125-214103_b4cf3ac2",
+            ShotFile(fileName: "RS_Drums_20261125-214103_b4cf3ac2",
                      assetIdentifier: "the camera's copy", media: .video),
         ])
-        XCTAssertEqual(takes.first?.clips.count, 1)
+        XCTAssertEqual(shots.first?.clips.count, 1)
     }
 
     func testFilesTheAppDidNotNameAreLeftOut() {
-        let takes = TakeGrouping.takes(from: [
+        let shots = ShotGrouping.shots(from: [
             file("IMG_0042"), file("RS_only-two_parts"), file("holiday"),
             // An older version's name: four fields, no date in the third.
             file("RS_26d149b8_9f89874b_1"),
         ])
-        XCTAssertTrue(takes.isEmpty)
+        XCTAssertTrue(shots.isEmpty)
     }
 
-    func testStillsShotInTheSameSecondAreOnePhotoTake() {
-        let takes = TakeGrouping.takes(from: [
+    func testStillsShotInTheSameSecondAreOnePhotoShot() {
+        let shots = ShotGrouping.shots(from: [
             file("RS_Drums_20261125-214103_b4cf3ac2", .photo),
             file("RS_Guitar_20261125-214103_0a1b2c3d", .photo),
         ])
-        XCTAssertEqual(takes.map(\.media), [.photo])
-        XCTAssertEqual(takes.first?.clips.map(\.cameraName), ["Drums", "Guitar"])
+        XCTAssertEqual(shots.map(\.media), [.photo])
+        XCTAssertEqual(shots.first?.clips.map(\.cameraName), ["Drums", "Guitar"])
     }
 
-    /// A photo and a recording fired in the same second stay two takes.
-    func testStillsAndClipsAreNeverOneTake() {
-        let takes = TakeGrouping.takes(from: [
+    /// A photo and a recording fired in the same second stay two shots.
+    func testStillsAndClipsAreNeverOneShot() {
+        let shots = ShotGrouping.shots(from: [
             file("RS_Drums_20261125-214103_b4cf3ac2", .photo),
             file("RS_Drums_20261125-214103_0a1b2c3d", .video),
             file("RS_Drums_20261201-090000_11111111", .photo),
         ])
-        XCTAssertEqual(takes.map(\.media), [.photo, .video, .photo])
-        XCTAssertEqual(takes.map(\.stamp), ["20261201-090000", "20261125-214103", "20261125-214103"])
-        XCTAssertEqual(Set(takes.map(\.id)).count, 3)
+        XCTAssertEqual(shots.map(\.media), [.photo, .video, .photo])
+        XCTAssertEqual(shots.map(\.stamp), ["20261201-090000", "20261125-214103", "20261125-214103"])
+        XCTAssertEqual(Set(shots.map(\.id)).count, 3)
     }
 
-    func testTheFilterKeepsOneKindOfTake() {
-        let takes = TakeGrouping.takes(from: [
+    func testTheFilterKeepsOneKindOfShot() {
+        let shots = ShotGrouping.shots(from: [
             file("RS_Drums_20261125-214103_b4cf3ac2", .photo),
             file("RS_Drums_20261201-090000_11111111", .video),
         ])
-        XCTAssertEqual(takes.filter(TakeFilter.all.keeps).count, 2)
-        XCTAssertEqual(takes.filter(TakeFilter.photos.keeps).map(\.media), [.photo])
-        XCTAssertEqual(takes.filter(TakeFilter.videos.keeps).map(\.media), [.video])
+        XCTAssertEqual(shots.filter(ShotFilter.all.keeps).count, 2)
+        XCTAssertEqual(shots.filter(ShotFilter.photos.keeps).map(\.media), [.photo])
+        XCTAssertEqual(shots.filter(ShotFilter.videos.keeps).map(\.media), [.video])
     }
 
     // MARK: - Laying angles out
@@ -198,9 +198,9 @@ final class TakesTests: XCTestCase {
         XCTAssertNil(StitchFrames.secondsLeft(elapsed: 10, progress: 1))
     }
 
-    func testAStitchedVideoIsNotAnAngleOfItsTake() {
+    func testAStitchedVideoIsNotAnAngleOfItsShot() {
         let name = CaptureFileName.stitched(stamp: "20261206-192333")
-        XCTAssertTrue(TakeGrouping.takes(from: [file(name)]).isEmpty)
+        XCTAssertTrue(ShotGrouping.shots(from: [file(name)]).isEmpty)
     }
 
     // MARK: - Stitching
@@ -210,18 +210,18 @@ final class TakesTests: XCTestCase {
     func testStitchingWritesOneVideoOfTheStretchEveryAngleWasRolling() async throws {
         let first = try await Self.movie(width: 128, height: 72, frames: 30)
         let second = try await Self.movie(width: 72, height: 128, frames: 30)
-        let stitched = FileManager.default.temporaryDirectory.appendingPathComponent("TakesTests-\(UUID().uuidString).mov")
+        let stitched = FileManager.default.temporaryDirectory.appendingPathComponent("LibraryTests-\(UUID().uuidString).mov")
         addTeardownBlock { [first, second, stitched] in
             for url in [first, second, stitched] { try? FileManager.default.removeItem(at: url) }
         }
-        let schedule = TakeSchedule(clips: [
+        let schedule = ShotSchedule(clips: [
             (ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: 5_000)]), 1),
             (ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: 5_200)]), 1),
         ])
         let heard = Locked<Double>(-1)
-        try await TakeExporter.export(
-            angles: [TakeExporter.Angle(asset: AVURLAsset(url: first), timing: schedule.angles[0]),
-                     TakeExporter.Angle(asset: AVURLAsset(url: second), timing: schedule.angles[1])],
+        try await ShotExporter.export(
+            angles: [ShotExporter.Angle(asset: AVURLAsset(url: first), timing: schedule.angles[0]),
+                     ShotExporter.Angle(asset: AVURLAsset(url: second), timing: schedule.angles[1])],
             layout: .hero, shape: .tall, quality: .small, audible: 0, to: stitched,
             progress: { heard.value = $0 })
         XCTAssertEqual(heard.value, 1, accuracy: 0.001, "the last thing the render reports is that it is done")
@@ -238,7 +238,7 @@ final class TakesTests: XCTestCase {
 
     /// A small real movie of `frames` frames at 30 a second.
     private static func movie(width: Int, height: Int, frames: Int) async throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("TakesTests-\(UUID().uuidString).mov")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("LibraryTests-\(UUID().uuidString).mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height,
@@ -263,7 +263,7 @@ final class TakesTests: XCTestCase {
         return url
     }
 
-    func testATakeKnowsItsDate() {
+    func testAShotKnowsItsDate() {
         let zone = TimeZone(identifier: "America/Mexico_City")!
         let name = CaptureFileName.make(cameraName: "Drums", firedAt: Date(timeIntervalSince1970: 1_800_000_000),
                                         timeZone: zone)
@@ -272,51 +272,51 @@ final class TakesTests: XCTestCase {
                        Date(timeIntervalSince1970: 1_800_000_000))
     }
 
-    // MARK: - Placing angles on the take's timeline
+    // MARK: - Placing angles on the shot's timeline
 
     private func timeline(firstFrameAt first: UInt64, clipSeconds: Double, lastFrameAt last: UInt64) -> ClipTimeline? {
         ClipTimeline(points: [ClipSyncPoint(clipSeconds: 0, directorMillis: first),
                               ClipSyncPoint(clipSeconds: clipSeconds, directorMillis: last)])
     }
 
-    /// The numbers of a real take: the second phone started 437 ms late.
-    func testTheTakeStartsWithTheFirstCameraAndALateCameraJoinsIt() {
-        let schedule = TakeSchedule(clips: [
+    /// The numbers of a real shot: the second phone started 437 ms late.
+    func testTheShotStartsWithTheFirstCameraAndALateCameraJoinsIt() {
+        let schedule = ShotSchedule(clips: [
             (timeline(firstFrameAt: 16_523_861, clipSeconds: 299.1222, lastFrameAt: 16_822_982), 299.1222),
             (timeline(firstFrameAt: 16_524_298, clipSeconds: 298.7023, lastFrameAt: 16_823_002), 298.7023),
         ])
         XCTAssertEqual(schedule.angles[0].start, 0)
         XCTAssertEqual(schedule.angles[1].start, 0.437, accuracy: 1e-9)
-        XCTAssertNil(schedule.clipSeconds(ofAngle: 1, atTakeSeconds: 0.2), "the late camera has no picture yet")
-        // One instant, 76.139 s into the take, on both angles.
-        XCTAssertEqual(schedule.clipSeconds(ofAngle: 0, atTakeSeconds: 76.139) ?? 0, 76.1393, accuracy: 0.0005)
-        XCTAssertEqual(schedule.clipSeconds(ofAngle: 1, atTakeSeconds: 76.139) ?? 0, 75.7016, accuracy: 0.0005)
+        XCTAssertNil(schedule.clipSeconds(ofAngle: 1, atShotSeconds: 0.2), "the late camera has no picture yet")
+        // One instant, 76.139 s into the shot, on both angles.
+        XCTAssertEqual(schedule.clipSeconds(ofAngle: 0, atShotSeconds: 76.139) ?? 0, 76.1393, accuracy: 0.0005)
+        XCTAssertEqual(schedule.clipSeconds(ofAngle: 1, atShotSeconds: 76.139) ?? 0, 75.7016, accuracy: 0.0005)
         XCTAssertEqual(schedule.duration, 299.141, accuracy: 0.001)
     }
 
     func testAnAngleFollowsItsOwnClock() {
         // This camera's clock runs fast: 10 clip seconds pass in 9.999 director seconds.
-        let schedule = TakeSchedule(clips: [(timeline(firstFrameAt: 1_000, clipSeconds: 10, lastFrameAt: 10_999), 10)])
+        let schedule = ShotSchedule(clips: [(timeline(firstFrameAt: 1_000, clipSeconds: 10, lastFrameAt: 10_999), 10)])
         XCTAssertEqual(schedule.angles[0].rate, 10 / 9.999, accuracy: 1e-12)
         XCTAssertEqual(schedule.duration, 9.999, accuracy: 1e-9)
     }
 
     func testAnAngleThatStoppedEarlyGoesBlank() {
-        let schedule = TakeSchedule(clips: [
+        let schedule = ShotSchedule(clips: [
             (timeline(firstFrameAt: 0, clipSeconds: 10, lastFrameAt: 10_000), 10),
             (timeline(firstFrameAt: 0, clipSeconds: 4, lastFrameAt: 4_000), 4),
         ])
-        XCTAssertNotNil(schedule.clipSeconds(ofAngle: 1, atTakeSeconds: 3.9))
-        XCTAssertNil(schedule.clipSeconds(ofAngle: 1, atTakeSeconds: 4.1))
+        XCTAssertNotNil(schedule.clipSeconds(ofAngle: 1, atShotSeconds: 3.9))
+        XCTAssertNil(schedule.clipSeconds(ofAngle: 1, atShotSeconds: 4.1))
         XCTAssertEqual(schedule.duration, 10)
     }
 
-    func testAClipWithoutSyncPointsPlaysFromTheStartOfTheTake() {
-        let schedule = TakeSchedule(clips: [
+    func testAClipWithoutSyncPointsPlaysFromTheStartOfTheShot() {
+        let schedule = ShotSchedule(clips: [
             (timeline(firstFrameAt: 5_000, clipSeconds: 10, lastFrameAt: 15_000), 10),
             (nil, 8),
         ])
-        XCTAssertEqual(schedule.angles[1], TakeSchedule.Angle(start: 0, rate: 1, duration: 8))
-        XCTAssertEqual(schedule.clipSeconds(ofAngle: 1, atTakeSeconds: 2), 2)
+        XCTAssertEqual(schedule.angles[1], ShotSchedule.Angle(start: 0, rate: 1, duration: 8))
+        XCTAssertEqual(schedule.clipSeconds(ofAngle: 1, atShotSeconds: 2), 2)
     }
 }

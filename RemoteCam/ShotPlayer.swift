@@ -1,5 +1,5 @@
 //
-//  TakePlayer.swift
+//  ShotPlayer.swift
 //  RemoteShutter
 //
 //  Created by Dario Lencina on 2026.
@@ -9,29 +9,29 @@
 import AVFoundation
 import Combine
 
-/// Where each angle of a take sits on one shared timeline. Take time runs at
+/// Where each angle of a shot sits on one shared timeline. Shot time runs at
 /// the director's pace from the first frame any camera shot: zero is that
-/// frame, and the take ends with the last frame of the last camera.
-struct TakeSchedule: Equatable {
+/// frame, and the shot ends with the last frame of the last camera.
+struct ShotSchedule: Equatable {
     struct Angle: Equatable {
-        /// Take seconds at which the clip's first frame shows.
+        /// Shot seconds at which the clip's first frame shows.
         let start: Double
-        /// Clip seconds played per take second: 1 for a camera whose clock
+        /// Clip seconds played per shot second: 1 for a camera whose clock
         /// ticks exactly like the director's.
         let rate: Double
         /// The clip's own length, in clip seconds.
         let duration: Double
 
-        /// Take seconds at which the clip runs out.
+        /// Shot seconds at which the clip runs out.
         var end: Double { start + duration / rate }
     }
 
     let angles: [Angle]
-    /// The take's length in seconds.
+    /// The shot's length in seconds.
     let duration: Double
 
     /// A clip without a timeline was not shot by a synced rig. It plays from
-    /// the start of the take at its own pace.
+    /// the start of the shot at its own pace.
     init(clips: [(timeline: ClipTimeline?, duration: Double)]) {
         let firstFrames = clips.compactMap { $0.timeline?.directorMillis(atClipSeconds: 0) }
         let origin = firstFrames.min() ?? 0
@@ -46,18 +46,18 @@ struct TakeSchedule: Equatable {
 
     /// How far into its clip an angle is at `takeSeconds`. Nil while the
     /// angle has no picture: its camera had not started yet, or had stopped.
-    func clipSeconds(ofAngle index: Int, atTakeSeconds takeSeconds: Double) -> Double? {
+    func clipSeconds(ofAngle index: Int, atShotSeconds takeSeconds: Double) -> Double? {
         let angle = angles[index]
         let clipSeconds = (takeSeconds - angle.start) * angle.rate
         return clipSeconds >= 0 && clipSeconds < angle.duration ? clipSeconds : nil
     }
 }
 
-/// Plays every angle of a take in step. Each angle has its own `AVPlayer`;
+/// Plays every angle of a shot in step. Each angle has its own `AVPlayer`;
 /// they all start on the same tick of the host clock, each at the clip time
 /// its sync points give for that instant.
 @MainActor
-final class TakePlayerModel: ObservableObject {
+final class ShotPlayerModel: ObservableObject {
     struct Tile: Identifiable {
         let id: String
         let cameraName: String
@@ -77,7 +77,7 @@ final class TakePlayerModel: ObservableObject {
     @Published private(set) var tiles: [Tile] = []
     @Published private(set) var isLoading = true
     @Published private(set) var isPlaying = false
-    /// Take seconds on screen.
+    /// Shot seconds on screen.
     @Published private(set) var position: Double = 0
     /// The angle whose sound plays.
     @Published var audibleIndex = 0 { didSet { applyAudio() } }
@@ -90,10 +90,10 @@ final class TakePlayerModel: ObservableObject {
     /// Until the user picks a shape, it follows the angles and the layout.
     private var shapeIsPicked = false
 
-    private(set) var schedule = TakeSchedule(clips: [])
+    private(set) var schedule = ShotSchedule(clips: [])
     var duration: Double { schedule.duration }
 
-    /// The host time and take time playback started from.
+    /// The host time and shot time playback started from.
     private var anchor: (host: CMTime, takeSeconds: Double)?
     private var ticker: Timer?
     /// Bumped on every play, pause and scrub so a slow seek cannot start
@@ -104,11 +104,11 @@ final class TakePlayerModel: ObservableObject {
     /// on, so all of them hear about it before it arrives.
     private static let startLead = CMTime(value: 150, timescale: 1000)
 
-    func load(_ take: Take) async {
+    func load(_ shot: Shot) async {
         var clips: [(timeline: ClipTimeline?, duration: Double)] = []
         var loaded: [Tile] = []
-        for clip in take.clips {
-            guard let movie = await TakeLibrary.movie(assetIdentifier: clip.assetIdentifier),
+        for clip in shot.clips {
+            guard let movie = await ShotLibrary.movie(assetIdentifier: clip.assetIdentifier),
                   let duration = try? await movie.load(.duration).seconds else { continue }
             let timeline = (try? await ClipSyncTrack.timeline(of: movie)) ?? nil
             let item = AVPlayerItem(asset: movie)
@@ -124,7 +124,7 @@ final class TakePlayerModel: ObservableObject {
                                isSynced: timeline != nil, aspect: picture.aspect, longSide: picture.longSide,
                                firstFrame: picture.firstFrame))
         }
-        schedule = TakeSchedule(clips: clips)
+        schedule = ShotSchedule(clips: clips)
         tiles = loaded
         order = Array(loaded.indices)
         shape = fittingShape()
@@ -172,7 +172,7 @@ final class TakePlayerModel: ObservableObject {
         return (video.size, Dictionary(uniqueKeysWithValues: zip(order, video.frames)))
     }
 
-    /// Everything that decides what a stitched video of this take looks and
+    /// Everything that decides what a stitched video of this shot looks and
     /// sounds like. Two equal ones give the same video.
     struct Stitch: Hashable {
         let order: [Int]
@@ -194,18 +194,18 @@ final class TakePlayerModel: ObservableObject {
 
     /// How long the stitched video is: the stretch every angle was rolling for.
     var stitchedSeconds: Double {
-        let stretch = TakeExporter.stretch(of: schedule.angles)
+        let stretch = ShotExporter.stretch(of: schedule.angles)
         return max(stretch.until - stretch.from, 0)
     }
 
     /// Whether any angle is sharper than 1080p, so a 4K video has something to show.
     var hasDetailBeyond1080p: Bool { tiles.contains { $0.longSide > 1920 } }
 
-    /// Stitches the take as it is arranged on screen into one video at `url`.
+    /// Stitches the shot as it is arranged on screen into one video at `url`.
     func export(to url: URL, quality: StitchQuality,
                 progress: @escaping @Sendable (Double) -> Void) async throws {
-        try await TakeExporter.export(
-            angles: order.map { TakeExporter.Angle(asset: tiles[$0].asset, timing: schedule.angles[$0]) },
+        try await ShotExporter.export(
+            angles: order.map { ShotExporter.Angle(asset: tiles[$0].asset, timing: schedule.angles[$0]) },
             layout: layout, shape: shape, quality: quality,
             audible: order.firstIndex(of: audibleIndex) ?? 0, to: url, progress: progress)
     }
@@ -216,7 +216,7 @@ final class TakePlayerModel: ObservableObject {
 
     /// Whether angle `index` has picture at the position on screen.
     func hasPicture(_ index: Int) -> Bool {
-        schedule.clipSeconds(ofAngle: index, atTakeSeconds: position) != nil
+        schedule.clipSeconds(ofAngle: index, atShotSeconds: position) != nil
     }
 
     func play() {
@@ -232,10 +232,10 @@ final class TakePlayerModel: ObservableObject {
             let host = CMClockGetTime(CMClockGetHostTimeClock()) + Self.startLead
             for (index, tile) in tiles.enumerated() {
                 let angle = schedule.angles[index]
-                if let clipSeconds = schedule.clipSeconds(ofAngle: index, atTakeSeconds: from) {
+                if let clipSeconds = schedule.clipSeconds(ofAngle: index, atShotSeconds: from) {
                     tile.player.setRate(Float(angle.rate), time: Self.time(clipSeconds), atHostTime: host)
                 } else if angle.start > from {
-                    // Not rolling yet: its first frame goes up when the take gets there.
+                    // Not rolling yet: its first frame goes up when the shot gets there.
                     tile.player.setRate(Float(angle.rate), time: .zero,
                                         atHostTime: host + Self.time(angle.start - from))
                 }
@@ -289,7 +289,7 @@ final class TakePlayerModel: ObservableObject {
     private func cue(at takeSeconds: Double, still: Bool = false) async {
         await withTaskGroup(of: Void.self) { group in
             for (index, tile) in tiles.enumerated() {
-                let clipSeconds = schedule.clipSeconds(ofAngle: index, atTakeSeconds: takeSeconds) ?? 0
+                let clipSeconds = schedule.clipSeconds(ofAngle: index, atShotSeconds: takeSeconds) ?? 0
                 let exact = Self.time(clipSeconds)
                 let target = still ? CMTimeMaximum(exact, tile.firstFrame) : exact
                 let player = tile.player

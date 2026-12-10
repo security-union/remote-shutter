@@ -48,7 +48,7 @@ struct MulticamView: View {
     let onApertureChange: (Float) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
     /// Open the takes already shot.
-    let onOpenTakes: () -> Void
+    let onOpenLibrary: () -> Void
     /// Open the newest shot: the thumbnail beside the shutter.
     var onOpenLastShot: () -> Void = {}
     let onOpenSettings: () -> Void
@@ -139,7 +139,7 @@ struct MulticamView: View {
                      onSetExposureControls: onSetExposureControls,
                      // Close the tray first, as the camera screen does — the
                      // sheet returns to a clean viewfinder.
-                     onOpenTakes: { viewModel.closeRigTray(then: onOpenTakes) },
+                     onOpenLibrary: { viewModel.closeRigTray(then: onOpenLibrary) },
                      onOpenSettings: { viewModel.closeRigTray(then: onOpenSettings) },
                      onOpenHelp: { viewModel.closeRigTray(then: onOpenHelp) })
     }
@@ -1051,7 +1051,7 @@ struct RigTrayPanel: View {
     let onSetExposureControls: (Bool) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
     /// Open the takes already shot.
-    let onOpenTakes: () -> Void
+    let onOpenLibrary: () -> Void
     let onOpenSettings: () -> Void
     /// Open the help sheet (the same one every screen presents).
     let onOpenHelp: () -> Void
@@ -1107,11 +1107,11 @@ struct RigTrayPanel: View {
                             isActive: settings.exposureControlsOn,
                             isEnabled: !isRecording,
                             action: { onSetExposureControls(!settings.exposureControlsOn) })
-        case .takes:
+        case .library:
             // Not while rolling: the director has to stay on its cameras.
-            MonitorTrayTile(item: .takes, value: nil,
+            MonitorTrayTile(item: .library, value: nil,
                             isActive: false, isEnabled: !isRecording,
-                            action: onOpenTakes)
+                            action: onOpenLibrary)
         case .settings:
             MonitorTrayTile(item: .settings, value: nil,
                             isActive: false, isEnabled: !isRecording,

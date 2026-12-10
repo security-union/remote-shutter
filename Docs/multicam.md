@@ -250,22 +250,22 @@ Everything the app saves, on a camera or on the director, also goes into a
 so nothing is stored twice. The album is the app's whole index: the Library
 screen reads it and nothing else.
 
-A take is found by name. Every angle of a take carries the same date and time
-in its file name, so `TakeGrouping` sorts the album's files into takes with no
+A shot is found by name. Every angle of a shot carries the same date and time
+in its file name, so `ShotGrouping` sorts the album's files into shots with no
 bookkeeping. Two files with the same full name are one angle: a camera and a
 director signed into one iCloud account both keep it, and it is shown once.
 
 Stills go by the same rule as clips. The stills of one press of the shutter
-are a photo take, and the clips of one recording are a video take. The two are
+are a photo shot, and the clips of one recording are a video shot. The two are
 never mixed, even when they share a second.
 
 The screen is called Library in the app, and one item in it is a shot. It is a grid of squares, the way Photos shows an album
-(`TakesView`): one square per take, showing its first angle, with a mark on a
+(`LibraryView`): one square per shot, showing its first angle, with a mark on a
 video and a count where there is more than one angle. The filter menu in the
 navigation bar is the one Photos has on an album: All Items, Photos, Videos
-(`TakeFilter`).
+(`ShotFilter`).
 
-A photo take opens with its stills side by side (`TakePhotosView`).
+A photo shot opens with its stills side by side (`ShotPhotosView`).
 `StitchFrames` places them, the same code that places the clips in the player,
 so nothing is cropped. Tap a still to see it alone, and tap it again for all of
 them.
@@ -276,15 +276,15 @@ library changed, so nothing is polled. Tapping it opens that shot. Stills open
 for everyone; a video opens the player, which comes with the max-cameras pack
 and Pro.
 
-Playing a take is the clip sync section above, run backwards. `TakeSchedule`
+Playing a shot is the clip sync section above, run backwards. `ShotSchedule`
 puts every angle on one timeline that starts at the first frame any camera
-shot. Each angle has its own `AVPlayer`. On play, `TakePlayerModel` gives them
+shot. Each angle has its own `AVPlayer`. On play, `ShotPlayerModel` gives them
 all the same tick of the host clock to start on, each at the clip time its
 sync points give for that instant, and at a rate a few millionths off 1 to
 follow that camera's clock. An angle whose camera started late stays blank
-until the take reaches its first frame.
+until the shot reaches its first frame.
 
-A clip without sync points still plays. It starts with the take and runs at
+A clip without sync points still plays. It starts with the shot and runs at
 its own pace, marked "Not synced".
 
 The player comes with the max-cameras pack and with Pro
@@ -347,7 +347,7 @@ reconnect), and a lane dying inside any ack window settles on the spot
 instead of running out the timeout.
 
 
-A first visit to the Library opens with one sheet saying what it is (`TakesWelcomeView`);
+A first visit to the Library opens with one sheet saying what it is (`LibraryWelcomeView`);
 the "?" on the grid brings it back. On the player a system tip (TipKit, iOS 17
 and later) points at an angle once. With access to selected photos only, the
 grid says so and offers the system's picker; albums need full access, so the
@@ -355,22 +355,22 @@ grid then reads every photo and video the app can see and saves skip the album.
 
 ## Stitching: one video from every angle
 
-The player screen is also where a take becomes one video to share. One system
+The player screen is also where a shot becomes one video to share. One system
 menu in the navigation bar picks the layout (grid, or a hero with the other angles in
 a strip) and the shape (wide, tall, square); tapping an angle opens a menu to
 swap cameras, pick whose sound plays, or make it the hero. `StitchFrames`
-(TakeStitch.swift) decides where each angle goes, and both the screen and
-`TakeExporter` ask it, so the video matches what the screen shows. Angles keep
+(ShotStitch.swift) decides where each angle goes, and both the screen and
+`ShotExporter` ask it, so the video matches what the screen shows. Angles keep
 their own shape: nothing is cropped. The video is trimmed to the angles, so
 it has no empty band along an edge. The shape starts on the one that leaves
 the least of the frame empty.
 
-The exporter lines the clips up from their sync points, at the take's pace,
+The exporter lines the clips up from their sync points, at the shot's pace,
 and writes the stretch every camera was rolling for. The video is saved to
 Photos and the album as `RS_Take_<stamp>`, a name with no camera in it, so the
-takes list does not read it as an angle.
+library does not read it as an angle.
 
-Share opens a system sheet (`TakeShareController`) and renders nothing until
+Share opens a system sheet (`ShotShareController`) and renders nothing until
 asked. It offers 720p, 1080p, 4K (when a clip is sharper than 1080p) and
 Original, where the biggest angle in the frame keeps every pixel it was shot
 with and none is enlarged. While the video is made the sheet shows the
