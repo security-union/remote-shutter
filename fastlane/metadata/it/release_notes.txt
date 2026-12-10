@@ -1,4 +1,4 @@
-• Riprese: registra con più fotocamere con un solo tocco e guarda tutte le angolazioni riprodotte in sincronia.
-• Crea un unico video da una ripresa. Scegli il layout e il formato, poi condividilo o conservalo in Foto.
+• Libreria: registra con più fotocamere con un solo tocco e guarda tutte le angolazioni riprodotte in sincronia.
+• Crea un unico video da una registrazione. Scegli il layout e il formato, poi condividilo o conservalo in Foto.
 • Tutto ciò che riprendi viene salvato in un album Remote Shutter in Foto. Le angolazioni di uno scatto hanno la stessa data e ora nel nome del file.
 • Aggiorna tutti i dispositivi. La versione 18 non si collega alla versione 17.

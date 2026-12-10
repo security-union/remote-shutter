@@ -1,4 +1,4 @@
-• Prises : filmez avec plusieurs caméras d'un seul appui, puis regardez tous les angles en lecture synchronisée.
-• Créez une seule vidéo à partir d'une prise. Choisissez la disposition et le format, puis partagez-la ou gardez-la dans Photos.
+• Bibliothèque : filmez avec plusieurs caméras d'un seul appui, puis regardez tous les angles en lecture synchronisée.
+• Créez une seule vidéo à partir d'un enregistrement. Choisissez la disposition et le format, puis partagez-la ou gardez-la dans Photos.
 • Tout ce que vous filmez est enregistré dans un album Remote Shutter dans Photos. Les angles d'une même prise partagent la même date et la même heure dans leur nom de fichier.
 • Mettez à jour tous vos appareils. La version 18 ne se connecte pas à la version 17.

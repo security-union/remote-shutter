@@ -1,4 +1,4 @@
-• Takes: record on several cameras with one press, then watch every angle play back in sync.
-• Make one video from a take. Pick the layout and the shape, then share it or keep it in Photos.
+• Library: record on several cameras with one press, then watch every angle play back in sync.
+• Make one video from a recording. Pick the layout and the shape, then share it or keep it in Photos.
 • Everything you shoot is saved to a Remote Shutter album in Photos. The angles of a shot share the same date and time in their file names.
 • Update every device. Version 18 does not connect to version 17.

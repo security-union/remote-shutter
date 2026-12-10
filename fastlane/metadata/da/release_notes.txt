@@ -1,4 +1,4 @@
-• Optagelser: optag på flere kameraer med ét tryk, og se alle vinkler afspillet synkront.
+• Bibliotek: optag på flere kameraer med ét tryk, og se alle vinkler afspillet synkront.
 • Lav én video af en optagelse. Vælg layout og format, og del den eller gem den i Fotos.
 • Alt, hvad du optager, gemmes i et Remote Shutter-album i Fotos. Vinklerne fra samme optagelse har samme dato og klokkeslæt i filnavnet.
 • Opdater alle enheder. Version 18 kan ikke forbinde til version 17.

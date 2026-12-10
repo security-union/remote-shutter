@@ -1,4 +1,4 @@
-• Cảnh quay: quay trên nhiều camera chỉ với một lần nhấn, rồi xem mọi góc quay phát lại đồng bộ.
-• Tạo một video từ một cảnh quay. Chọn bố cục và khung hình, rồi chia sẻ hoặc lưu vào Ảnh.
+• Thư viện: quay trên nhiều camera chỉ với một lần nhấn, rồi xem mọi góc quay phát lại đồng bộ.
+• Tạo một video từ một lần quay. Chọn bố cục và khung hình, rồi chia sẻ hoặc lưu vào Ảnh.
 • Mọi thứ bạn quay đều được lưu vào album Remote Shutter trong Ảnh. Các góc của cùng một lần quay có chung ngày và giờ trong tên tệp.
 • Hãy cập nhật mọi thiết bị. Phiên bản 18 không kết nối với phiên bản 17.

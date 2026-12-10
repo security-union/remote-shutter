@@ -1,4 +1,4 @@
-• Çekimler: tek dokunuşla birden çok kamerada kayıt yapın, sonra her açıyı eşzamanlı izleyin.
-• Bir çekimden tek bir video oluşturun. Düzeni ve biçimi seçin, sonra paylaşın veya Fotoğraflar'da saklayın.
+• Arşiv: tek dokunuşla birden çok kamerada kayıt yapın, sonra her açıyı eşzamanlı izleyin.
+• Bir kayıttan tek bir video oluşturun. Düzeni ve biçimi seçin, sonra paylaşın veya Fotoğraflar'da saklayın.
 • Çektiğiniz her şey Fotoğraflar'daki Remote Shutter albümüne kaydedilir. Aynı çekimin açıları, dosya adlarında aynı tarih ve saati taşır.
 • Tüm cihazları güncelleyin. Sürüm 18, sürüm 17 ile bağlanmaz.

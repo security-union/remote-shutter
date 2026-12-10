@@ -1,4 +1,4 @@
-• Takes: Nimm mit einem Tippen auf mehreren Kameras auf und sieh dir alle Blickwinkel synchron an.
-• Erstelle aus einem Take ein einziges Video. Wähle Layout und Format, dann teile es oder sichere es in Fotos.
+• Mediathek: Nimm mit einem Tippen auf mehreren Kameras auf und sieh dir alle Blickwinkel synchron an.
+• Erstelle aus einer Aufnahme ein einziges Video. Wähle Layout und Format, dann teile es oder sichere es in Fotos.
 • Alles, was du aufnimmst, landet in einem Album „Remote Shutter“ in Fotos. Die Blickwinkel einer Aufnahme tragen dasselbe Datum und dieselbe Uhrzeit im Dateinamen.
 • Aktualisiere alle Geräte. Version 18 verbindet sich nicht mit Version 17.

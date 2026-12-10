@@ -1,4 +1,4 @@
-• Tomas: graba con varias cámaras con un solo toque y mira todos los ángulos reproducirse en sincronía.
-• Crea un solo video a partir de una toma. Elige la disposición y el formato, y compártelo o guárdalo en Fotos.
+• Biblioteca: graba con varias cámaras con un solo toque y mira todos los ángulos reproducirse en sincronía.
+• Crea un solo video a partir de una grabación. Elige la disposición y el formato, y compártelo o guárdalo en Fotos.
 • Todo lo que grabas se guarda en un álbum Remote Shutter en Fotos. Los ángulos de una toma comparten la misma fecha y hora en el nombre del archivo.
 • Actualiza todos los dispositivos. La versión 18 no se conecta con la versión 17.
