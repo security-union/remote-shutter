@@ -66,8 +66,7 @@ struct RolePickerView: View {
                         title: NSLocalizedString("Library", comment: ""),
                         subtitle: NSLocalizedString("Every shot, every angle", comment: ""),
                         tint: AppTheme.accent,
-                        // Comes with the max-cameras pack and with Pro.
-                        trailingIcon: StoreManager.shared.hasMaxCamerasFeature() ? "chevron.right" : "lock.fill"
+                        trailingIcon: "chevron.right"
                     )
                 }
                 .buttonStyle(.plain)

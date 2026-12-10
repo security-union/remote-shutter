@@ -16,13 +16,16 @@ import UIKit
 
 // MARK: - The grid of shots
 
-/// What the list is filtered to. The navigation bar's menu sets it and the grid reads it.
+/// What the grid is narrowed to. The navigation bar's menu and search field
+/// set it and the grid reads it.
 final class LibraryFilterModel: ObservableObject {
     @Published var filter = ShotFilter.all
+    /// What is typed in the search field.
+    @Published var query = ""
 }
 
 /// Every shot in the "Remote Shutter" album, newest first, as a grid of
-/// squares the way Photos shows an album.
+/// squares under a heading for each day, the way Photos shows its days.
 struct LibraryView: View {
     @ObservedObject var filtering: LibraryFilterModel
     let onOpen: (Shot) -> Void
@@ -77,23 +80,32 @@ struct LibraryView: View {
                     detail: NSLocalizedString("Allow access to Photos to watch them here.", comment: ""),
                     action: (NSLocalizedString("Open Settings", comment: ""), PermissionManager.shared.openAppSettings))
         } else if let shots {
-            let shown = shots.filter(filtering.filter.keeps)
+            let kind = shots.filter(filtering.filter.keeps)
+            let shown = ShotSearch.days(ShotSearch.days(of: kind), matching: filtering.query)
             if shots.isEmpty {
                 message(icon: "square.grid.2x2",
                         title: NSLocalizedString("No shots yet", comment: ""),
                         detail: NSLocalizedString("Shoot with a director and its cameras. Every angle shows up here.", comment: ""),
                         action: nil)
-            } else if shown.isEmpty {
+            } else if kind.isEmpty {
                 // There are shots, and the filter leaves none of them.
                 message(icon: filtering.filter == .photos ? "photo" : "video",
                         title: NSLocalizedString(filtering.filter == .photos ? "No Photos" : "No Videos", comment: ""),
                         detail: nil, action: nil)
+            } else if shown.isEmpty {
+                message(icon: "magnifyingglass",
+                        title: NSLocalizedString("No Results", comment: "a search found nothing"),
+                        detail: nil, action: nil)
             } else {
                 ScrollView {
-                    LazyVGrid(columns: Self.columns, spacing: Self.gap) {
-                        ForEach(shown) { shot in
-                            Button(action: { onOpen(shot) }, label: { ShotCell(shot: shot) })
-                                .buttonStyle(.plain)
+                    LazyVGrid(columns: Self.columns, spacing: Self.gap, pinnedViews: [.sectionHeaders]) {
+                        ForEach(shown) { day in
+                            Section(header: dayHeading(day.title)) {
+                                ForEach(day.shots) { shot in
+                                    Button(action: { onOpen(shot) }, label: { ShotCell(shot: shot) })
+                                        .buttonStyle(.plain)
+                                }
+                            }
                         }
                     }
                 }
@@ -101,6 +113,18 @@ struct LibraryView: View {
         } else {
             ProgressView()
         }
+    }
+
+    /// "Today", "Yesterday" or the date, over that day's shots. It stays at
+    /// the top while its day scrolls under it.
+    private func dayHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.title3.weight(.bold))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(.regularMaterial)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func reload() async {
@@ -363,16 +387,26 @@ private struct PlayerLayerView: UIViewRepresentable {
 /// Hosts the grid of shots and pushes the screen for the shot that is
 /// picked: the player for clips, the stills side by side for photos.
 /// A first visit opens with what Shots is; the "?" brings that back.
-final class LibraryViewController: UIViewController {
+final class LibraryViewController: UIViewController, UISearchResultsUpdating {
     private static let welcomedKey = "library.welcomed"
     private let filtering = LibraryFilterModel()
     private var watching: AnyCancellable?
+    /// The system's search field. It finds a shot by a camera's name or by its day.
+    private let search = UISearchController(searchResultsController: nil)
+
+    func updateSearchResults(for searchController: UISearchController) {
+        filtering.query = searchController.searchBar.text ?? ""
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         LibraryTips.configure()
         navigationItem.title = NSLocalizedString("Library", comment: "")
         watching = filtering.$filter.sink { [weak self] in self?.showBar(filter: $0) }
+        search.searchResultsUpdater = self
+        // The grid itself shows what was found.
+        search.obscuresBackgroundDuringPresentation = false
+        navigationItem.searchController = search
         embedSwiftUIView(LibraryView(
             filtering: filtering,
             onOpen: { [weak self] shot in self?.open(shot) },

@@ -445,6 +445,7 @@
 "Filter" = "フィルタ";
 "No Photos" = "写真なし";
 "No Videos" = "ビデオなし";
+"No Results" = "結果なし";
 "Remote Shutter can only see the photos and videos you selected." = "Remote Shutterは、選択した写真とビデオのみ表示できます。";
 "These photos are no longer in Photos." = "これらの写真は「写真」にもうありません。";
 "Manage" = "管理";

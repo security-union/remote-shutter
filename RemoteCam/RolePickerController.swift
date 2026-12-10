@@ -85,10 +85,8 @@ public class RolePickerController: UIViewController {
         present(ctrl, animated: true)
     }
 
-    /// The multi-angle player comes with the max-cameras pack and with Pro;
-    /// without either, the row leads to where they are sold.
+    /// The library is for everyone: nothing in it is behind a purchase.
     func showLibrary() {
-        guard StoreManager.shared.hasMaxCamerasFeature() else { return showSettings() }
         navigationController?.pushViewController(LibraryViewController(), animated: true)
     }
 

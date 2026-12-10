@@ -282,9 +282,16 @@ The director shows the newest shot as a small picture beside the shutter, the
 way Camera does, with no label (`LastShotWatcher`). Photos says when the
 library changed, so nothing is polled. Tapping it opens that shot with the
 library behind it, so going back from the shot lands in the grid of every
-other shot. The library and the player come with the max-cameras pack and Pro.
-Without them a photo shot still opens, alone, and a video shot opens the
-paywall.
+other shot.
+
+Nothing in the library is behind a purchase: opening it, the player, the
+stitcher and sharing are for everyone.
+
+The grid is in days, newest first, under a heading that says "Today",
+"Yesterday" or the date and stays at the top while its day scrolls
+(`ShotSearch.days`). The navigation bar has the system's search field. It
+finds a shot by a camera's name or by its day, so "guitar", "today" and
+"December" all work.
 
 Playing a shot is the clip sync section above, run backwards. `ShotSchedule`
 puts every angle on one timeline that starts at the first frame any camera
@@ -297,9 +304,8 @@ until the shot reaches its first frame.
 A clip without sync points still plays. It starts with the shot and runs at
 its own pace, marked "Not synced".
 
-The player comes with the max-cameras pack and with Pro
-(`StoreManager.hasMaxCamerasFeature`). It opens from the role picker and from
-the director's tray.
+The library opens from the role picker, from the director's tray and from the
+thumbnail beside the director's shutter.
 
 ### Broadcast is locked-target; recording is all-or-nothing
 

@@ -88,6 +88,37 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(shots.filter(ShotFilter.videos.keeps).map(\.media), [.video])
     }
 
+    // MARK: - Days and search
+
+    private func shot(_ stamp: String, cameras: [String] = ["Drums"]) -> Shot {
+        Shot(stamp: stamp, media: .photo, clips: cameras.map {
+            ShotClip(fileName: "RS_\($0)_\(stamp)_00000000", cameraName: $0, assetIdentifier: $0)
+        })
+    }
+
+    func testShotsOfOneDayShareASectionAndKeepTheirOrder() {
+        let days = ShotSearch.days(of: [shot("20261209-220000"), shot("20261209-080000"), shot("20261208-120000")])
+        XCTAssertEqual(days.map(\.shots.count), [2, 1])
+        XCTAssertEqual(days.first?.shots.map(\.stamp), ["20261209-220000", "20261209-080000"])
+    }
+
+    func testSearchIgnoresCaseAndAccentsAndWantsEveryWord() {
+        XCTAssertTrue(ShotSearch.matches("", in: ["anything"]))
+        XCTAssertTrue(ShotSearch.matches("guitar", in: ["Guitar", "December 9, 2026"]))
+        XCTAssertTrue(ShotSearch.matches("camara dec", in: ["Cámara", "December 9, 2026"]))
+        XCTAssertFalse(ShotSearch.matches("guitar march", in: ["Guitar", "December 9, 2026"]))
+    }
+
+    func testSearchFindsAShotByACameraNameAndDropsEmptyDays() {
+        let days = ShotSearch.days(of: [
+            shot("20261209-220000", cameras: ["Drums", "Guitar"]), shot("20261208-120000", cameras: ["Drums"]),
+        ])
+        let found = ShotSearch.days(days, matching: "guitar")
+        XCTAssertEqual(found.map(\.shots.count), [1])
+        XCTAssertEqual(found.first?.shots.first?.stamp, "20261209-220000")
+        XCTAssertEqual(ShotSearch.days(days, matching: "").count, 2)
+    }
+
     // MARK: - Arranging a shot, clips or stills
 
     func testAnArrangementStartsInOrderInTheShapeThatFitsItsAngles() {

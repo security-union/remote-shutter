@@ -188,30 +188,19 @@ public final class MulticamViewController: UIViewController {
     }
 
     /// Reuse the existing Settings/paywall sheet — no bespoke multicam paywall.
-    /// The multi-angle player, over the director so the rig stays connected.
-    /// It comes with the max-cameras pack and with Pro.
+    /// The library, over the director so the rig stays connected. It is for everyone.
     private func showLibrary() {
-        guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
         presentOverRig([LibraryViewController()])
     }
 
     /// The shot behind the thumbnail, as Camera opens its last photo: the shot
     /// is on screen, and going back from it lands in the library, where every
-    /// other shot is. The library and the multi-angle player come with the
-    /// max-cameras pack and Pro. Without them the stills just taken still
-    /// open, alone, because looking at your own photo is free.
+    /// other shot is.
     private func showLastShot() {
         guard let shot = lastShot.shot else { return }
-        let isPhoto = shot.media == .photo
-        let screen: UIViewController = isPhoto
+        let screen: UIViewController = shot.media == .photo
             ? ShotPhotosViewController(shot: shot) : ShotPlayerViewController(shot: shot)
-        if StoreManager.shared.hasMaxCamerasFeature() {
-            presentOverRig([LibraryViewController(), screen])
-        } else if isPhoto {
-            presentOverRig([screen])
-        } else {
-            showPaywall()
-        }
+        presentOverRig([LibraryViewController(), screen])
     }
 
     /// Full screen over the director, so the rig stays connected. `screens`
