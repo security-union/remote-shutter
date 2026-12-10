@@ -280,9 +280,11 @@ as `RS_Shot_<stamp>.jpg` and opens the share sheet.
 
 The director shows the newest shot as a small picture beside the shutter, the
 way Camera does, with no label (`LastShotWatcher`). Photos says when the
-library changed, so nothing is polled. Tapping it opens that shot. Stills open
-for everyone; a video opens the player, which comes with the max-cameras pack
-and Pro.
+library changed, so nothing is polled. Tapping it opens that shot with the
+library behind it, so going back from the shot lands in the grid of every
+other shot. The library and the player come with the max-cameras pack and Pro.
+Without them a photo shot still opens, alone, and a video shot opens the
+paywall.
 
 Playing a shot is the clip sync section above, run backwards. `ShotSchedule`
 puts every angle on one timeline that starts at the first frame any camera

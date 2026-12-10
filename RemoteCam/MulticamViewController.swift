@@ -192,24 +192,36 @@ public final class MulticamViewController: UIViewController {
     /// It comes with the max-cameras pack and with Pro.
     private func showLibrary() {
         guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
-        presentOverRig(LibraryViewController())
+        presentOverRig([LibraryViewController()])
     }
 
-    /// The shot behind the thumbnail. Looking at the stills just taken is
-    /// free; the multi-angle player comes with the max-cameras pack and Pro,
-    /// as it does from the library.
+    /// The shot behind the thumbnail, as Camera opens its last photo: the shot
+    /// is on screen, and going back from it lands in the library, where every
+    /// other shot is. The library and the multi-angle player come with the
+    /// max-cameras pack and Pro. Without them the stills just taken still
+    /// open, alone, because looking at your own photo is free.
     private func showLastShot() {
         guard let shot = lastShot.shot else { return }
-        if shot.media == .photo { return presentOverRig(ShotPhotosViewController(shot: shot)) }
-        guard StoreManager.shared.hasMaxCamerasFeature() else { return showPaywall() }
-        presentOverRig(ShotPlayerViewController(shot: shot))
+        let isPhoto = shot.media == .photo
+        let screen: UIViewController = isPhoto
+            ? ShotPhotosViewController(shot: shot) : ShotPlayerViewController(shot: shot)
+        if StoreManager.shared.hasMaxCamerasFeature() {
+            presentOverRig([LibraryViewController(), screen])
+        } else if isPhoto {
+            presentOverRig([screen])
+        } else {
+            showPaywall()
+        }
     }
 
-    /// Full screen with a close button, over the director so the rig stays connected.
-    private func presentOverRig(_ screen: UIViewController) {
-        screen.navigationItem.leftBarButtonItem = UIBarButtonItem(
+    /// Full screen over the director, so the rig stays connected. `screens`
+    /// are a navigation stack with the last one showing; the first has the
+    /// close button.
+    private func presentOverRig(_ screens: [UIViewController]) {
+        screens.first?.navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
-        let navigation = UINavigationController(rootViewController: screen)
+        let navigation = UINavigationController()
+        navigation.setViewControllers(screens, animated: false)
         navigation.modalPresentationStyle = .fullScreen
         present(navigation, animated: true)
     }
