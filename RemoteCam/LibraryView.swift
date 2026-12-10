@@ -16,13 +16,10 @@ import UIKit
 
 // MARK: - The grid of shots
 
-/// What the grid is narrowed to. The navigation bar's menu and search field
-/// set it and the grid reads it.
+/// What the grid is narrowed to. The navigation bar's menu sets it and the grid reads it.
 final class LibraryFilterModel: ObservableObject {
     @Published var filter = ShotFilter.all
     @Published var period = ShotPeriod.all
-    /// What is typed in the search field.
-    @Published var query = ""
 }
 
 /// Every shot in the "Remote Shutter" album, newest first, as a grid of
@@ -56,17 +53,12 @@ struct LibraryView: View {
             }
         }
         .task { await reload() }
-        .onChange(of: ShotSearch.span(of: shownDays)) { onSpan($0) }
+        .onChange(of: ShotDays.span(of: shownDays)) { onSpan($0) }
     }
 
-    /// The shots of the kind and the period picked.
-    private var picked: [Shot] {
-        (shots ?? []).filter { filtering.filter.keeps($0) && filtering.period.keeps($0) }
-    }
-
-    /// What is on the page: the picked shots the search keeps, in days.
+    /// What is on the page: the shots of the kind and the period picked, in days.
     private var shownDays: [ShotDay] {
-        ShotSearch.days(ShotSearch.days(of: picked), matching: filtering.query)
+        ShotDays.days(of: (shots ?? []).filter { filtering.filter.keeps($0) && filtering.period.keeps($0) })
     }
 
     /// Says why shots may be missing and offers the system's picker to add more.
@@ -101,9 +93,8 @@ struct LibraryView: View {
                         detail: NSLocalizedString("Shoot with a director and its cameras. Every angle shows up here.", comment: ""),
                         action: nil)
             } else if shown.isEmpty {
-                // There are shots, and what was picked or typed leaves none of them.
-                let nothing = Self.nothingFound(filter: filtering.filter, isNarrowedFurther:
-                    filtering.period != .all || !filtering.query.trimmingCharacters(in: .whitespaces).isEmpty)
+                // There are shots, and what was picked leaves none of them.
+                let nothing = Self.nothingFound(filter: filtering.filter, period: filtering.period)
                 message(icon: nothing.icon, title: nothing.title, detail: nil, action: nil)
             } else {
                 ScrollView {
@@ -124,13 +115,13 @@ struct LibraryView: View {
         }
     }
 
-    /// What an empty page says. Only the kind filter in the way: there are
-    /// none of that kind. Anything more: nothing was found.
-    private static func nothingFound(filter: ShotFilter, isNarrowedFurther: Bool) -> (icon: String, title: String) {
-        switch (filter, isNarrowedFurther) {
-        case (.photos, false): return ("photo", NSLocalizedString("No Photos", comment: ""))
-        case (.videos, false): return ("video", NSLocalizedString("No Videos", comment: ""))
-        default: return ("magnifyingglass", NSLocalizedString("No Results", comment: "a search found nothing"))
+    /// What an empty page says. Only the kind in the way: there are none of
+    /// that kind. A period too: nothing in it.
+    private static func nothingFound(filter: ShotFilter, period: ShotPeriod) -> (icon: String, title: String) {
+        switch (filter, period) {
+        case (.photos, .all): return ("photo", NSLocalizedString("No Photos", comment: ""))
+        case (.videos, .all): return ("video", NSLocalizedString("No Videos", comment: ""))
+        default: return ("calendar", NSLocalizedString("No Results", comment: "the filters leave nothing"))
         }
     }
 
@@ -406,16 +397,10 @@ private struct PlayerLayerView: UIViewRepresentable {
 /// Hosts the grid of shots and pushes the screen for the shot that is
 /// picked: the player for clips, the stills side by side for photos.
 /// A first visit opens with what Shots is; the "?" brings that back.
-final class LibraryViewController: UIViewController, UISearchResultsUpdating {
+final class LibraryViewController: UIViewController {
     private static let welcomedKey = "library.welcomed"
     private let filtering = LibraryFilterModel()
     private var watching: AnyCancellable?
-    /// The system's search field. It finds a shot by a camera's name or by its day.
-    private let search = UISearchController(searchResultsController: nil)
-
-    func updateSearchResults(for searchController: UISearchController) {
-        filtering.query = searchController.searchBar.text ?? ""
-    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -423,10 +408,6 @@ final class LibraryViewController: UIViewController, UISearchResultsUpdating {
         navigationItem.title = NSLocalizedString("Library", comment: "")
         watching = Publishers.CombineLatest(filtering.$filter, filtering.$period)
             .sink { [weak self] filter, period in self?.showBar(filter: filter, period: period) }
-        search.searchResultsUpdater = self
-        // The grid itself shows what was found.
-        search.obscuresBackgroundDuringPresentation = false
-        navigationItem.searchController = search
         embedSwiftUIView(LibraryView(
             filtering: filtering,
             onOpen: { [weak self] shot in self?.open(shot) },

@@ -90,21 +90,12 @@ struct ShotDay: Identifiable, Equatable {
 
     /// "Today", "Yesterday", or the date, in the system's words.
     var title: String { Self.titles.string(from: day) }
-    /// The date spelled out, month by name, so a search for "December" finds it.
-    var spelledOut: String { Self.spelled.string(from: day) }
 
     private static let titles: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
         formatter.doesRelativeDateFormatting = true
-        return formatter
-    }()
-
-    private static let spelled: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .full
-        formatter.timeStyle = .none
         return formatter
     }()
 }
@@ -144,8 +135,8 @@ enum ShotPeriod: CaseIterable {
     }
 }
 
-/// Finding shots in the library: by day, and by what is typed in the search field.
-enum ShotSearch {
+/// The library's shots by day.
+enum ShotDays {
     /// The first and the last day among `days`, in the system's words:
     /// "Dec 1 – 9, 2026", or one date when they are all of one day.
     static func span(of days: [ShotDay]) -> String? {
@@ -169,25 +160,6 @@ enum ShotSearch {
             }
         }
         return days.map { ShotDay(day: $0.day, shots: $0.shots) }
-    }
-
-    /// Whether every word of `query` is somewhere in `texts`, the way the
-    /// system compares for search: case and accents do not matter. An empty
-    /// query matches everything.
-    static func matches(_ query: String, in texts: [String]) -> Bool {
-        query.split(whereSeparator: \.isWhitespace).allSatisfy { word in
-            texts.contains { $0.localizedStandardContains(word) }
-        }
-    }
-
-    /// The days left when only the shots matching `query` are kept. A shot
-    /// is found by a camera's name or by its day ("today", "December", "9").
-    static func days(_ days: [ShotDay], matching query: String) -> [ShotDay] {
-        days.compactMap { day in
-            let texts = [day.title, day.spelledOut]
-            let kept = day.shots.filter { matches(query, in: texts + $0.clips.map(\.cameraName)) }
-            return kept.isEmpty ? nil : ShotDay(day: day.day, shots: kept)
-        }
     }
 }
 

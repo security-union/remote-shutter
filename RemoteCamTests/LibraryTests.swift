@@ -88,7 +88,7 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(shots.filter(ShotFilter.videos.keeps).map(\.media), [.video])
     }
 
-    // MARK: - Days and search
+    // MARK: - Days and periods
 
     private func shot(_ stamp: String, cameras: [String] = ["Drums"]) -> Shot {
         Shot(stamp: stamp, media: .photo, clips: cameras.map {
@@ -97,26 +97,9 @@ final class LibraryTests: XCTestCase {
     }
 
     func testShotsOfOneDayShareASectionAndKeepTheirOrder() {
-        let days = ShotSearch.days(of: [shot("20261209-220000"), shot("20261209-080000"), shot("20261208-120000")])
+        let days = ShotDays.days(of: [shot("20261209-220000"), shot("20261209-080000"), shot("20261208-120000")])
         XCTAssertEqual(days.map(\.shots.count), [2, 1])
         XCTAssertEqual(days.first?.shots.map(\.stamp), ["20261209-220000", "20261209-080000"])
-    }
-
-    func testSearchIgnoresCaseAndAccentsAndWantsEveryWord() {
-        XCTAssertTrue(ShotSearch.matches("", in: ["anything"]))
-        XCTAssertTrue(ShotSearch.matches("guitar", in: ["Guitar", "December 9, 2026"]))
-        XCTAssertTrue(ShotSearch.matches("camara dec", in: ["Cámara", "December 9, 2026"]))
-        XCTAssertFalse(ShotSearch.matches("guitar march", in: ["Guitar", "December 9, 2026"]))
-    }
-
-    func testSearchFindsAShotByACameraNameAndDropsEmptyDays() {
-        let days = ShotSearch.days(of: [
-            shot("20261209-220000", cameras: ["Drums", "Guitar"]), shot("20261208-120000", cameras: ["Drums"]),
-        ])
-        let found = ShotSearch.days(days, matching: "guitar")
-        XCTAssertEqual(found.map(\.shots.count), [1])
-        XCTAssertEqual(found.first?.shots.first?.stamp, "20261209-220000")
-        XCTAssertEqual(ShotSearch.days(days, matching: "").count, 2)
     }
 
     func testAPeriodCountsWholeDaysBackFromToday() throws {
@@ -136,10 +119,10 @@ final class LibraryTests: XCTestCase {
     }
 
     func testTheSpanIsOneDateForOneDayAndARangeForMore() throws {
-        XCTAssertNil(ShotSearch.span(of: []))
-        let oneDay = ShotSearch.days(of: [shot("20261209-220000"), shot("20261209-080000")])
-        let twoDays = ShotSearch.days(of: [shot("20261209-220000"), shot("20261201-080000")])
-        let single = try XCTUnwrap(ShotSearch.span(of: oneDay)), range = try XCTUnwrap(ShotSearch.span(of: twoDays))
+        XCTAssertNil(ShotDays.span(of: []))
+        let oneDay = ShotDays.days(of: [shot("20261209-220000"), shot("20261209-080000")])
+        let twoDays = ShotDays.days(of: [shot("20261209-220000"), shot("20261201-080000")])
+        let single = try XCTUnwrap(ShotDays.span(of: oneDay)), range = try XCTUnwrap(ShotDays.span(of: twoDays))
         XCTAssertNotEqual(single, range)
         XCTAssertTrue(range.contains("1") && range.contains("9"))
     }
