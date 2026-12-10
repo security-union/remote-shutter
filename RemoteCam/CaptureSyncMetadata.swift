@@ -178,7 +178,7 @@ enum CaptureFileName {
         return (String(fields[1]), String(fields[2]))
     }
 
-    /// The name of the one video a take's angles are stitched into. It has
+    /// The name of the one video or picture a shot's angles are stitched into. It has
     /// no camera in it, so `parts` does not read it as an angle of the take.
     static func stitched(stamp: String) -> String { "\(prefix)Shot_\(stamp)" }
 

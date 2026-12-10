@@ -88,6 +88,67 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(shots.filter(ShotFilter.videos.keeps).map(\.media), [.video])
     }
 
+    // MARK: - Arranging a shot, clips or stills
+
+    func testAnArrangementStartsInOrderInTheShapeThatFitsItsAngles() {
+        let arrangement = ShotArrangement(aspects: [9.0 / 16.0, 9.0 / 16.0, 16.0 / 9.0])
+        XCTAssertEqual(arrangement.order, [0, 1, 2])
+        XCTAssertEqual(arrangement.layout, .grid)
+        XCTAssertEqual(arrangement.shape, StitchFrames.shape(for: [9.0 / 16.0, 9.0 / 16.0, 16.0 / 9.0], layout: .grid))
+    }
+
+    func testShowingAnAngleSomewhereSwapsItWithTheOneThatWasThere() {
+        var arrangement = ShotArrangement(aspects: [1, 1, 1])
+        arrangement.show(2, inPlace: 0)
+        XCTAssertEqual(arrangement.order, [2, 1, 0])
+    }
+
+    func testMakingAHeroPutsThatPlaceFirstAndSwitchesToHero() {
+        var arrangement = ShotArrangement(aspects: [1, 1, 1])
+        arrangement.makeHero(place: 1)
+        XCTAssertEqual(arrangement.order, [1, 0, 2])
+        XCTAssertEqual(arrangement.layout, .hero)
+    }
+
+    func testTheShapeFollowsTheLayoutUntilOneIsPicked() {
+        let aspects: [CGFloat] = [9.0 / 16.0, 9.0 / 16.0, 9.0 / 16.0]
+        var arrangement = ShotArrangement(aspects: aspects)
+        arrangement.setLayout(.hero)
+        XCTAssertEqual(arrangement.shape, StitchFrames.shape(for: aspects, layout: .hero))
+        arrangement.setShape(.square)
+        arrangement.setLayout(.grid)
+        XCTAssertEqual(arrangement.shape, .square)
+    }
+
+    func testFramesAreGivenByAngleWhereverTheAngleSits() {
+        var arrangement = ShotArrangement(aspects: [16.0 / 9.0, 9.0 / 16.0])
+        let before = arrangement.placed().frames
+        arrangement.show(1, inPlace: 0)
+        let after = arrangement.placed().frames
+        XCTAssertEqual(Set(after.keys), [0, 1])
+        // Each angle keeps its own shape in its new place.
+        for angle in [0, 1] {
+            let was = try? XCTUnwrap(before[angle]), now = try? XCTUnwrap(after[angle])
+            XCTAssertEqual((was?.width ?? 0) / (was?.height ?? 1), (now?.width ?? 0) / (now?.height ?? 1), accuracy: 0.01)
+        }
+    }
+
+    func testAStitchedPictureIsTheArrangedFrameInPixels() {
+        let arrangement = ShotArrangement(aspects: [1, 1])
+        let placed = arrangement.placed(quality: .high)
+        let still = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        }
+        let picture = StitchFrames.picture(
+            of: arrangement.order.compactMap { index in placed.frames[index].map { (still, $0) } }, size: placed.size)
+        XCTAssertEqual(picture.size, placed.size)
+        XCTAssertEqual(picture.scale, 1)
+        // Arranged in a 3840 × 2160 frame, then trimmed to the stills.
+        XCTAssertEqual(placed.size.width, 3840, accuracy: 2)
+        XCTAssertLessThanOrEqual(placed.size.height, 2160)
+    }
+
     // MARK: - Laying angles out
 
     private let upright: CGFloat = 9.0 / 16.0, sideways: CGFloat = 16.0 / 9.0

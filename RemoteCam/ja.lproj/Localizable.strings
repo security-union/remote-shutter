@@ -427,6 +427,8 @@
 "Use this sound" = "この音声を使う";
 "Make hero" = "メインにする";
 "The video could not be made." = "ビデオを作成できませんでした。";
+"The picture could not be made." = "写真を作成できませんでした。";
+"Show alone" = "単独で表示";
 "Layout" = "レイアウト";
 "Shape" = "形";
 "Share video" = "ビデオを共有";

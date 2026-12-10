@@ -8,6 +8,7 @@
 
 import AVFoundation
 import CoreGraphics
+import UIKit
 
 /// The shape of the one video a shot is stitched into.
 enum StitchShape: CaseIterable {
@@ -122,6 +123,19 @@ enum StitchFrames {
         func even(_ length: CGFloat) -> CGFloat { ((length - 0.01) / 2).rounded(.up) * 2 }
         let size = CGSize(width: even(all.width * scale), height: even(all.height * scale))
         return (size, frames.map { $0.applying(sized) })
+    }
+
+    /// One picture of `size` pixels with every still drawn in its frame: what
+    /// a photo shot is stitched into. Black shows where no still reaches.
+    static func picture(of stills: [(image: UIImage, frame: CGRect)], size: CGSize) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            for still in stills { still.image.draw(in: still.frame) }
+        }
     }
 
     /// Roughly how many bytes a stitched video of `size` and `seconds` takes.

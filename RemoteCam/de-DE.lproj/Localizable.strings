@@ -427,6 +427,8 @@
 "Use this sound" = "Diesen Ton verwenden";
 "Make hero" = "Als Hauptbild";
 "The video could not be made." = "Das Video konnte nicht erstellt werden.";
+"The picture could not be made." = "Das Bild konnte nicht erstellt werden.";
+"Show alone" = "Einzeln zeigen";
 "Layout" = "Layout";
 "Shape" = "Format";
 "Share video" = "Video teilen";

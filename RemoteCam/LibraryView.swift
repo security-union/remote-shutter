@@ -187,7 +187,7 @@ private struct ShotCell: View {
     }
 }
 
-// MARK: - What Shots is, shown once
+// MARK: - What the library is, shown once
 
 /// The sheet a first visit to Shots opens with: what the feature is, in
 /// three lines and one button. The "?" on the list brings it back.
@@ -241,7 +241,7 @@ private struct AngleTip: Tip {
     var options: [TipOption] { Tips.MaxDisplayCount(1) }
 }
 
-private struct AngleTipModifier: ViewModifier {
+struct AngleTipModifier: ViewModifier {
     let shows: Bool
 
     func body(content: Content) -> some View {
@@ -270,7 +270,9 @@ struct ShotPlayerView: View {
                     Text(NSLocalizedString("These clips are no longer in Photos.", comment: ""))
                         .foregroundColor(.white.opacity(0.7))
                 } else {
-                    GeometryReader { geometry in canvas(in: geometry.size) }
+                    ShotCanvas(arrangement: $model.arrangement, names: model.tiles.map(\.cameraName), showsTip: true,
+                               extraItems: { index in [useThisSound(index)] },
+                               picture: tileView)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -282,25 +284,6 @@ struct ShotPlayerView: View {
         .onDisappear { model.pause() }
     }
 
-    /// The stitched video's frame, as large as fits, with every angle where
-    /// the video will have it.
-    private func canvas(in size: CGSize) -> some View {
-        let video = model.video
-        let canvas = AVMakeRect(aspectRatio: video.size, insideRect: CGRect(origin: .zero, size: size)).size
-        let scale = canvas.width / max(video.size.width, 1)
-        return ZStack(alignment: .topLeading) {
-            ForEach(model.tiles.indices, id: \.self) { index in
-                let frame = (video.frames[index] ?? .zero).applying(CGAffineTransform(scaleX: scale, y: scale))
-                tileView(index)
-                    .frame(width: frame.width, height: frame.height)
-                    .offset(x: frame.minX, y: frame.minY)
-            }
-        }
-        .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
-        .background(Color(white: 0.06))
-        .position(x: size.width / 2, y: size.height / 2)
-    }
-
     private func tileView(_ index: Int) -> some View {
         let tile = model.tiles[index]
         return ZStack(alignment: .bottomLeading) {
@@ -309,40 +292,14 @@ struct ShotPlayerView: View {
                 .opacity(model.hasPicture(index) ? 1 : 0)
             AngleLabel(cameraName: tile.cameraName, isAudible: model.audibleIndex == index, isSynced: tile.isSynced)
         }
-        .clipped()
-        .overlay(tileMenu(index))
-        // The tip points at the first angle, where there is more than one to arrange.
-        .modifier(AngleTipModifier(shows: model.tiles.count > 1 && model.order.first == index))
     }
 
-    /// Tapping an angle opens the system menu for its place in the frame.
-    private func tileMenu(_ index: Int) -> some View {
-        AngleMenuButton(label: model.tiles[index].cameraName) { [model] in
-            let place = model.order.firstIndex(of: index) ?? 0
-            var items: [UIMenuElement] = []
-            if model.tiles.count > 1 {
-                let angles = model.tiles.indices.map { other in
-                    UIAction(title: model.tiles[other].cameraName, state: other == index ? .on : .off) { _ in
-                        LibraryTips.angleMenuUsed()
-                        model.show(other, inPlace: place)
-                    }
-                }
-                items.append(UIMenu(title: NSLocalizedString("Show here", comment: ""),
-                                    options: .displayInline, children: angles))
-            }
-            items.append(UIAction(title: NSLocalizedString("Use this sound", comment: ""),
-                                  image: UIImage(systemName: "speaker.wave.2")) { _ in
-                LibraryTips.angleMenuUsed()
-                model.audibleIndex = index
-            })
-            if model.tiles.count > 1 {
-                items.append(UIAction(title: NSLocalizedString("Make hero", comment: ""),
-                                      image: UIImage(systemName: "star")) { _ in
-                    LibraryTips.angleMenuUsed()
-                    model.makeHero(place: place)
-                })
-            }
-            return items
+    /// The one thing an angle's menu has for a clip that it does not have for a still.
+    private func useThisSound(_ index: Int) -> UIMenuElement {
+        UIAction(title: NSLocalizedString("Use this sound", comment: ""),
+                 image: UIImage(systemName: "speaker.wave.2")) { [model] _ in
+            LibraryTips.angleMenuUsed()
+            model.audibleIndex = index
         }
     }
 
@@ -377,69 +334,6 @@ struct ShotPlayerView: View {
     private static func clock(_ seconds: Double) -> String {
         let whole = Int(seconds.rounded(.down))
         return String(format: "%d:%02d", whole / 60, whole % 60)
-    }
-}
-
-/// A clear button the size of its angle that opens the system menu on a
-/// tap. It is UIKit's button because a SwiftUI `Menu` on a Mac ignores its
-/// label and draws itself as a small pull-down in the middle of the picture.
-/// With the iPad's behavior the button stays the whole angle on every device.
-private struct AngleMenuButton: UIViewRepresentable {
-    let label: String
-    /// The menu's items, asked for each time it opens.
-    let items: @MainActor () -> [UIMenuElement]
-
-    final class Coordinator {
-        var items: @MainActor () -> [UIMenuElement] = { [] }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> UIButton {
-        let button = UIButton(type: .custom)
-        button.showsMenuAsPrimaryAction = true
-        button.preferredBehavioralStyle = .pad
-        let coordinator = context.coordinator
-        button.menu = UIMenu(children: [UIDeferredMenuElement.uncached { done in
-            done(MainActor.assumeIsolated { coordinator.items() })
-        }])
-        return button
-    }
-
-    func updateUIView(_ button: UIButton, context: Context) {
-        context.coordinator.items = items
-        button.accessibilityLabel = label
-    }
-}
-
-/// The camera's name on its angle, for a clip and for a still.
-struct AngleLabel: View {
-    let cameraName: String
-    var isAudible = false
-    var isSynced = true
-
-    var body: some View {
-        // The note sits under the name, so a long one never squeezes it.
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                if isAudible {
-                    Image(systemName: "speaker.wave.2.fill")
-                }
-                Text(cameraName)
-            }
-            if !isSynced {
-                Text(NSLocalizedString("Not synced", comment: ""))
-                    .foregroundColor(AppTheme.accent)
-            }
-        }
-        .lineLimit(1)
-        .font(.caption.weight(.semibold))
-        .minimumScaleFactor(0.7)
-        .foregroundColor(.white)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.55)))
-        .padding(6)
     }
 }
 
@@ -532,9 +426,10 @@ final class LibraryViewController: UIViewController {
     }
 }
 
-/// Hosts one shot's player. Everything around the picture is the system's
-/// own: the navigation bar's share button, the menu next to it for the
-/// layout and the shape, the sheet that makes the video and the share sheet.
+/// Hosts one video shot's player. Everything around the picture is the
+/// system's own: the navigation bar's share button, the menu next to it for
+/// the layout and the shape (`ArrangeBar`), the sheet that makes the video
+/// and the share sheet.
 final class ShotPlayerViewController: UIViewController {
     private let shot: Shot
     private let model = ShotPlayerModel()
@@ -559,42 +454,20 @@ final class ShotPlayerViewController: UIViewController {
             DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .short)
         }
         embedSwiftUIView(ShotPlayerView(shot: shot, model: model))
-        watching = Publishers.CombineLatest3(model.$layout, model.$shape, model.$tiles)
-            .sink { [weak self] layout, shape, tiles in
-                self?.showBars(layout: layout, shape: shape, canShare: !tiles.isEmpty)
+        watching = Publishers.CombineLatest(model.$arrangement, model.$tiles)
+            .sink { [weak self] arrangement, tiles in
+                guard let self else { return }
+                self.navigationItem.rightBarButtonItems = ArrangeBar.items(
+                    arrangement, isEnabled: !tiles.isEmpty,
+                    onLayout: { [weak self] in self?.model.arrangement.setLayout($0) },
+                    onShape: { [weak self] in self?.model.arrangement.setShape($0) },
+                    onShare: { [weak self] in self?.shareTapped() })
             }
-    }
-
-    /// The navigation bar's two buttons: one menu holding the layout and the
-    /// shape, and share.
-    private func showBars(layout: StitchLayout, shape: StitchShape, canShare: Bool) {
-        let layouts = StitchLayout.allCases.map { choice in
-            UIAction(title: choice.title, state: choice == layout ? .on : .off) { [weak self] _ in
-                self?.model.setLayout(choice)
-            }
-        }
-        let shapes = StitchShape.allCases.map { choice in
-            UIAction(title: choice.title, state: choice == shape ? .on : .off) { [weak self] _ in
-                self?.model.setShape(choice)
-            }
-        }
-        let arrange = UIBarButtonItem(
-            title: NSLocalizedString("Layout", comment: ""), image: UIImage(systemName: "square.grid.2x2"),
-            primaryAction: nil,
-            menu: UIMenu(children: [
-                UIMenu(title: NSLocalizedString("Layout", comment: ""), options: .displayInline, children: layouts),
-                UIMenu(title: NSLocalizedString("Shape", comment: ""), options: .displayInline, children: shapes),
-            ]))
-        arrange.isEnabled = canShare
-        let share = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareTapped))
-        share.isEnabled = canShare
-        // The first is the outermost: share sits at the edge.
-        navigationItem.rightBarButtonItems = [share, arrange]
     }
 
     /// Opens the sheet that makes the video. When it has one, the system
     /// share sheet takes over.
-    @objc private func shareTapped() {
+    private func shareTapped() {
         model.pause()
         let sheet = ShotShareController(
             model: model, stamp: shot.stamp,
@@ -743,7 +616,7 @@ final class ShotShareController: UIViewController {
                 }
                 // The video exists either way: one Photos would not keep is still shared.
                 do {
-                    try await ShotLibrary.save(stitched: url)
+                    try await ShotLibrary.save(stitched: url, as: .video)
                 } catch {
                     logWarning("library: the stitched video was not saved to Photos: \(error)")
                 }

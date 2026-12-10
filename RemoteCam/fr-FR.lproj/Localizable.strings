@@ -321,6 +321,8 @@
 "Use this sound" = "Utiliser ce son";
 "Make hero" = "Définir comme principal";
 "The video could not be made." = "Impossible de créer la vidéo.";
+"The picture could not be made." = "Impossible de créer la photo.";
+"Show alone" = "Afficher seule";
 "Layout" = "Disposition";
 "Shape" = "Format";
 "Share video" = "Partager la vidéo";

@@ -211,6 +211,7 @@
 		CAFEBABE0193000000000001 /* ShotPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0193000000000002 /* ShotPlayer.swift */; };
 		CAFEBABE0192000000000001 /* ShotLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0192000000000002 /* ShotLibrary.swift */; };
 		CAFEBABE0198000000000001 /* ShotPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0198000000000002 /* ShotPhotos.swift */; };
+		CAFEBABE019A000000000001 /* ShotCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE019A000000000002 /* ShotCanvas.swift */; };
 		CAFEBABE0199000000000001 /* LastShot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0199000000000002 /* LastShot.swift */; };
 		CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */; };
 		CAFEBABE0172000000000001 /* PeerSessionCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0172000000000002 /* PeerSessionCore.swift */; };
@@ -499,6 +500,7 @@
 		CAFEBABE0193000000000002 /* ShotPlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotPlayer.swift; sourceTree = "<group>"; };
 		CAFEBABE0192000000000002 /* ShotLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotLibrary.swift; sourceTree = "<group>"; };
 		CAFEBABE0198000000000002 /* ShotPhotos.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotPhotos.swift; sourceTree = "<group>"; };
+		CAFEBABE019A000000000002 /* ShotCanvas.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotCanvas.swift; sourceTree = "<group>"; };
 		CAFEBABE0199000000000002 /* LastShot.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LastShot.swift; sourceTree = "<group>"; };
 		CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZoomScaleSeed.swift; sourceTree = "<group>"; };
 		CAFEBABE0172000000000002 /* PeerSessionCore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PeerSessionCore.swift; sourceTree = "<group>"; };
@@ -776,6 +778,7 @@
 				CAFEBABE0193000000000002 /* ShotPlayer.swift */,
 				CAFEBABE0192000000000002 /* ShotLibrary.swift */,
 				CAFEBABE0198000000000002 /* ShotPhotos.swift */,
+				CAFEBABE019A000000000002 /* ShotCanvas.swift */,
 				CAFEBABE0199000000000002 /* LastShot.swift */,
 				CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */,
 				CAFEBABE0172000000000002 /* PeerSessionCore.swift */,
@@ -1297,6 +1300,7 @@
 				CAFEBABE0193000000000001 /* ShotPlayer.swift in Sources */,
 				CAFEBABE0192000000000001 /* ShotLibrary.swift in Sources */,
 				CAFEBABE0198000000000001 /* ShotPhotos.swift in Sources */,
+				CAFEBABE019A000000000001 /* ShotCanvas.swift in Sources */,
 				CAFEBABE0199000000000001 /* LastShot.swift in Sources */,
 				CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */,
 				CAFEBABE0172000000000001 /* PeerSessionCore.swift in Sources */,

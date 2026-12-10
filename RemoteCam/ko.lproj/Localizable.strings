@@ -427,6 +427,8 @@
 "Use this sound" = "이 소리 사용";
 "Make hero" = "메인으로 설정";
 "The video could not be made." = "비디오를 만들 수 없습니다.";
+"The picture could not be made." = "사진을 만들 수 없습니다.";
+"Show alone" = "단독으로 보기";
 "Layout" = "레이아웃";
 "Shape" = "모양";
 "Share video" = "비디오 공유";

@@ -170,13 +170,13 @@ enum ShotLibrary {
         }
     }
 
-    /// Keeps a stitched video: into Photos and the album, under the file's own name.
-    static func save(stitched url: URL) async throws {
+    /// Keeps a stitched video or picture: into Photos and the album, under the file's own name.
+    static func save(stitched url: URL, as type: PHAssetResourceType) async throws {
         try await PHPhotoLibrary.shared().performChanges {
             let request = PHAssetCreationRequest.forAsset()
             let options = PHAssetResourceCreationOptions()
             options.originalFilename = url.lastPathComponent
-            request.addResource(with: .video, fileURL: url, options: options)
+            request.addResource(with: type, fileURL: url, options: options)
             RemoteShutterAlbum.add(request)
         }
     }

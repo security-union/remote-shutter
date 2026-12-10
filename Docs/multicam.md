@@ -265,10 +265,18 @@ video and a count where there is more than one angle. The filter menu in the
 navigation bar is the one Photos has on an album: All Items, Photos, Videos
 (`ShotFilter`).
 
-A photo shot opens with its stills side by side (`ShotPhotosView`).
-`StitchFrames` places them, the same code that places the clips in the player,
-so nothing is cropped. Tap a still to see it alone, and tap it again for all of
-them.
+A photo shot is arranged exactly like a video shot. The layout, the shape and
+which angle sits where are one value, `ShotArrangement`, and one view draws
+the arranged frame for both, `ShotCanvas` (ShotCanvas.swift). The caller only
+supplies what an angle looks like: a player layer for a clip, an image for a
+still. The navigation bar's layout and shape menu is shared too (`ArrangeBar`).
+
+So a photo shot has the grid and the hero layout, the three shapes, and the
+menu on each angle to swap it or make it the hero. An angle's menu has one
+thing more for a still: Show alone, which shows it by itself at full size
+until it is tapped. Share makes one picture of the stills as arranged
+(`StitchFrames.picture`), laid out in a 4K frame and trimmed to the stills, keeps it in the album
+as `RS_Shot_<stamp>.jpg` and opens the share sheet.
 
 The director shows the newest shot as a small picture beside the shutter, the
 way Camera does, with no label (`LastShotWatcher`). Photos says when the

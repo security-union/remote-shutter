@@ -427,6 +427,8 @@
 "Use this sound" = "使用此声音";
 "Make hero" = "设为主画面";
 "The video could not be made." = "无法生成视频。";
+"The picture could not be made." = "无法生成照片。";
+"Show alone" = "单独显示";
 "Layout" = "布局";
 "Shape" = "画幅";
 "Share video" = "分享视频";

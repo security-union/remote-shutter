@@ -83,12 +83,7 @@ final class ShotPlayerModel: ObservableObject {
     @Published var audibleIndex = 0 { didSet { applyAudio() } }
 
     /// How the angles share the frame, on screen and in the stitched video.
-    @Published private(set) var layout = StitchLayout.grid
-    @Published private(set) var shape = StitchShape.wide
-    /// Which angle sits in each place of the frame. The first is the hero.
-    @Published private(set) var order: [Int] = []
-    /// Until the user picks a shape, it follows the angles and the layout.
-    private var shapeIsPicked = false
+    @Published var arrangement = ShotArrangement()
 
     private(set) var schedule = ShotSchedule(clips: [])
     var duration: Double { schedule.duration }
@@ -126,8 +121,7 @@ final class ShotPlayerModel: ObservableObject {
         }
         schedule = ShotSchedule(clips: clips)
         tiles = loaded
-        order = Array(loaded.indices)
-        shape = fittingShape()
+        arrangement = ShotArrangement(aspects: loaded.map(\.aspect))
         applyAudio()
         // The tiles go up first: a player only draws a frame it is asked for
         // once it is ready and has a layer to draw into.
@@ -140,56 +134,23 @@ final class ShotPlayerModel: ObservableObject {
         await cue(at: position, still: true)
     }
 
-    // MARK: - Arranging the frame
-
-    func setLayout(_ layout: StitchLayout) {
-        self.layout = layout
-        if !shapeIsPicked { shape = fittingShape() }
-    }
-
-    func setShape(_ shape: StitchShape) {
-        shapeIsPicked = true
-        self.shape = shape
-    }
-
-    /// Puts angle `tile` in `place`. The angle that was there takes the
-    /// place `tile` left, so every angle stays on screen once.
-    func show(_ tile: Int, inPlace place: Int) {
-        guard order.indices.contains(place), let current = order.firstIndex(of: tile) else { return }
-        order.swapAt(current, place)
-    }
-
-    /// Makes the angle in `place` the large one.
-    func makeHero(place: Int) {
-        guard order.indices.contains(place) else { return }
-        order.swapAt(0, place)
-        setLayout(.hero)
-    }
-
-    /// The stitched video as arranged: its size in pixels and each angle's frame in it, by angle.
-    var video: (size: CGSize, frames: [Int: CGRect]) {
-        let video = StitchFrames.video(aspects: order.map { tiles[$0].aspect }, layout: layout, shape: shape)
-        return (video.size, Dictionary(uniqueKeysWithValues: zip(order, video.frames)))
-    }
+    // MARK: - Stitching
 
     /// Everything that decides what a stitched video of this shot looks and
     /// sounds like. Two equal ones give the same video.
     struct Stitch: Hashable {
-        let order: [Int]
-        let layout: StitchLayout
-        let shape: StitchShape
+        let arrangement: ShotArrangement
         let audible: Int
         let quality: StitchQuality
     }
 
     func stitch(quality: StitchQuality) -> Stitch {
-        Stitch(order: order, layout: layout, shape: shape, audible: audibleIndex, quality: quality)
+        Stitch(arrangement: arrangement, audible: audibleIndex, quality: quality)
     }
 
     /// The stitched video's size in pixels at `quality`.
     func videoSize(quality: StitchQuality) -> CGSize {
-        StitchFrames.video(aspects: order.map { tiles[$0].aspect }, layout: layout, shape: shape,
-                           quality: quality, longSides: order.map { tiles[$0].longSide }).size
+        arrangement.placed(quality: quality, longSides: tiles.map(\.longSide)).size
     }
 
     /// How long the stitched video is: the stretch every angle was rolling for.
@@ -205,13 +166,9 @@ final class ShotPlayerModel: ObservableObject {
     func export(to url: URL, quality: StitchQuality,
                 progress: @escaping @Sendable (Double) -> Void) async throws {
         try await ShotExporter.export(
-            angles: order.map { ShotExporter.Angle(asset: tiles[$0].asset, timing: schedule.angles[$0]) },
-            layout: layout, shape: shape, quality: quality,
-            audible: order.firstIndex(of: audibleIndex) ?? 0, to: url, progress: progress)
-    }
-
-    private func fittingShape() -> StitchShape {
-        StitchFrames.shape(for: order.map { tiles[$0].aspect }, layout: layout)
+            angles: arrangement.order.map { ShotExporter.Angle(asset: tiles[$0].asset, timing: schedule.angles[$0]) },
+            layout: arrangement.layout, shape: arrangement.shape, quality: quality,
+            audible: arrangement.order.firstIndex(of: audibleIndex) ?? 0, to: url, progress: progress)
     }
 
     /// Whether angle `index` has picture at the position on screen.
