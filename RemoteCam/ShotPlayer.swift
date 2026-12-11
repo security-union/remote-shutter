@@ -178,6 +178,9 @@ final class ShotPlayerModel: ObservableObject {
 
     func play() {
         guard !isPlaying, !tiles.isEmpty else { return }
+        // A tap on play asks for sound, so the ring switch does not mute it.
+        // The camera sets the session back for itself when it next starts.
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
         let from = position >= duration ? 0 : position
         position = from
         isPlaying = true
