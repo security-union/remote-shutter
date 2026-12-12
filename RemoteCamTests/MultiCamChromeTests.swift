@@ -89,6 +89,10 @@ final class MultiCamChromeTests: XCTestCase {
     /// A rig with no standby-capable camera omits the tile (not dims it).
     func testRigTrayOmitsStandbyWhenUnavailable() {
         XCTAssertFalse(RigTray.items(mode: .photo, standbyAvailable: false).contains(.cameraStandby))
+        // DUAL follows the same rule: offered only when a camera reports it.
+        XCTAssertFalse(RigTray.items(mode: .video, standbyAvailable: true).contains(.dualCamera))
+        XCTAssertTrue(RigTray.items(mode: .video, standbyAvailable: true,
+                                    dualCameraAvailable: true).contains(.dualCamera))
         XCTAssertFalse(RigTray.items(mode: .video, standbyAvailable: false).contains(.cameraStandby))
     }
 

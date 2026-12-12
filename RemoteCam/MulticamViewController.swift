@@ -98,6 +98,7 @@ public final class MulticamViewController: UIViewController {
             onSetAspectRatio: { [weak self] ratio in self?.controller.setAspectRatio(ratio) },
             onSetStandby: { [weak self] on in self?.controller.setRigStandby(on) },
             onSetExposureControls: { [weak self] on in self?.controller.setExposureControls(on) },
+            onSetDualCamera: { [weak self] on in self?.handleSetDualCamera(on) },
             onExposureChange: { [weak self] lane, kind, value in
                 self?.handleExposureChange(kind, value, on: lane.peerID)
             },
@@ -170,6 +171,20 @@ public final class MulticamViewController: UIViewController {
             } else {
                 logInfo("director: add camera tap → sheet")
                 viewModel.showingAddCamera = true
+            }
+        }
+    }
+
+    /// The DUAL tile. A phone shooting with both cameras is two cameras in
+    /// the rig, so turning it on is held against the tier cap exactly as
+    /// adding a camera is.
+    private func handleSetDualCamera(_ on: Bool) {
+        Task { @MainActor in
+            if on, await controller.cameraCountWithBothCameras() > StoreManager.shared.maxCameras() {
+                logInfo("director: both cameras → paywall (over the tier cap)")
+                viewModel.closeRigTray { [weak self] in self?.showPaywall() }
+            } else {
+                controller.setDualCamera(on)
             }
         }
     }

@@ -40,6 +40,8 @@ struct MulticamView: View {
     let onSetStandby: (Bool) -> Void
     /// The EXPOSURE tile: show the exposure readouts and rulers on the director.
     let onSetExposureControls: (Bool) -> Void
+    /// The DUAL tile: every phone that can shoots with both its cameras.
+    let onSetDualCamera: (Bool) -> Void
     /// A drag on one exposure ruler of the focused camera.
     let onExposureChange: (CameraLane, ExposureRulerKind, Double) -> Void
     /// The AUTO / MANUAL chip.
@@ -137,6 +139,7 @@ struct MulticamView: View {
                      onSetAspectRatio: onSetAspectRatio,
                      onSetStandby: onSetStandby,
                      onSetExposureControls: onSetExposureControls,
+                     onSetDualCamera: onSetDualCamera,
                      // Close the tray first, as the camera screen does — the
                      // sheet returns to a clean viewfinder.
                      onOpenLibrary: { viewModel.closeRigTray(then: onOpenLibrary) },
@@ -1049,6 +1052,8 @@ struct RigTrayPanel: View {
     let onSetStandby: (Bool) -> Void
     /// The EXPOSURE tile: show the exposure readouts and rulers on the director.
     let onSetExposureControls: (Bool) -> Void
+    /// The DUAL tile: every phone that can shoots with both its cameras.
+    let onSetDualCamera: (Bool) -> Void
     /// Open the app's Settings sheet (purchases, restore, preferences).
     /// Open the takes already shot.
     let onOpenLibrary: () -> Void
@@ -1061,7 +1066,8 @@ struct RigTrayPanel: View {
     var body: some View {
         TrayPanelShell(footnote: settings.blockerFootnote(for: mode), presentation: presentation) {
             ForEach(RigTray.items(mode: mode, standbyAvailable: settings.standbyAvailable,
-                                  exposureAvailable: settings.exposureAvailable),
+                                  exposureAvailable: settings.exposureAvailable,
+                                  dualCameraAvailable: settings.dualCameraAvailable),
                     id: \.self) { item in
                 tile(for: item)
             }
@@ -1107,6 +1113,11 @@ struct RigTrayPanel: View {
                             isActive: settings.exposureControlsOn,
                             isEnabled: !isRecording,
                             action: { onSetExposureControls(!settings.exposureControlsOn) })
+        case .dualCamera:
+            MonitorTrayTile(item: .dualCamera, value: nil,
+                            isActive: settings.dualCameraOn,
+                            isEnabled: !isRecording,
+                            action: { onSetDualCamera(!settings.dualCameraOn) })
         case .library:
             // Not while rolling: the director has to stay on its cameras.
             MonitorTrayTile(item: .library, value: nil,

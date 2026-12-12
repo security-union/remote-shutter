@@ -45,8 +45,9 @@ public enum RemoteShutter_CommandAction: Int8, Enum, Verifiable {
   case setexposure = 34
   case setcameramode = 35
   case setportrait = 36
+  case setdualcamera = 37
 
-  public static var max: RemoteShutter_CommandAction { return .setportrait }
+  public static var max: RemoteShutter_CommandAction { return .setdualcamera }
   public static var min: RemoteShutter_CommandAction { return .unknown }
 }
 
@@ -399,6 +400,7 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     case portraitAperture = 76
     case captureFileName = 78
     case captureFiredAtUnixMs = 80
+    case dualCameraEnabled = 82
     var v: Int32 { Int32(self.rawValue) }
     var p: VOffset { self.rawValue }
   }
@@ -445,7 +447,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
   public var captureFileName: String? { let o = _accessor.offset(VTOFFSET.captureFileName.v); return o == 0 ? nil : _accessor.string(at: o) }
   public var captureFileNameSegmentArray: [UInt8]? { return _accessor.getVector(at: VTOFFSET.captureFileName.v) }
   public var captureFiredAtUnixMs: UInt64 { let o = _accessor.offset(VTOFFSET.captureFiredAtUnixMs.v); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startCommandParameters(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 39) }
+  public var dualCameraEnabled: Bool { let o = _accessor.offset(VTOFFSET.dualCameraEnabled.v); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startCommandParameters(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 40) }
   public static func add(sendToRemote: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: sendToRemote, def: false,
    at: VTOFFSET.sendToRemote.p) }
   public static func add(zoomFactor: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: zoomFactor, def: 0.0, at: VTOFFSET.zoomFactor.p) }
@@ -483,6 +486,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
   public static func add(portraitAperture: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: portraitAperture, def: 0.0, at: VTOFFSET.portraitAperture.p) }
   public static func add(captureFileName: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: captureFileName, at: VTOFFSET.captureFileName.p) }
   public static func add(captureFiredAtUnixMs: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: captureFiredAtUnixMs, def: 0, at: VTOFFSET.captureFiredAtUnixMs.p) }
+  public static func add(dualCameraEnabled: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: dualCameraEnabled, def: false,
+   at: VTOFFSET.dualCameraEnabled.p) }
   public static func endCommandParameters(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCommandParameters(
     _ fbb: inout FlatBufferBuilder,
@@ -521,7 +526,8 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     cameraMode: RemoteShutter_RecordingModeEnum = .unknown,
     portraitAperture: Float32 = 0.0,
     captureFileNameOffset captureFileName: Offset = Offset(),
-    captureFiredAtUnixMs: UInt64 = 0
+    captureFiredAtUnixMs: UInt64 = 0,
+    dualCameraEnabled: Bool = false
   ) -> Offset {
     let __start = RemoteShutter_CommandParameters.startCommandParameters(&fbb)
     RemoteShutter_CommandParameters.add(sendToRemote: sendToRemote, &fbb)
@@ -560,6 +566,7 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     RemoteShutter_CommandParameters.add(portraitAperture: portraitAperture, &fbb)
     RemoteShutter_CommandParameters.add(captureFileName: captureFileName, &fbb)
     RemoteShutter_CommandParameters.add(captureFiredAtUnixMs: captureFiredAtUnixMs, &fbb)
+    RemoteShutter_CommandParameters.add(dualCameraEnabled: dualCameraEnabled, &fbb)
     return RemoteShutter_CommandParameters.endCommandParameters(&fbb, start: __start)
   }
 
@@ -601,6 +608,7 @@ public struct RemoteShutter_CommandParameters: FlatBufferObject, Verifiable {
     try _v.visit(field: VTOFFSET.portraitAperture.p, fieldName: "portraitAperture", required: false, type: Float32.self)
     try _v.visit(field: VTOFFSET.captureFileName.p, fieldName: "captureFileName", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VTOFFSET.captureFiredAtUnixMs.p, fieldName: "captureFiredAtUnixMs", required: false, type: UInt64.self)
+    try _v.visit(field: VTOFFSET.dualCameraEnabled.p, fieldName: "dualCameraEnabled", required: false, type: Bool.self)
     _v.finish()
   }
 }
@@ -1204,6 +1212,44 @@ public struct RemoteShutter_PortraitState: FlatBufferObject, Verifiable {
   }
 }
 
+public struct RemoteShutter_DualCameraState: FlatBufferObject, Verifiable {
+
+  static func validateVersion() { FlatBuffersVersion_25_2_10() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "RCAM" } 
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: RemoteShutter_DualCameraState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private enum VTOFFSET: VOffset {
+    case enabled = 4
+    var v: Int32 { Int32(self.rawValue) }
+    var p: VOffset { self.rawValue }
+  }
+
+  public var enabled: Bool { let o = _accessor.offset(VTOFFSET.enabled.v); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startDualCameraState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 1) }
+  public static func add(enabled: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: enabled, def: false,
+   at: VTOFFSET.enabled.p) }
+  public static func endDualCameraState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createDualCameraState(
+    _ fbb: inout FlatBufferBuilder,
+    enabled: Bool = false
+  ) -> Offset {
+    let __start = RemoteShutter_DualCameraState.startDualCameraState(&fbb)
+    RemoteShutter_DualCameraState.add(enabled: enabled, &fbb)
+    return RemoteShutter_DualCameraState.endDualCameraState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VTOFFSET.enabled.p, fieldName: "enabled", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
 
   static func validateVersion() { FlatBuffersVersion_25_2_10() }
@@ -1231,6 +1277,7 @@ public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
     case exposure = 28
     case cameraMode = 30
     case portrait = 34
+    case dualCamera = 36
     var v: Int32 { Int32(self.rawValue) }
     var p: VOffset { self.rawValue }
   }
@@ -1251,7 +1298,8 @@ public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
   public var exposure: RemoteShutter_ExposureState? { let o = _accessor.offset(VTOFFSET.exposure.v); return o == 0 ? nil : RemoteShutter_ExposureState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var cameraMode: RemoteShutter_RecordingModeEnum { let o = _accessor.offset(VTOFFSET.cameraMode.v); return o == 0 ? .unknown : RemoteShutter_RecordingModeEnum(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
   public var portrait: RemoteShutter_PortraitState? { let o = _accessor.offset(VTOFFSET.portrait.v); return o == 0 ? nil : RemoteShutter_PortraitState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startCameraState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  public var dualCamera: RemoteShutter_DualCameraState? { let o = _accessor.offset(VTOFFSET.dualCamera.v); return o == 0 ? nil : RemoteShutter_DualCameraState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startCameraState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(currentCamera: RemoteShutter_CameraPosition, _ fbb: inout FlatBufferBuilder) { fbb.add(element: currentCamera.rawValue, def: 0, at: VTOFFSET.currentCamera.p) }
   public static func add(currentLens: RemoteShutter_CameraLensType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: currentLens.rawValue, def: 0, at: VTOFFSET.currentLens.p) }
   public static func add(zoomFactor: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: zoomFactor, def: 0.0, at: VTOFFSET.zoomFactor.p) }
@@ -1267,6 +1315,7 @@ public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
   public static func add(exposure: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: exposure, at: VTOFFSET.exposure.p) }
   public static func add(cameraMode: RemoteShutter_RecordingModeEnum, _ fbb: inout FlatBufferBuilder) { fbb.add(element: cameraMode.rawValue, def: 0, at: VTOFFSET.cameraMode.p) }
   public static func add(portrait: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: portrait, at: VTOFFSET.portrait.p) }
+  public static func add(dualCamera: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: dualCamera, at: VTOFFSET.dualCamera.p) }
   public static func endCameraState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCameraState(
     _ fbb: inout FlatBufferBuilder,
@@ -1284,7 +1333,8 @@ public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
     previewMode: RemoteShutter_CameraPreviewModeEnum = .unknown,
     exposureOffset exposure: Offset = Offset(),
     cameraMode: RemoteShutter_RecordingModeEnum = .unknown,
-    portraitOffset portrait: Offset = Offset()
+    portraitOffset portrait: Offset = Offset(),
+    dualCameraOffset dualCamera: Offset = Offset()
   ) -> Offset {
     let __start = RemoteShutter_CameraState.startCameraState(&fbb)
     RemoteShutter_CameraState.add(currentCamera: currentCamera, &fbb)
@@ -1302,6 +1352,7 @@ public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
     RemoteShutter_CameraState.add(exposure: exposure, &fbb)
     RemoteShutter_CameraState.add(cameraMode: cameraMode, &fbb)
     RemoteShutter_CameraState.add(portrait: portrait, &fbb)
+    RemoteShutter_CameraState.add(dualCamera: dualCamera, &fbb)
     return RemoteShutter_CameraState.endCameraState(&fbb, start: __start)
   }
 
@@ -1322,6 +1373,7 @@ public struct RemoteShutter_CameraState: FlatBufferObject, Verifiable {
     try _v.visit(field: VTOFFSET.exposure.p, fieldName: "exposure", required: false, type: ForwardOffset<RemoteShutter_ExposureState>.self)
     try _v.visit(field: VTOFFSET.cameraMode.p, fieldName: "cameraMode", required: false, type: RemoteShutter_RecordingModeEnum.self)
     try _v.visit(field: VTOFFSET.portrait.p, fieldName: "portrait", required: false, type: ForwardOffset<RemoteShutter_PortraitState>.self)
+    try _v.visit(field: VTOFFSET.dualCamera.p, fieldName: "dualCamera", required: false, type: ForwardOffset<RemoteShutter_DualCameraState>.self)
     _v.finish()
   }
 }
@@ -1595,6 +1647,7 @@ public struct RemoteShutter_P2PMessage: FlatBufferObject, Verifiable {
     case command = 6
     case response = 8
     case frameData = 10
+    case lane = 12
     var v: Int32 { Int32(self.rawValue) }
     var p: VOffset { self.rawValue }
   }
@@ -1603,24 +1656,28 @@ public struct RemoteShutter_P2PMessage: FlatBufferObject, Verifiable {
   public var command: RemoteShutter_CameraCommand? { let o = _accessor.offset(VTOFFSET.command.v); return o == 0 ? nil : RemoteShutter_CameraCommand(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var response: RemoteShutter_CameraStateResponse? { let o = _accessor.offset(VTOFFSET.response.v); return o == 0 ? nil : RemoteShutter_CameraStateResponse(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var frameData: RemoteShutter_FrameData? { let o = _accessor.offset(VTOFFSET.frameData.v); return o == 0 ? nil : RemoteShutter_FrameData(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startP2PMessage(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public var lane: UInt8 { let o = _accessor.offset(VTOFFSET.lane.v); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public static func startP2PMessage(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
   public static func add(type: RemoteShutter_MessageType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: type.rawValue, def: 0, at: VTOFFSET.type.p) }
   public static func add(command: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: command, at: VTOFFSET.command.p) }
   public static func add(response: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: response, at: VTOFFSET.response.p) }
   public static func add(frameData: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: frameData, at: VTOFFSET.frameData.p) }
+  public static func add(lane: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: lane, def: 0, at: VTOFFSET.lane.p) }
   public static func endP2PMessage(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createP2PMessage(
     _ fbb: inout FlatBufferBuilder,
     type: RemoteShutter_MessageType = .cameracommand,
     commandOffset command: Offset = Offset(),
     responseOffset response: Offset = Offset(),
-    frameDataOffset frameData: Offset = Offset()
+    frameDataOffset frameData: Offset = Offset(),
+    lane: UInt8 = 0
   ) -> Offset {
     let __start = RemoteShutter_P2PMessage.startP2PMessage(&fbb)
     RemoteShutter_P2PMessage.add(type: type, &fbb)
     RemoteShutter_P2PMessage.add(command: command, &fbb)
     RemoteShutter_P2PMessage.add(response: response, &fbb)
     RemoteShutter_P2PMessage.add(frameData: frameData, &fbb)
+    RemoteShutter_P2PMessage.add(lane: lane, &fbb)
     return RemoteShutter_P2PMessage.endP2PMessage(&fbb, start: __start)
   }
 
@@ -1630,6 +1687,7 @@ public struct RemoteShutter_P2PMessage: FlatBufferObject, Verifiable {
     try _v.visit(field: VTOFFSET.command.p, fieldName: "command", required: false, type: ForwardOffset<RemoteShutter_CameraCommand>.self)
     try _v.visit(field: VTOFFSET.response.p, fieldName: "response", required: false, type: ForwardOffset<RemoteShutter_CameraStateResponse>.self)
     try _v.visit(field: VTOFFSET.frameData.p, fieldName: "frameData", required: false, type: ForwardOffset<RemoteShutter_FrameData>.self)
+    try _v.visit(field: VTOFFSET.lane.p, fieldName: "lane", required: false, type: UInt8.self)
     _v.finish()
   }
 }

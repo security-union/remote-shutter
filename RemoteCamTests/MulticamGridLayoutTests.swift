@@ -84,7 +84,7 @@ final class MulticamGridLayoutTests: SnapshotTestCase {
                      onAddCamera: {}, onInviteCamera: { _ in }, onSetTimer: { _ in },
                      onSelectVideoQuality: { _, _ in }, onAutomaticVideoQuality: {},
                      onSetPhotoFormat: { _ in }, onSetHDR: { _ in }, onSetAspectRatio: { _ in },
-                     onSetStandby: { _ in }, onSetExposureControls: { _ in },
+                     onSetStandby: { _ in }, onSetExposureControls: { _ in }, onSetDualCamera: { _ in },
                      onExposureChange: { _, _, _ in }, onSetExposureMode: { _, _ in },
                      onApertureChange: { _ in }, onOpenLibrary: {}, onOpenSettings: {}, onOpenHelp: {},
                      onRetryCollection: { _ in }, onFlipCamera: { _ in },

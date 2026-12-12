@@ -464,3 +464,8 @@
 "All the angles in one video." = "Все ракурсы в одном видео.";
 "Kept in Photos" = "Хранится в «Фото»";
 "Everything you shoot and every video you share is saved to the Remote Shutter album." = "Всё, что вы снимаете, и каждое видео, которым делитесь, сохраняется в альбоме Remote Shutter.";
+"DUAL" = "ДВОЙНАЯ";
+"Front" = "Фронт";
+"This camera can't shoot with both cameras" = "Эта камера не может снимать на обе камеры";
+"Couldn't start both cameras" = "Не удалось запустить обе камеры";
+"Not available with both cameras" = "Недоступно при съёмке на обе камеры";

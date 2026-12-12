@@ -61,6 +61,10 @@ enum MonitorTrayItem: Equatable {
     /// default, remembered). Offered only when the focused camera reports
     /// an exposure block.
     case exposure
+    /// Every phone that can shoots with its back and front cameras at once;
+    /// each phone's second camera joins the rig as a camera of its own.
+    /// Offered only when a camera reports it can.
+    case dualCamera
     /// Opens the takes already shot, every angle in sync.
     case library
     case settings

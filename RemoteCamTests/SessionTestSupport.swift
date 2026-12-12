@@ -232,6 +232,15 @@ class FakeCameraControlling: CameraControlling, @unchecked Sendable {
     /// The Portrait block this fake advertises (nil = no Portrait; set one to
     /// make it a Portrait camera), and the f-numbers it was asked to apply.
     var portraitState: PortraitState?
+
+    /// The both-cameras switch this camera reports; nil = it has none.
+    var dualCameraState: DualCameraState?
+    var dualCameraCalls: [Bool] = []
+    func setDualCamera(_ enabled: Bool) async throws {
+        dualCameraCalls.append(enabled)
+        if let errorToThrow { throw errorToThrow }
+        dualCameraState?.enabled = enabled
+    }
     var portraitRequests: [Float] = []
     func setPortrait(aperture: Float) async {
         portraitRequests.append(aperture)
@@ -388,6 +397,7 @@ class FakeCameraControlling: CameraControlling, @unchecked Sendable {
             aspectRatio: aspectRatio,
             exposure: exposureState,
             portrait: portraitState,
+            dualCamera: dualCameraState,
             error: nil)
     }
 

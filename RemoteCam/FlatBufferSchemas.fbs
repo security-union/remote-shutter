@@ -94,12 +94,20 @@ enum CommandAction : byte {
                                // control command. Only sent to a camera whose
                                // CameraState reports camera_mode (presence is
                                // the capability, as with ExposureState).
-    SetPortrait = 36           // director -> camera: Portrait's rig setting,
+    SetPortrait = 36,          // director -> camera: Portrait's rig setting,
                                // the simulated f-number of the blur. Payload
                                // portrait_aperture; the camera clamps it into
                                // its reported range. Answered like every
                                // control command. Only sent to a camera whose
                                // CameraState carries a PortraitState.
+    SetDualCamera = 37         // director -> camera: shoot with the back and
+                               // the front camera at once (or go back to
+                               // one). Payload dual_camera_enabled. Answered
+                               // like every control command. Only sent to a
+                               // camera whose CameraState carries a
+                               // DualCameraState. The second camera then
+                               // announces itself on lane 1 of the same
+                               // connection (P2PMessage.lane).
 }
 
 // Auto vs. manual exposure, as the camera reports it and the director asks.
@@ -295,6 +303,8 @@ table CommandParameters {
     // date and time in `capture_file_name`, as a number. Identical on every
     // camera in the shot, and stamped inside each file.
     capture_fired_at_unix_ms: uint64;
+    // SetDualCamera payload: both cameras (true) or one (false).
+    dual_camera_enabled: bool;
 }
 
 // MARK: - Command Structure
@@ -399,6 +409,14 @@ table PortraitState {
     max_aperture: float;
 }
 
+// Shooting with the back and the front camera at once. Presence in
+// CameraState is the capability: this device can run both cameras together
+// and this lane is the one that takes SetDualCamera. Absent = a director
+// must not send it.
+table DualCameraState {
+    enabled: bool;
+}
+
 table CameraState {
     current_camera: CameraPosition;
     current_lens: CameraLensType;
@@ -426,6 +444,8 @@ table CameraState {
     // Portrait's settings; present exactly when the active camera can take
     // Portrait stills. Moves with every device swap.
     portrait: PortraitState;
+    // Both cameras at once; present exactly when this device can do it.
+    dual_camera: DualCameraState;
 }
 
 table CameraCapabilities {
@@ -504,6 +524,12 @@ table P2PMessage {
     command: CameraCommand;
     response: CameraStateResponse;
     frame_data: FrameData;
+    // Appended fields only below this line (FlatBuffers schema evolution).
+    // Which of the sender's cameras this message belongs to. 0 is the device
+    // itself. A phone shooting with both cameras runs its second one as
+    // lane 1: a whole camera of its own (handshake, clock sync, preview,
+    // shots) over the same connection.
+    lane: ubyte;
 }
 
 root_type P2PMessage;

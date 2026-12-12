@@ -464,3 +464,8 @@
 "All the angles in one video." = "Tüm açılar tek videoda.";
 "Kept in Photos" = "Fotoğraflar'da saklanır";
 "Everything you shoot and every video you share is saved to the Remote Shutter album." = "Çektiğiniz her şey ve paylaştığınız her video Remote Shutter albümüne kaydedilir.";
+"DUAL" = "ÇİFT";
+"Front" = "Ön";
+"This camera can't shoot with both cameras" = "Bu kamera iki kamerayla birden çekim yapamıyor";
+"Couldn't start both cameras" = "İki kamera başlatılamadı";
+"Not available with both cameras" = "İki kamerayla kullanılamaz";

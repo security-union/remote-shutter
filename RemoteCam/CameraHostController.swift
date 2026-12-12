@@ -31,7 +31,7 @@ final class CameraHostController: UIHostingController<CameraScreenView> {
                 rig?.session ! UICmd.SetCameraPreviewMode(mode: mode)
             },
             onStopRecordingLocally: { [weak rig] in
-                rig?.session ! UICmd.StopRecordingLocally()
+                rig?.stopRecordingLocally()
             }))
     }
 

@@ -568,6 +568,9 @@ public actor MulticamController {
         case let s as MCSetRigStandby:
             logInfo("director: standby \(s.on ? "on" : "off") → rig")
             handleSetRigStandby(s.on)
+        case let s as MCSetDualCamera:
+            logInfo("director: both cameras \(s.on ? "on" : "off") → rig")
+            handleSetDualCamera(s.on)
         case let c as MCPeerCommand:
             switch c.kind {
             case .focus, .invite, .remove, .disconnect, .retryCollection:
@@ -1042,11 +1045,19 @@ public actor MulticamController {
     public nonisolated func removeCamera(_ peer: MCPeerID) { tell(MCPeerCommand(.remove, peer)) }
 
     private func handleRemoveCamera(_ peer: MCPeerID) {
-        laneLeftShot(peer)
-        links[peer] = nil
-        frameSinks[peer] = nil
-        order.removeAll { $0 == peer }
-        if focusedPeer == peer { focusedPeer = order.first }
+        // A phone's second camera lives on the phone's connection: when the
+        // phone leaves the rig, that lane leaves with it rather than waiting
+        // for a device that is not coming back.
+        let leaving = LanePeer.split(peer).lane == 0
+            ? order.filter { $0 == peer || LanePeer.split($0).device == peer }
+            : [peer]
+        for lane in leaving {
+            laneLeftShot(lane)
+            links[lane] = nil
+            frameSinks[lane] = nil
+        }
+        order.removeAll { leaving.contains($0) }
+        if let focused = focusedPeer, leaving.contains(focused) { focusedPeer = order.first }
     }
 
     // MARK: - Synced photo capture (all cameras)
@@ -1449,6 +1460,34 @@ public actor MulticamController {
         }
     }
 
+    // MARK: - Both cameras (the DUAL tray tile)
+
+    /// Ask every phone that can to shoot with its back and front cameras at
+    /// once, or to go back to one. A phone that turns it on brings its
+    /// second camera into the rig by itself, as a lane of its own
+    /// (`LaneTransport.swift`); turning it off, that lane says goodbye. The
+    /// tier cap is enforced by the UI before this is called.
+    public nonisolated func setDualCamera(_ on: Bool) { tell(MCSetDualCamera(on)) }
+
+    private func handleSetDualCamera(_ on: Bool) {
+        // Read from the cameras' reports and sent only where it changes
+        // something, so the tile can be tapped again while a phone answers.
+        for (peer, link) in links where link.status != .failed {
+            guard let reported = link.capabilities?.dualCamera, reported.enabled != on,
+                  link.pending[.setdualcamera, default: 0] == 0 else { continue }
+            sendControl(.setdualcamera, RemoteCmd.SetDualCamera(enabled: on), to: peer)
+        }
+    }
+
+    /// How many cameras the rig would have with every capable phone shooting
+    /// with both: what the UI holds against the tier cap before turning the
+    /// mode on. A pure query, read directly like `cameraCount`.
+    func cameraCountWithBothCameras() -> Int {
+        order.count + links.values.filter {
+            $0.status != .failed && $0.capabilities?.dualCamera?.enabled == false
+        }.count
+    }
+
     /// Begin a director-side countdown, fanned out to every camera so subjects
     /// see it, then fire the synced capture at zero. Each tick is a `tell` on
     /// the inbox (so it is ordered with everything else and visible to
@@ -1547,8 +1586,18 @@ public actor MulticamController {
             standbyOn: rigPreviewMode == .standby,
             exposureAvailable: focusedPeer.flatMap { links[$0]?.capabilities?.exposure } != nil,
             exposureControlsOn: exposureControlsOn,
+            dualCameraAvailable: dualCameraStates().isEmpty == false,
+            dualCameraOn: dualCameraStates().contains { $0.enabled },
             portraitAvailable: rigSupportsPortrait(),
             portrait: rigPortraitReport())
+    }
+
+    /// The both-cameras switch of every live phone that has one.
+    private func dualCameraStates() -> [DualCameraState] {
+        order.compactMap { peer in
+            guard let link = links[peer], link.status != .failed else { return nil }
+            return link.capabilities?.dualCamera
+        }
     }
 
     /// What the rig's aperture ruler shows, read from the cameras'
@@ -2204,6 +2253,10 @@ final class MCSetExposureControls: Message, @unchecked Sendable {
     init(_ on: Bool) { self.on = on; super.init(sender: nil) }
 }
 final class MCSetRigStandby: Message, @unchecked Sendable {
+    let on: Bool
+    init(_ on: Bool) { self.on = on; super.init(sender: nil) }
+}
+final class MCSetDualCamera: Message, @unchecked Sendable {
     let on: Bool
     init(_ on: Bool) { self.on = on; super.init(sender: nil) }
 }

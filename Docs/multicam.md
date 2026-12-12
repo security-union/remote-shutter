@@ -400,6 +400,63 @@ nothing behind. A video already made with the same arrangement, sound and
 quality is shared as it is. When the video is ready the system share sheet
 opens.
 
+## Both cameras of one phone
+
+A phone can shoot with its back and front cameras at once. The director
+turns it on with the DUAL tile in the rig tray, and the phone shows up as two
+cameras in the grid: two previews, two stills per photo, two clips per take.
+
+The example I give people is a two-line office phone. There is one cable in
+the wall and two numbers on it. Whoever calls either number gets a person,
+and nobody on the outside has to know the two people share a desk. The cable
+is the connection, the numbers are lanes, and the switchboard is `LaneMux`.
+
+Lane 0 is the phone itself. Lane 1 is its front camera. A lane gets a peer id
+of its own, derived from the phone's, so everything that is keyed by peer
+works on it with no changes: the director's `CameraLink`, the handshake, the
+clock probe, the preview credits, the file names. `MulticamController` has no
+idea two of its cameras are the same phone, and I want to keep it that way.
+
+```swift
+static func peer(_ device: MCPeerID, lane: UInt8) -> MCPeerID {
+    guard lane != 0 else { return device }
+    return MCPeerID(keyHash: device.keyHash + marker + [lane],
+                    displayName: name(device.displayName, lane: lane))
+}
+```
+
+`LaneMux` wraps the transport on both roles (it is composed where the
+transport is made, in `SessionCoordinator.startScanning`). Going out, a
+message for a lane's peer is sent to the phone with the lane written on the
+envelope (`P2PMessage.lane`). Coming in, the lane is read back and the
+message is handed over as if it came from the lane's peer. A file has no
+envelope, so its lane rides in front of its name (`lane1~RS_...mov`) and is
+stripped before anyone sees it. The rest is in `LaneTransport.swift`.
+
+On the phone, the front camera is a second `SessionCoordinator` in the camera
+role, talking through a `LaneEndpoint`. It announces itself with
+`PeerBecameCamera` like any camera, and that announcement is what adds the
+lane on the director. Turning the mode off, it says `EndSession` and the lane
+is gone. If the connection drops, both lanes drop and both come back with it.
+
+Capture is a separate small stack, `DualCameraSession`, beside the ordinary
+`CaptureEngine`, which is suspended while both cameras run. Each camera is a
+`DualCameraSource` with its own recorder and preview encoder (the same
+`RecordingPipeline` and `FrameStreamingCoordinator` the single camera uses,
+through the `CaptureSource` protocol). They share one microphone, so both
+clips carry the same sound.
+
+Yes, the mode has edges, and they are deliberate. Both cameras run at 1080p30
+on the wide lens. There is no exposure, Portrait, lens switch or flip while
+it is on, and each camera says so by not reporting those blocks, so the
+director never offers them. A phone in this mode counts as two cameras
+against the tier cap, and the DUAL tile checks that before it asks.
+
+The file names follow from the lane's name. The front camera of "Kitchen" is
+"Kitchen Front", so a take leaves `RS_Kitchen_...` and `RS_Kitchen-Front_...`
+in the library, and the library groups them into one shot like any two
+cameras.
+
 ## Resilient camera — a drop mid-recording
 
 The one behavior a camera changes in a director session: if the director drops

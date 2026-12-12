@@ -18,6 +18,9 @@ import UIKit
 /// Used by MultipeerService.send() as the single encode entry point.
 func serializeToFlatBuffer(_ msg: Message) -> Data? {
     switch msg {
+    // A camera's second lane: the same message, with the lane on the envelope.
+    case let m as RemoteCmd.OnLane:
+        return EnvelopeLane.$current.withValue(m.lane) { serializeToFlatBuffer(m.message) }
     // Per-frame messages first: the chain is linear.
     case let m as RemoteCmd.SendFrame: return m.toFlatBuffer()
     case let m as RemoteCmd.RequestFrame: return m.toFlatBuffer()
@@ -60,27 +63,40 @@ func serializeToFlatBuffer(_ msg: Message) -> Data? {
     case let m as RemoteCmd.SetAspectRatio: return m.toFlatBuffer()
     case let m as RemoteCmd.SetCameraMode: return m.toFlatBuffer()
     case let m as RemoteCmd.SetPortrait: return m.toFlatBuffer()
+    case let m as RemoteCmd.SetDualCamera: return m.toFlatBuffer()
     default: return nil
     }
 }
 
 // MARK: - Encode helpers
 
+/// The lane the envelope being built is stamped with. Every encoder ends in
+/// one of the three `build…` helpers below, which is where the envelope is
+/// made, so the lane is set once around the encode (`RemoteCmd.OnLane`)
+/// rather than threaded through forty encoders. Scoped to that one
+/// synchronous call; 0, the device itself, everywhere else.
+private enum EnvelopeLane {
+    @TaskLocal static var current: UInt8 = 0
+}
+
 private func buildCommand(_ fbb: inout FlatBufferBuilder, action: RemoteShutter_CommandAction, parameters: Offset = Offset()) -> Data {
     let cmd = RemoteShutter_CameraCommand.createCameraCommand(&fbb, action: action, parametersOffset: parameters)
-    let msg = RemoteShutter_P2PMessage.createP2PMessage(&fbb, type: .cameracommand, commandOffset: cmd)
+    let msg = RemoteShutter_P2PMessage.createP2PMessage(&fbb, type: .cameracommand, commandOffset: cmd,
+                                                       lane: EnvelopeLane.current)
     fbb.finish(offset: msg, fileId: "RCAM")
     return fbb.data
 }
 
 private func buildResponse(_ fbb: inout FlatBufferBuilder, action: RemoteShutter_CommandAction, response: Offset) -> Data {
-    let msg = RemoteShutter_P2PMessage.createP2PMessage(&fbb, type: .camerastateresponse, responseOffset: response)
+    let msg = RemoteShutter_P2PMessage.createP2PMessage(&fbb, type: .camerastateresponse, responseOffset: response,
+                                                       lane: EnvelopeLane.current)
     fbb.finish(offset: msg, fileId: "RCAM")
     return fbb.data
 }
 
 private func buildFrame(_ fbb: inout FlatBufferBuilder, frame: Offset) -> Data {
-    let msg = RemoteShutter_P2PMessage.createP2PMessage(&fbb, type: .framedata, frameDataOffset: frame)
+    let msg = RemoteShutter_P2PMessage.createP2PMessage(&fbb, type: .framedata, frameDataOffset: frame,
+                                                       lane: EnvelopeLane.current)
     fbb.finish(offset: msg, fileId: "RCAM")
     return fbb.data
 }
@@ -427,6 +443,9 @@ private func encodeCapabilitiesEnvelope(
         RemoteShutter_PortraitState.createPortraitState(
             &fbb, aperture: $0.aperture, minAperture: $0.minAperture, maxAperture: $0.maxAperture)
     } ?? Offset()
+    let dualCameraOffset = c.dualCamera.map {
+        RemoteShutter_DualCameraState.createDualCameraState(&fbb, enabled: $0.enabled)
+    } ?? Offset()
     let stateOffset = RemoteShutter_CameraState.createCameraState(
         &fbb,
         currentCamera: toFBCamPos(c.currentCamera),
@@ -443,7 +462,8 @@ private func encodeCapabilitiesEnvelope(
         previewMode: toFBPreviewMode(c.previewMode),
         exposureOffset: exposureOffset,
         cameraMode: c.cameraMode.map { toFBRecordingMode($0) } ?? .unknown,
-        portraitOffset: portraitOffset)
+        portraitOffset: portraitOffset,
+        dualCameraOffset: dualCameraOffset)
 
     return (capsOffset, stateOffset)
 }
@@ -1011,6 +1031,16 @@ extension RemoteCmd.SetPortrait {
     }
 }
 
+// MARK: - SetDualCamera toFlatBuffer()
+
+extension RemoteCmd.SetDualCamera {
+    func toFlatBuffer() -> Data {
+        var fbb = FlatBufferBuilder()
+        let params = RemoteShutter_CommandParameters.createCommandParameters(&fbb, dualCameraEnabled: enabled)
+        return buildCommand(&fbb, action: .setdualcamera, parameters: params)
+    }
+}
+
 // MARK: - TimerCountdown toFlatBuffer()
 
 extension RemoteCmd.TimerCountdown {
@@ -1029,14 +1059,19 @@ extension RemoteCmd {
     static func fromFlatBuffer(_ data: Data) -> Message? {
         withVerifiedBuffer(over: data) { buffer in
             let msg: RemoteShutter_P2PMessage = getRoot(byteBuffer: &buffer)
+            let decoded: Message?
             switch msg.type {
             case .cameracommand:
-                return decodeCommand(msg)
+                decoded = decodeCommand(msg)
             case .camerastateresponse:
-                return decodeResponse(msg)
+                decoded = decodeResponse(msg)
             case .framedata:
-                return decodeFrame(msg, in: data, buffer: buffer)
+                decoded = decodeFrame(msg, in: data, buffer: buffer)
             }
+            // A message for one of the sender's other cameras stays wrapped
+            // until the transport's `LaneMux` routes it.
+            guard msg.lane != 0, let decoded else { return decoded }
+            return OnLane(lane: msg.lane, message: decoded)
         }
     }
 
@@ -1242,6 +1277,9 @@ extension RemoteCmd {
             guard let aperture = params?.portraitAperture, aperture > 0 else { return nil }
             return SetPortrait(aperture: aperture)
 
+        case .setdualcamera:
+            return SetDualCamera(enabled: params?.dualCameraEnabled ?? false)
+
         case .selectcameradevice:
             return SelectCameraDevice(uniqueID: params?.deviceUniqueId ?? "")
 
@@ -1321,7 +1359,8 @@ extension RemoteCmd {
 
         case .requestcapabilities, .setzoom, .switchlens, .toggleflash, .toggletorch,
              .togglecamera, .selectcameradevice, .setvideoquality, .setphotoquality,
-             .setaspectratio, .setcamerapreviewmode, .setexposure, .setcameramode, .setportrait:
+             .setaspectratio, .setcamerapreviewmode, .setexposure, .setcameramode, .setportrait,
+             .setdualcamera:
             // Every control command is answered by the camera's full state
             // under the command's own action (Docs/control-plane.md).
             return decodeCameraCapabilitiesResp(resp, inReplyTo: resp.action, error: nsError)
@@ -1383,6 +1422,7 @@ extension RemoteCmd {
             portrait: state?.portrait.map {
                 PortraitState(aperture: $0.aperture, minAperture: $0.minAperture, maxAperture: $0.maxAperture)
             },
+            dualCamera: state?.dualCamera.map { DualCameraState(enabled: $0.enabled) },
             inReplyTo: inReplyTo,
             error: error
         )

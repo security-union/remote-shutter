@@ -21,7 +21,7 @@ whole state; nothing on the remote is guessed from a tap. Companion to
 
 | Kind | Direction | Rule |
 |---|---|---|
-| Control command: `SetZoom`, `SwitchLens`, `ToggleFlash`, `ToggleTorch`, `ToggleCamera`, `SelectCameraDevice`, `SetVideoQuality`, `SetPhotoQuality`, `SetAspectRatio`, `SetCameraPreviewMode`, `SetExposure`, `SetCameraMode`, `SetPortrait` | remote → camera | answered by exactly one `CameraCapabilitiesResp` |
+| Control command: `SetZoom`, `SwitchLens`, `ToggleFlash`, `ToggleTorch`, `ToggleCamera`, `SelectCameraDevice`, `SetVideoQuality`, `SetPhotoQuality`, `SetAspectRatio`, `SetCameraPreviewMode`, `SetExposure`, `SetCameraMode`, `SetPortrait`, `SetDualCamera` | remote → camera | answered by exactly one `CameraCapabilitiesResp` |
 | `CameraCapabilitiesResp` | camera → remote | the camera's full state; `inReplyTo` names the command it answers, `error` says why it was refused (nil = applied) |
 | `RequestCameraCapabilities` | either | the remote asks for a push; the rig sends it to its own coordinator to push after a change it made itself |
 | `FocusAtPoint`, `TimerCountdown` | remote → camera | fire-and-forget by design: a tap-to-focus already shows its reticle; a countdown tick is a broadcast |
@@ -48,6 +48,7 @@ The phase policy, `controlRefusal(_:phase:)`, is a table:
 | SetZoom, SwitchLens, ToggleTorch, SetPhotoQuality, SetAspectRatio, SetCameraPreviewMode, SetExposure, SetPortrait | applied | busy | applied | applied | refused |
 | ToggleFlash, SetVideoQuality, SetCameraMode | applied | busy | recording | recording | refused |
 | ToggleCamera, SelectCameraDevice | applied | busy | recording | busy | refused |
+| SetDualCamera | applied | busy | busy | busy | refused |
 
 A refusal still carries the full, unchanged state, so the remote's controls
 reset to truth in the same message that explains why. A device switch
@@ -117,6 +118,23 @@ exchange and is told to update.
 contract: one command, one optional `ExposureState` block in the state
 reply, capability by presence, one row in the phase table, one gated
 `sendControl` on the director. Cinematic video would follow the same shape.
+
+## Both cameras
+
+`SetDualCamera` (action 37) asks a phone to shoot with its back and front
+cameras at once, or to go back to one. The state reply carries an optional
+`DualCameraState` block with the one fact, `enabled`. Its presence is the
+capability: a phone whose hardware runs two cameras together reports it, a
+Mac or an older phone does not, and the director's DUAL tile only shows when
+some camera does.
+
+Only the phone's own lane reports the block. The front camera's lane has no
+switch of its own, so it is never asked. The reply to `SetDualCamera` already
+describes the camera that answers afterwards: with the mode on, that is the
+back camera standing in for the rig (`CameraControlling.activeControl`).
+
+What the mode does to the rig is in Docs/multicam.md, under "Both cameras of
+one phone".
 
 ## Portrait
 

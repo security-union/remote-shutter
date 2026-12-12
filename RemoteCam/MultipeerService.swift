@@ -50,6 +50,16 @@ protocol MultipeerServiceProtocol: AnyObject {
     func sendResource(at url: URL, withName name: String,
                       toPeer peer: MCPeerID,
                       completion: @escaping (Error?) -> Void) -> Progress?
+    /// Camera side: a transport for one more of this device's cameras over
+    /// the same connection, or nil where lanes are not carried
+    /// (`LaneTransport.swift`).
+    func openLane(_ lane: UInt8) -> (any MultipeerServiceProtocol)?
+    func closeLane(_ lane: UInt8)
+}
+
+extension MultipeerServiceProtocol {
+    func openLane(_ lane: UInt8) -> (any MultipeerServiceProtocol)? { nil }
+    func closeLane(_ lane: UInt8) {}
 }
 
 class MultipeerService: NSObject, MCSessionDelegate,

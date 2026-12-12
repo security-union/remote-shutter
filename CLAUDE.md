@@ -92,6 +92,18 @@ contract with an optional `ExposureState` block whose presence is the
 capability; ranges come from the camera's active format, never from
 constants. See `Docs/pro-controls.md`.
 
+A phone can shoot with its back and front cameras at once (`SetDualCamera`,
+the director's DUAL tray tile). Its second camera is a **lane** on the same
+connection: `LaneMux` (LaneTransport.swift) wraps the transport on both roles
+and gives lane 1 a peer id derived from the phone's, so the director and the
+camera state machine treat it as one more camera. Never teach
+`MulticamController` or `SessionCoordinator` about "the other camera"; the
+lane is the whole abstraction. Capture for the mode is `DualCameraSession`
+(an `AVCaptureMultiCamSession`, 1080p30, wide lenses) beside the suspended
+`CaptureEngine`, with one `DualCameraLane` (`CameraControlling`) per camera.
+`DualCameraHardwareTests` is the hardware gate; run it on a phone by UDID.
+See "Both cameras of one phone" in `Docs/multicam.md`.
+
 When adding new remote commands, add a table to `FlatBufferSchemas.fbs`, regenerate `FlatBufferSchemas_generated.swift` with `flatc`, and wire the encode/decode paths in `RemoteCmdFlatBuffers.swift`. All FlatBuffer enums must have `Unknown = 0` as the default.
 
 ### UI Architecture
