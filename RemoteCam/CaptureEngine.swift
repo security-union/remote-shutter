@@ -773,6 +773,25 @@ final class CaptureEngine: NSObject, AVCapturePhotoCaptureDelegate {
         ]
     }
 
+    /// Stops the session and returns once it has stopped, leaving everything
+    /// configured for `resumeSession`. For lending the cameras to another
+    /// session (both cameras at once), which cannot start while this one runs.
+    func suspendSession() {
+        syncOnSessionQueue {
+            isExpectedToRun = false
+            if captureSession.isRunning { captureSession.stopRunning() }
+        }
+    }
+
+    /// Starts the session `suspendSession` stopped, as it was configured.
+    func resumeSession() {
+        sessionQueue.async {
+            self.isExpectedToRun = true
+            if !self.captureSession.isRunning { self.captureSession.startRunning() }
+            self.applyDesiredTorchLocked()
+        }
+    }
+
     /// Full stop/start bounce. A session that begins on a source which never
     /// produces a frame (sandboxed-out virtual camera) can stay wedged —
     /// isRunning true, valid graph, zero buffers — even after the input is

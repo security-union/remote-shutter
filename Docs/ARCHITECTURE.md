@@ -158,6 +158,12 @@ temp file into Photos (`VideoLibraryImport`), so a clip never passes through
 memory on either device. `StopRecordingVideoResp` is the stop protocol's
 terminal "the take is over" message and carries only success/error.
 
+One connection can carry more than one camera. A phone shooting with its back
+and front cameras at once is two lanes on its connection, and `LaneMux`
+(LaneTransport.swift), wrapped around the transport on both roles, gives each
+lane a peer id of its own. Everything above the transport sees two cameras.
+See "Both cameras of one phone" in `Docs/multicam.md`.
+
 ## The screens
 
 Every screen is SwiftUI hosted by a thin `UIViewController` shell (navigation,

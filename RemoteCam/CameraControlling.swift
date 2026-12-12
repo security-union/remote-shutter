@@ -113,12 +113,23 @@ protocol CameraControlling: AnyObject, Sendable {
 
     /// Leave the camera screen (e.g. the peer refused the camera role).
     func exitCamera()
+
+    /// Shoot with the back and the front camera at once, or go back to one.
+    /// Throws when this camera cannot (the state reply's `dualCamera` block
+    /// says whether it can, and whether it is).
+    func setDualCamera(_ enabled: Bool) async throws
+    /// The camera the session should drive right now. Itself, except for a
+    /// phone shooting with both cameras, whose back camera stands in for it.
+    var activeControl: CameraControlling { get }
 }
 
 // The production implementation is `CameraRig` (CameraRig.swift) — a plain,
 // non-UI object; the loopback tests drive these states through fakes.
 
 extension CameraControlling {
+    func setDualCamera(_ enabled: Bool) async throws { throw DualCameraError.unsupported }
+    var activeControl: CameraControlling { self }
+
     /// A stop nobody synced: the clip ends without a pin on its last frame.
     func stopRecordingVideo(_ shouldSendVideo: Bool) {
         stopRecordingVideo(shouldSendVideo, clockOffsetMillis: nil)

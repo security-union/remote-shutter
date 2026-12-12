@@ -48,7 +48,16 @@ final class CameraRig: @unchecked Sendable {
         frameCreditAvailable: { [frameSender] in frameSender.hasCredit() },
         takePeerKeyframeRequest: { [frameSender] in frameSender.takeKeyframeRequest() })
 
-    var isRecording: Bool { pipeline.isRecording }
+    var isRecording: Bool { pipeline.isRecording || (dualCamera.value?.isRecording ?? false) }
+
+    /// Both cameras at once, while that mode is on (`DualCamera`). The
+    /// engine's session is suspended for as long as this is set.
+    let dualCamera = Locked<DualCamera?>(nil)
+    /// The preview pacing the single camera ran at, restored when it returns.
+    private let singleCameraFPS = ManagedAtomic(30)
+    /// The last preview tier the director asked for, so whichever camera
+    /// streams next starts at it.
+    private let lastStreamProfile = Locked<StreamProfile?>(nil)
 
     /// Orientation used for the preview and the frame streamer. The engine
     /// keeps its own copy for the output/photo connections (kept in sync here).
@@ -242,8 +251,9 @@ final class CameraRig: @unchecked Sendable {
         }
     }
 
-    /// Cancels any armed watchdog (screen teardown).
-    private func disarmFirstFrameWatchdog() {
+    /// Cancels any armed watchdog (screen teardown, or the engine lending
+    /// its cameras out).
+    func disarmFirstFrameWatchdog() {
         watchdogGeneration.wrappingIncrement(ordering: .relaxed)
     }
 
@@ -289,7 +299,7 @@ final class CameraRig: @unchecked Sendable {
     /// watchdog restores a working device underneath).
     func selectCameraDeviceLocally(uniqueID: String) {
         Task { [weak self] in
-            guard let self else { return }
+            guard let self, self.dualCamera.value == nil else { return }
             guard let result = try? await self.selectCameraDevice(uniqueID: uniqueID) else { return }
             if await !self.awaitFrameDelivery(timeout: Self.frameConfirmTimeout) {
                 showError(String(
@@ -359,6 +369,11 @@ final class CameraRig: @unchecked Sendable {
         if pipeline.isRecording {
             pipeline.stopRecording(false)
         }
+        if let dual = takeDualCamera() {
+            dual.shutDownNow()
+            session.transportShared.value?.closeLane(DualCamera.frontLane)
+            fpsSetting.store(singleCameraFPS.load(ordering: .relaxed), ordering: .relaxed)
+        }
         disarmFirstFrameWatchdog()
         engine.stopSession()
         cameraViewModel.updateExposureReadout(nil)
@@ -375,7 +390,11 @@ final class CameraRig: @unchecked Sendable {
             // @Published — main thread only.
             self.cameraViewModel.previewVideoOrientation = videoOrientation
         }
-        _ = engine.rotateOutputs(orientation: orientation)
+        if let dual = dualCamera.value {
+            dual.capture.rotate(to: orientation)
+        } else {
+            _ = engine.rotateOutputs(orientation: orientation)
+        }
     }
 
     // MARK: - Modes
@@ -438,6 +457,12 @@ final class CameraRig: @unchecked Sendable {
     /// Restores the user's torch intent after the capture pipeline reconfigures
     /// (iOS can drop the torch during rotation) and re-syncs the Watch.
     func restoreTorchAfterRotation() {
+        if let dual = dualCamera.value {
+            // The torch is the back camera's while both run; the engine's
+            // intent is off and must not be applied over it.
+            dual.capture.restoreTorch()
+            return
+        }
         engine.applyDesiredTorch()
         syncTorchToWatch()
     }
@@ -565,8 +590,10 @@ extension CameraRig: CameraControlling {
     }
 
     func gatherCurrentCameraCapabilities() async -> RemoteCmd.CameraCapabilitiesResp? {
-        // Composition point: engine facts + the pipeline's recording truth.
-        await engine.gatherCurrentCameraCapabilities()
+        // Composition point: engine facts + the rig's own switch.
+        let capabilities = await engine.gatherCurrentCameraCapabilities()
+        capabilities?.dualCamera = canShootWithBothCameras ? DualCameraState(enabled: false) : nil
+        return capabilities
     }
 
     func takePicture(_ sendMediaToRemote: Bool) {
@@ -616,6 +643,7 @@ extension CameraRig: CameraControlling {
     }
 
     func applyStreamProfile(_ profile: StreamProfile) {
+        lastStreamProfile.value = profile
         streamingCoordinator.applyStreamProfile(profile)
     }
 
@@ -643,6 +671,111 @@ extension CameraRig: CameraControlling {
     /// The Watch acked the in-flight preview frame — let the streamer send the next.
     func acknowledgeWatchPreview() {
         streamingCoordinator.acknowledgeWatchPreview()
+    }
+}
+
+// MARK: - Both cameras at once
+
+extension CameraRig {
+
+    /// Whether this camera offers the mode at all: the hardware runs two
+    /// cameras together, and a director (not the Watch) is driving.
+    var canShootWithBothCameras: Bool {
+        DualCameraSession.isSupported && !isWatchRemoteMode
+    }
+
+    /// While both cameras run, the back one answers in the rig's place.
+    var activeControl: CameraControlling { dualCamera.value?.back ?? self }
+
+    /// Takes the dual camera out of service, once: whoever gets it owns its
+    /// shutdown, so the director's switch, the front camera leaving and the
+    /// screen closing can never stop it twice.
+    private func takeDualCamera() -> DualCamera? {
+        var taken: DualCamera?
+        dualCamera.mutate {
+            taken = $0
+            $0 = nil
+        }
+        return taken
+    }
+
+    /// The person at the camera stopped the take: every camera rolling stops.
+    func stopRecordingLocally() {
+        session ! UICmd.StopRecordingLocally()
+        dualCamera.value?.stopRecordingLocally()
+    }
+
+    func setDualCamera(_ enabled: Bool) async throws {
+        if enabled {
+            try await startDualCamera()
+        } else {
+            await stopDualCamera()
+        }
+    }
+
+    /// Lends both cameras to a `DualCameraSession`. The engine's session is
+    /// suspended first (two sessions cannot hold a camera) and resumes if the
+    /// two cameras cannot start, so a refusal leaves the camera as it was.
+    private func startDualCamera() async throws {
+        guard dualCamera.value == nil else { return }
+        guard canShootWithBothCameras else { throw DualCameraError.unsupported }
+        guard !pipeline.isRecording else { throw DualCameraError.busy }
+        guard let lane = session.transportShared.value?.openLane(DualCamera.frontLane) else {
+            throw DualCameraError.unsupported
+        }
+        let dual = DualCamera(host: self, transport: lane, onFrontLeft: { [weak self] in
+            // The director dropped the front camera: one camera again, and
+            // the device's own lane reports it.
+            Task { [weak self] in
+                guard let self else { return }
+                await self.stopDualCamera()
+                self.session ! RemoteCmd.RequestCameraCapabilities()
+            }
+        })
+        disarmFirstFrameWatchdog()
+        engine.clearTorchIntent()
+        engine.suspendSession()
+        do {
+            try dual.start(orientation: orientation)
+        } catch {
+            session.transportShared.value?.closeLane(DualCamera.frontLane)
+            engine.resumeSession()
+            armFirstFrameWatchdog()
+            throw error
+        }
+        singleCameraFPS.store(fpsSetting.exchange(DualCameraSession.frameRate.value, ordering: .relaxed),
+                              ordering: .relaxed)
+        if let profile = lastStreamProfile.value { dual.back.applyStreamProfile(profile) }
+        dualCamera.value = dual
+        await MainActor.run {
+            cameraViewModel.attachPreview = { [capture = dual.capture] layer in capture.attachPreview(layer) }
+            cameraViewModel.previewSession = dual.capture.session
+        }
+        // No device to pick while both run.
+        cameraViewModel.updateCameraDevices([], activeID: nil)
+        cameraViewModel.updateExposureReadout(nil)
+        dual.back.updateCameraStatus()
+        await dual.joinFront()
+    }
+
+    /// Back to one camera: the front camera says goodbye on its lane, both
+    /// cameras are handed back, and the engine's session resumes.
+    private func stopDualCamera() async {
+        guard let dual = takeDualCamera() else { return }
+        await dual.shutDown()
+        session.transportShared.value?.closeLane(DualCamera.frontLane)
+        fpsSetting.store(singleCameraFPS.load(ordering: .relaxed), ordering: .relaxed)
+        if let profile = dual.back.lastStreamProfile.value { applyStreamProfile(profile) }
+        engine.resumeSession()
+        await MainActor.run {
+            cameraViewModel.attachPreview = nil
+            cameraViewModel.previewSession = engine.captureSession
+            cameraViewModel.isRecordingIndicatorVisible = false
+        }
+        rotateCameraToOrientation(orientation: orientation)
+        armFirstFrameWatchdog()
+        await refreshCameraDeviceList()
+        updateCameraStatus()
     }
 }
 

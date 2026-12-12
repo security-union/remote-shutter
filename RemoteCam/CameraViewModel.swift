@@ -9,6 +9,10 @@ class CameraViewModel: ObservableObject {
     // All set from the main thread by CameraRig and its shell.
     /// The live capture session, published once the engine has configured it.
     @Published var previewSession: AVCaptureSession?
+    /// Connects the preview layer to `previewSession` when the session cannot
+    /// do it by itself: one running two cameras has to be told which one the
+    /// layer shows. Nil for an ordinary session. Set before `previewSession`.
+    var attachPreview: ((AVCaptureVideoPreviewLayer) -> Void)?
     @Published var previewVideoOrientation: AVCaptureVideoOrientation = .portrait
     /// The animated "recording" badge — visible while in video mode.
     @Published var isRecordingIndicatorVisible = false

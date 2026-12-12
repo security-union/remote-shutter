@@ -73,6 +73,7 @@ struct CameraScreenView: View {
 
             if let session = viewModel.previewSession {
                 CameraPreviewView(session: session,
+                                  attach: viewModel.attachPreview,
                                   videoOrientation: viewModel.previewVideoOrientation,
                                   onGeometryChange: { rect, mirrored in
                                       videoRect = rect
@@ -376,6 +377,9 @@ private struct StandbyScreenDimming: ViewModifier {
 /// manual frame gluing.
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
+    /// Makes the layer's connection by hand, for a session that runs two
+    /// cameras; nil lets the layer connect itself.
+    var attach: ((AVCaptureVideoPreviewLayer) -> Void)?
     let videoOrientation: AVCaptureVideoOrientation
     /// Reports the letterbox-fitted video rect (view coords) and whether the
     /// preview is mirrored, whenever either changes, so overlays can position
@@ -413,15 +417,23 @@ struct CameraPreviewView: UIViewRepresentable {
     func makeUIView(context: Context) -> PreviewHostView {
         let view = PreviewHostView()
         view.previewLayer.videoGravity = .resizeAspect
-        view.previewLayer.session = session
+        show(session, on: view.previewLayer)
         view.onGeometryChange = onGeometryChange
         return view
+    }
+
+    private func show(_ session: AVCaptureSession, on layer: AVCaptureVideoPreviewLayer) {
+        if let attach {
+            attach(layer)
+        } else {
+            layer.session = session
+        }
     }
 
     func updateUIView(_ uiView: PreviewHostView, context: Context) {
         uiView.onGeometryChange = onGeometryChange
         if uiView.previewLayer.session !== session {
-            uiView.previewLayer.session = session
+            show(session, on: uiView.previewLayer)
         }
         defer { uiView.reportGeometry() }
         // Same policy as the capture connections (OrientationUtils): iOS

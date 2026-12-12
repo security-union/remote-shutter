@@ -651,6 +651,10 @@ public class RemoteCmd: Message, @unchecked Sendable {
         /// depth). The director offers Portrait only when every camera in the
         /// rig reports it, and sends `SetPortrait` only to one that does.
         public let portrait: PortraitState?
+        /// Both cameras at once. Presence is the capability: this device can
+        /// run its back and front cameras together, and this is the lane that
+        /// takes `SetDualCamera`. Composed by the rig, which owns the switch.
+        public var dualCamera: DualCameraState?
         /// The control command this answers; `.requestcapabilities` for an
         /// unsolicited push. Set by the camera coordinator before sending.
         public var inReplyTo: RemoteShutter_CommandAction
@@ -676,6 +680,7 @@ public class RemoteCmd: Message, @unchecked Sendable {
                    exposure: ExposureState? = nil,
                    cameraMode: RecordingMode? = nil,
                    portrait: PortraitState? = nil,
+                   dualCamera: DualCameraState? = nil,
                    inReplyTo: RemoteShutter_CommandAction = .requestcapabilities,
                    error: Error?) {
             self.frontCamera = frontCamera
@@ -699,6 +704,7 @@ public class RemoteCmd: Message, @unchecked Sendable {
             self.exposure = exposure
             self.cameraMode = cameraMode
             self.portrait = portrait
+            self.dualCamera = dualCamera
             self.inReplyTo = inReplyTo
             self.error = error
             super.init(sender: nil)
@@ -907,6 +913,36 @@ public class RemoteCmd: Message, @unchecked Sendable {
         }
     }
 
+    // MARK: - Dual Camera Command
+
+    /// Director -> camera: shoot with the back and the front camera at once,
+    /// or go back to one. Answered, like every control command, with the
+    /// camera's full state. Only sent to a camera whose state carries a
+    /// `dualCamera` block. The second camera then joins the rig by itself, as
+    /// lane 1 of the same connection (`LaneTransport.swift`).
+    public class SetDualCamera: Message, @unchecked Sendable {
+        public let enabled: Bool
+
+        public init(enabled: Bool) {
+            self.enabled = enabled
+            super.init(sender: nil)
+        }
+    }
+
+    /// A message that belongs to one of the sender's cameras other than the
+    /// device itself. Only the transport sees it: `LaneMux` wraps on the way
+    /// out and unwraps on the way in, so no session code handles a lane.
+    public class OnLane: Message, @unchecked Sendable {
+        public let lane: UInt8
+        public let message: Message
+
+        public init(lane: UInt8, message: Message) {
+            self.lane = lane
+            self.message = message
+            super.init(sender: nil)
+        }
+    }
+
     // MARK: - Aspect Ratio Commands
 
     public class SetAspectRatio: Message, @unchecked Sendable {
@@ -948,6 +984,16 @@ public struct PortraitState: Equatable, Sendable {
         self.aperture = aperture
         self.minAperture = minAperture
         self.maxAperture = maxAperture
+    }
+}
+
+/// Whether the camera is shooting with its back and front cameras at once,
+/// as it reports in every state reply. Presence is the capability.
+public struct DualCameraState: Equatable, Sendable {
+    public var enabled: Bool
+
+    public init(enabled: Bool) {
+        self.enabled = enabled
     }
 }
 

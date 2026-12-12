@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		00A49421EF2070AD7E7D4BB5 /* LoopbackSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 333D17BC86CE5F7AA48593A9 /* LoopbackSessionTests.swift */; };
+		CAFEBABE01A0000000000007 /* DualCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE01A0000000000008 /* DualCameraTests.swift */; };
+		CAFEBABE01A0000000000009 /* DualCameraHardwareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE01A000000000000A /* DualCameraHardwareTests.swift */; };
 		060866BE2522519B001B59FC /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 060866BD2522519B001B59FC /* Configuration.storekit */; };
 		060866BF2522519B001B59FC /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 060866BD2522519B001B59FC /* Configuration.storekit */; };
 		060866C02522519B001B59FC /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 060866BD2522519B001B59FC /* Configuration.storekit */; };
@@ -212,6 +214,9 @@
 		CAFEBABE0192000000000001 /* ShotLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0192000000000002 /* ShotLibrary.swift */; };
 		CAFEBABE0198000000000001 /* ShotPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0198000000000002 /* ShotPhotos.swift */; };
 		CAFEBABE019A000000000001 /* ShotCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE019A000000000002 /* ShotCanvas.swift */; };
+		CAFEBABE01A0000000000001 /* LaneTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE01A0000000000002 /* LaneTransport.swift */; };
+		CAFEBABE01A0000000000003 /* DualCameraSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE01A0000000000004 /* DualCameraSession.swift */; };
+		CAFEBABE01A0000000000005 /* DualCameraLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE01A0000000000006 /* DualCameraLane.swift */; };
 		CAFEBABE0199000000000001 /* LastShot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0199000000000002 /* LastShot.swift */; };
 		CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */; };
 		CAFEBABE0172000000000001 /* PeerSessionCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEBABE0172000000000002 /* PeerSessionCore.swift */; };
@@ -388,6 +393,8 @@
 		2B6BF3CD6986238A77C3A216 /* RemoteShutterWatch/WatchSessionDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RemoteShutterWatch/WatchSessionDelegate.swift; sourceTree = SOURCE_ROOT; };
 		2F2F16CCCC931B7EC3877C89 /* SettingsViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		333D17BC86CE5F7AA48593A9 /* LoopbackSessionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LoopbackSessionTests.swift; sourceTree = "<group>"; };
+		CAFEBABE01A0000000000008 /* DualCameraTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DualCameraTests.swift; sourceTree = "<group>"; };
+		CAFEBABE01A000000000000A /* DualCameraHardwareTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DualCameraHardwareTests.swift; sourceTree = "<group>"; };
 		35D7D050D0AB3D3E4F07879D /* ScannerLobby.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScannerLobby.swift; sourceTree = "<group>"; };
 		36D2A99A351652C2D0C29B95 /* RemoteShutterWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RemoteShutterWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		381BB7BCEF561D22B0F194A6 /* System/Library/Frameworks/WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
@@ -501,6 +508,9 @@
 		CAFEBABE0192000000000002 /* ShotLibrary.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotLibrary.swift; sourceTree = "<group>"; };
 		CAFEBABE0198000000000002 /* ShotPhotos.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotPhotos.swift; sourceTree = "<group>"; };
 		CAFEBABE019A000000000002 /* ShotCanvas.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShotCanvas.swift; sourceTree = "<group>"; };
+		CAFEBABE01A0000000000002 /* LaneTransport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LaneTransport.swift; sourceTree = "<group>"; };
+		CAFEBABE01A0000000000004 /* DualCameraSession.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DualCameraSession.swift; sourceTree = "<group>"; };
+		CAFEBABE01A0000000000006 /* DualCameraLane.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DualCameraLane.swift; sourceTree = "<group>"; };
 		CAFEBABE0199000000000002 /* LastShot.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LastShot.swift; sourceTree = "<group>"; };
 		CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ZoomScaleSeed.swift; sourceTree = "<group>"; };
 		CAFEBABE0172000000000002 /* PeerSessionCore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PeerSessionCore.swift; sourceTree = "<group>"; };
@@ -689,6 +699,8 @@
 				B1C0DE0400000001 /* DeviceScannerViewModelTests.swift */,
 				AA00020000000003 /* StoreManagerTests.swift */,
 				333D17BC86CE5F7AA48593A9 /* LoopbackSessionTests.swift */,
+				CAFEBABE01A0000000000008 /* DualCameraTests.swift */,
+				CAFEBABE01A000000000000A /* DualCameraHardwareTests.swift */,
 				FEEDFACE0000000000000002 /* StormoLoopbackTests.swift */,
 				47C3D2AB20DA09223CE0EF3D /* ControllerWiringTests.swift */,
 				A342ACE91A767718D76C4C60 /* CaptureEngineTests.swift */,
@@ -779,6 +791,9 @@
 				CAFEBABE0192000000000002 /* ShotLibrary.swift */,
 				CAFEBABE0198000000000002 /* ShotPhotos.swift */,
 				CAFEBABE019A000000000002 /* ShotCanvas.swift */,
+				CAFEBABE01A0000000000002 /* LaneTransport.swift */,
+				CAFEBABE01A0000000000004 /* DualCameraSession.swift */,
+				CAFEBABE01A0000000000006 /* DualCameraLane.swift */,
 				CAFEBABE0199000000000002 /* LastShot.swift */,
 				CAFEBABE0170000000000002 /* ZoomScaleSeed.swift */,
 				CAFEBABE0172000000000002 /* PeerSessionCore.swift */,
@@ -1301,6 +1316,9 @@
 				CAFEBABE0192000000000001 /* ShotLibrary.swift in Sources */,
 				CAFEBABE0198000000000001 /* ShotPhotos.swift in Sources */,
 				CAFEBABE019A000000000001 /* ShotCanvas.swift in Sources */,
+				CAFEBABE01A0000000000001 /* LaneTransport.swift in Sources */,
+				CAFEBABE01A0000000000003 /* DualCameraSession.swift in Sources */,
+				CAFEBABE01A0000000000005 /* DualCameraLane.swift in Sources */,
 				CAFEBABE0199000000000001 /* LastShot.swift in Sources */,
 				CAFEBABE0170000000000001 /* ZoomScaleSeed.swift in Sources */,
 				CAFEBABE0172000000000001 /* PeerSessionCore.swift in Sources */,
@@ -1405,6 +1423,8 @@
 				B1C0DE0400000002 /* DeviceScannerViewModelTests.swift in Sources */,
 				AA00020000000004 /* StoreManagerTests.swift in Sources */,
 				00A49421EF2070AD7E7D4BB5 /* LoopbackSessionTests.swift in Sources */,
+				CAFEBABE01A0000000000007 /* DualCameraTests.swift in Sources */,
+				CAFEBABE01A0000000000009 /* DualCameraHardwareTests.swift in Sources */,
 				FEEDFACE0000000000000001 /* StormoLoopbackTests.swift in Sources */,
 				531BD3C020987337266B50EC /* ControllerWiringTests.swift in Sources */,
 				E1660E880D768347CB5B3297 /* CaptureEngineTests.swift in Sources */,

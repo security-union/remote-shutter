@@ -63,7 +63,7 @@ final class PreviewLane {
  */
 final class FrameStreamingCoordinator: NSObject {
 
-    private let engine: CaptureEngine
+    private let engine: CaptureSource
     private let pipeline: RecordingPipeline
     /// Where every preview encoder runs; the streamers below are confined to it.
     private let previewQueue = DispatchQueue(label: "camera preview lane", attributes: [], target: nil)
@@ -153,7 +153,7 @@ final class FrameStreamingCoordinator: NSObject {
         }
     }()
 
-    init(engine: CaptureEngine,
+    init(engine: CaptureSource,
          pipeline: RecordingPipeline,
          orientationProvider: @escaping () -> UIInterfaceOrientation,
          isWatchRemoteMode: @escaping () -> Bool,

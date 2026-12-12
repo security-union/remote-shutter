@@ -189,6 +189,12 @@ struct RigSettingsSnapshot: Equatable {
     var exposureAvailable: Bool = false
     /// The director's remembered choice to show the exposure controls.
     var exposureControlsOn: Bool = false
+    /// At least one phone in the rig can shoot with its back and front
+    /// cameras at once: offers the DUAL tile.
+    var dualCameraAvailable: Bool = false
+    /// A phone reports it is shooting with both, read from the cameras,
+    /// never from the tap.
+    var dualCameraOn: Bool = false
     /// Every live camera in the rig can take Portrait stills.
     var portraitAvailable: Bool = false
     /// Portrait's aperture as the cameras report it, with the range every

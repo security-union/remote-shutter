@@ -464,3 +464,8 @@
 "All the angles in one video." = "Alle Blickwinkel in einem Video.";
 "Kept in Photos" = "In Fotos gesichert";
 "Everything you shoot and every video you share is saved to the Remote Shutter album." = "Alles, was du aufnimmst, und jedes geteilte Video wird im Album „Remote Shutter“ gesichert.";
+"DUAL" = "DUAL";
+"Front" = "Front";
+"This camera can't shoot with both cameras" = "Diese Kamera kann nicht mit beiden Kameras aufnehmen";
+"Couldn't start both cameras" = "Beide Kameras konnten nicht gestartet werden";
+"Not available with both cameras" = "Mit beiden Kameras nicht verfügbar";

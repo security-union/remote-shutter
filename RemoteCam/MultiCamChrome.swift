@@ -89,7 +89,8 @@ enum RigTray {
     /// and names the blocking camera in the footnote instead. Aspect, like the
     /// 1:1 tray's, shows in both modes — every camera can crop.
     static func items(mode: MonitorMode, standbyAvailable: Bool,
-                      exposureAvailable: Bool = false) -> [MonitorTrayItem] {
+                      exposureAvailable: Bool = false,
+                      dualCameraAvailable: Bool = false) -> [MonitorTrayItem] {
         var items: [MonitorTrayItem] = [.timer, .aspect]
 
         switch mode {
@@ -100,6 +101,7 @@ enum RigTray {
         }
 
         if exposureAvailable { items.append(.exposure) }
+        if dualCameraAvailable { items.append(.dualCamera) }
         if standbyAvailable { items.append(.cameraStandby) }
         items.append(.library)
         items.append(.settings)

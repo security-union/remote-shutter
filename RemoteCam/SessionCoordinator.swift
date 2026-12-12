@@ -195,7 +195,16 @@ public actor SessionCoordinator {
     private(set) var state: SessionState = .waitingForLobby
 
     private var lobby: WeakScannerLobby?
-    private var ctrl: CameraControlling?
+    /// The camera as the screen handed it over.
+    private var hostCtrl: CameraControlling?
+    /// The camera this session drives right now: the one handed over, or the
+    /// camera standing in for it while the phone shoots with both
+    /// (`CameraControlling.activeControl`). Read fresh by every handler, so
+    /// the swap needs no message of its own.
+    private var ctrl: CameraControlling? {
+        get { hostCtrl?.activeControl }
+        set { hostCtrl = newValue }
+    }
 
     /// Camera side: the sync metadata for a scheduled multicam capture that is
     /// about to fire. Set when `FireScheduledCapture` triggers the shutter and
@@ -506,7 +515,9 @@ public actor SessionCoordinator {
         if multipeerService == nil {
             // The one transport composition root — Debug builds interpose the
             // session console's wiretap here (identity in Release).
-            let service = SessionDebug.instrument(MultipeerService(peerID: lobby.peerID))
+            // `LaneMux` is outermost: it carries a second camera of the same
+            // device over this one connection (LaneTransport.swift).
+            let service = LaneMux(SessionDebug.instrument(MultipeerService(peerID: lobby.peerID)))
             service.delegate = self
             multipeerService = service
             transportShared.value = service
@@ -1178,6 +1189,7 @@ public actor SessionCoordinator {
         case is RemoteCmd.SetExposure: action = .setexposure
         case is RemoteCmd.SetCameraMode: action = .setcameramode
         case is RemoteCmd.SetPortrait: action = .setportrait
+        case is RemoteCmd.SetDualCamera: action = .setdualcamera
         default: return false
         }
         if let refusal = Self.controlRefusal(msg, phase: phase) {
@@ -1236,10 +1248,17 @@ public actor SessionCoordinator {
                 ctrl.updateCameraStatus()
             case let portrait as RemoteCmd.SetPortrait:
                 await ctrl.setPortrait(aperture: portrait.aperture)
+            case let dual as RemoteCmd.SetDualCamera:
+                // The reply below reads `self.ctrl` again, so it already
+                // describes whichever camera drives this session afterwards.
+                try await ctrl.setDualCamera(dual.enabled)
             default:
                 break
             }
             await replyWithState(action, error: nil)
+        } catch let error as DualCameraError {
+            // The director reads a refusal's message from the error's domain.
+            await replyWithState(action, error: NSError(domain: error.localizedDescription, code: 0, userInfo: nil))
         } catch {
             await replyWithState(action, error: error as NSError)
         }
@@ -1832,6 +1851,33 @@ public actor SessionCoordinator {
         guard peer != nil, !connectedPeers.isEmpty else { return }
         _ = sendMessage(RemoteCmd.EndSession())
         try? await Task.sleep(nanoseconds: 150_000_000)
+    }
+
+    // MARK: - A second camera's lane
+
+    /// A phone shooting with both cameras runs its second camera as a camera
+    /// session of its own, on a lane of the connection the first one already
+    /// holds (`LaneTransport.swift`). This is that session's whole entry:
+    /// there is no scanner and no role screen to come through, so it starts
+    /// in the camera role and announces itself, which is what makes the
+    /// director add it to the rig.
+    func joinAsCameraLane(transport: any MultipeerServiceProtocol,
+                          lobby: ScannerLobby, ctrl: CameraControlling) async {
+        transport.delegate = self
+        multipeerService = transport
+        transportShared.value = transport
+        self.lobby = WeakScannerLobby(lobby)
+        self.ctrl = ctrl
+        link = transport.connectedPeers.first.map { .linked($0) } ?? .none
+        await transition(to: .camera)
+        guard peer != nil else { return }
+        await sendOrGoToScanning(RemoteCmd.PeerBecameCamera.createWithDefaults())
+    }
+
+    /// The lane is over (the phone went back to one camera): say goodbye so
+    /// the director drops it rather than waiting for it to come back.
+    func leaveAsCameraLane() async {
+        await leaveSession()
     }
 
     /// Leave the session for good: announce, forget, drop.

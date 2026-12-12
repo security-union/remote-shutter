@@ -29,6 +29,36 @@ enum RecordingStoragePolicy {
     }
 }
 
+/// What the recorder and the preview streamer need from the camera that feeds
+/// them: its outputs, the queue they deliver on, and a few facts about the
+/// frames. `CaptureEngine` is one; each camera of a phone shooting with both
+/// is another (`DualCameraSession.swift`), which is what lets both cameras
+/// record and stream through the same code as one.
+protocol CaptureSource: AnyObject {
+    /// Delivers the recording video and the audio, and does nothing else heavy.
+    var dataOutputQueue: DispatchQueue { get }
+    var videoDataOutput: AVCaptureVideoDataOutput { get }
+    var audioDataOutput: AVCaptureAudioDataOutput { get }
+    /// The small output the live preview reads when attached.
+    var previewDataOutput: AVCaptureVideoDataOutput { get }
+    var isPreviewOutputAttached: Bool { get }
+    var currentPositionShared: ManagedAtomic<AVCaptureDevice.Position> { get }
+    var liveDepth: LiveDepth { get }
+    var portraitAperture: Float { get }
+    /// The clock the capture session stamps its frames on.
+    var frameClock: CMClock? { get }
+    /// Adds the microphone for a take. Called on `dataOutputQueue`.
+    func configureAudioForRecording(delegate: AVCaptureAudioDataOutputSampleBufferDelegate) -> Bool
+    func currentAspectRatioValue() -> AspectRatio
+}
+
+extension CaptureEngine: CaptureSource {
+    var frameClock: CMClock? {
+        if #available(iOS 15.4, macCatalyst 15.4, *) { return captureSession.synchronizationClock }
+        return captureSession.masterClock
+    }
+}
+
 /**
  Owns the video-recording path: the asset writer, its inputs, the recording
  state machine, per-frame writing/cropping, and saving/sending the finished
@@ -44,8 +74,13 @@ enum RecordingStoragePolicy {
  */
 class RecordingPipeline {
 
-    /// The capture session, outputs, queues and configuration live on the engine.
-    private let engine: CaptureEngine
+    /// The capture session, outputs, queues and configuration live on the
+    /// camera that feeds this pipeline: the engine, or one camera of a
+    /// phone shooting with both.
+    private let engine: CaptureSource
+    /// Where the take is written. One file per pipeline, so two pipelines
+    /// recording at once (both cameras) never share it.
+    private let movieURL: URL
 
     private var dataQueue: DispatchQueue { engine.dataOutputQueue }
 
@@ -130,8 +165,9 @@ class RecordingPipeline {
     private var videoInput: AVAssetWriterInput!
     private var audioInput: AVAssetWriterInput!
 
-    init(engine: CaptureEngine) {
+    init(engine: CaptureSource, movieURL: URL = movieUrl()) {
         self.engine = engine
+        self.movieURL = movieURL
     }
 
     /// Seam for the audio-configuration leg. Tests pin it (simulators differ
@@ -143,8 +179,8 @@ class RecordingPipeline {
 
     /// Seam for the storage gate (tests pin the refusal deterministically);
     /// production reads the recording volume's important-usage capacity.
-    lazy var freeSpaceForRecording: () -> Int64? = {
-        RecordingPipeline.availableCapacity(at: movieUrl())
+    lazy var freeSpaceForRecording: () -> Int64? = { [movieURL = self.movieURL] in
+        RecordingPipeline.availableCapacity(at: movieURL)
     }
 
     // MARK: - Start / stop
@@ -230,7 +266,7 @@ class RecordingPipeline {
         }
 
         // Remove the file if one with the same name already exists
-        let outputFilePath = movieUrl()
+        let outputFilePath = movieURL
         cleanupFileAt(outputFilePath)
         // Create an asset writer
         do {
@@ -277,7 +313,7 @@ class RecordingPipeline {
             if self.recordingWillBeStarted && !self.isRecording {
                 SessionDebug.pipelinePhase("stop: cancelled arming (empty take)")
                 self.resetRecordingState()
-                cleanupFileAt(movieUrl())
+                cleanupFileAt(movieURL)
                 DispatchQueue.main.async { [weak self] in
                     self?.onRecordingStopped?()
                     self?.onModeChanged?(true)
@@ -301,7 +337,7 @@ class RecordingPipeline {
             // there is no footage. Reset and answer the stop as an empty take.
             if let writer = self.assetWriter, writer.status == .unknown {
                 self.resetRecordingState()
-                cleanupFileAt(movieUrl())
+                cleanupFileAt(movieURL)
                 DispatchQueue.main.async { [weak self] in
                     self?.onRecordingStopped?()
                     self?.onModeChanged?(true)
@@ -451,7 +487,7 @@ class RecordingPipeline {
     private func saveMovieToPhotosAppAndRemotePeer(_ sendVideoToPeer: Bool) {
         // Send video to the monitor using resource transfer if requested
         if sendVideoToPeer {
-            sendVideoAsResource(movieUrl())
+            sendVideoAsResource(movieURL)
         } else {
             // Send empty response when not sending video
             sendMessage?(RemoteCmd.StopRecordingVideoResp())
@@ -463,7 +499,7 @@ class RecordingPipeline {
     /// funnel: with fragmented writing, a dead writer's file is playable up to
     /// its last fragment and is saved like any finished clip.
     private func saveMovieToPhotosApp() {
-        let outputFileURL = movieUrl()
+        let outputFileURL = movieURL
 
         // Check the authorization status.
         PHPhotoLibrary.requestAuthorization { [weak self] status in
@@ -759,10 +795,7 @@ class RecordingPipeline {
     }
 
     /// The clock the capture session stamps its frames on.
-    private var frameClock: CMClock? {
-        if #available(iOS 15.4, macCatalyst 15.4, *) { return engine.captureSession.synchronizationClock }
-        return engine.captureSession.masterClock
-    }
+    private var frameClock: CMClock? { engine.frameClock }
 
     /// Crops a video frame using the cached crop rect and the adaptor's pixel buffer pool.
     /// Called on every video frame during recording — must be fast.
